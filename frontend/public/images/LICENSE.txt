@@ -3,3 +3,23 @@ Source: https://images.unsplash.com/photo-1464822759023-fed622ff2c3b
 Downloaded 2026-11-24, resized delivery at 1920px.
 License: https://unsplash.com/license (free commercial and non-commercial use; attribution appreciated, not required).
 Used as editorial destination inspiration, with no claim of available inventory.
+
+lake-como.jpg — Mateo Krossler / Unsplash
+Source: https://unsplash.com/photos/a-scenic-lake-view-with-mountains-and-buildings-XdwS2lY-hz8
+Image: https://images.unsplash.com/photo-1743364887182-ca89ace4f7d2
+Source identifies Lake Como, Italy. Downloaded 2026-11-24 at 2400px.
+
+santorini.jpg — Martin Zangerl / Unsplash
+Source: https://unsplash.com/photos/santorini-greece-BkRyuVMriHM
+Image: https://images.unsplash.com/photo-1518439432480-f90c1e3a75fe
+Source identifies Santorini, Greece. Downloaded 2026-11-24 at 1200px.
+
+kyoto.jpg — Nic Y-C / Unsplash
+Source: https://unsplash.com/photos/kyoto-eRNWnwY63Cg
+Image: https://images.unsplash.com/photo-1551106368-d9157e48a3ca
+Source identifies Fushimi Inari Taisha, Kyoto, Japan. Downloaded 2026-11-24 at 1200px.
+
+All three additional photographs use https://unsplash.com/license
+(free commercial and non-commercial use; attribution appreciated, not required).
+Images are stored locally and delivered with Next.js image optimization.
+They illustrate destinations, not platform inventory or accommodation endorsements.

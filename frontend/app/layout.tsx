@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { AuthProvider } from "@/components/auth-provider";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import "./globals.css";
 import "@fontsource-variable/geist";
 export const metadata: Metadata = {
@@ -23,21 +23,7 @@ export default function RootLayout({
         <AuthProvider>
           <SiteHeader />
           <main id="main">{children}</main>
-          <footer className="site-footer">
-            <Link className="brand" href="/">
-              TRIPLIFY
-            </Link>
-            <p>A world of possibilities. A journey of your own.</p>
-            <nav aria-label="Footer">
-              <Link href="/">Discover</Link>
-              <Link href="/account">Your account</Link>
-              <Link href="/login">Sign in</Link>
-            </nav>
-            <small>
-              Destination imagery is editorial inspiration, not an availability
-              offer.
-            </small>
-          </footer>
+          <SiteFooter />
         </AuthProvider>
       </body>
     </html>

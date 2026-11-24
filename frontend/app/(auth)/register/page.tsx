@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FormField } from "@/components/form-field";
+import { AuthStory } from "@/components/auth-story";
 import { Button, Checkbox } from "@/components/ui";
 import { useAuth } from "@/components/auth-provider";
 import { ApiError } from "@/lib/api";
@@ -52,32 +53,16 @@ export default function RegisterPage() {
 
   return (
     <div className="auth-page register-page">
-      <section className="auth-story">
-        <span className="eyebrow light">
-          <i /> Begin here
-        </span>
-        <h1>Make room for somewhere new.</h1>
-        <p>
-          Create one account for the flights, stays and ideas that shape your
-          trip.
-        </p>
-        <div className="auth-steps">
-          <span>
-            <b>01</b> Your details
-          </span>
-          <span>
-            <b>02</b> Explore
-          </span>
-          <span>
-            <b>03</b> Take off
-          </span>
-        </div>
-      </section>
+      <AuthStory
+        eyebrow="Begin here"
+        title="Make room for somewhere new."
+        intro="A little curiosity. A fresh perspective. Your next chapter starts with you."
+      />
       <section className="auth-panel">
         <form className="auth-form" onSubmit={submit} noValidate>
           <div>
             <span className="section-kicker">CREATE ACCOUNT</span>
-            <h2>Tell us who’s traveling.</h2>
+            <h1>Tell us who’s traveling.</h1>
           </div>
           {errors.form && (
             <p className="form-notice error-notice" role="alert">

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { FormField } from "@/components/form-field";
+import { AuthStory } from "@/components/auth-story";
 import { useAuth } from "@/components/auth-provider";
 import { ApiError } from "@/lib/api";
 import { safeReturnPath } from "@/lib/redirects";
@@ -62,9 +63,14 @@ function LoginForm() {
     <AuthFrame
       eyebrow="Welcome back"
       title="Your next journey is waiting."
-      intro="Sign in to return to your bookings, saved plans and travel workspace."
+      intro="A familiar place to return to. A world still waiting to be discovered."
     >
       <form className="auth-form" onSubmit={submit} noValidate>
+        <div className="auth-form-heading">
+          <span className="section-kicker">MY TRIPLIFY</span>
+          <h1>Welcome back.</h1>
+          <p>Sign in to your personal travel space.</p>
+        </div>
         {notice && <p className="form-notice success-notice">{notice}</p>}
         {errors.form && (
           <p className="form-notice error-notice" role="alert">
@@ -117,13 +123,7 @@ function AuthFrame({
 }) {
   return (
     <div className="auth-page">
-      <section className="auth-story">
-        <span className="eyebrow light">
-          <i /> {eyebrow}
-        </span>
-        <h1>{title}</h1>
-        <p>{intro}</p>
-      </section>
+      <AuthStory eyebrow={eyebrow} title={title} intro={intro} />
       <section className="auth-panel">
         {children}
         <p className="secure-note">Your account, securely connected.</p>
