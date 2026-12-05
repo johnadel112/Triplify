@@ -264,7 +264,7 @@ test("blog: draft privacy, media retry, publishing, comments, likes, reporting a
     await expect(guest.getByText(title, { exact: true })).toHaveCount(0);
     await guest.goto(`/blog?q=${encodeURIComponent(title)}`);
     await expect(
-      guest.getByText("No published posts match your search."),
+      guest.locator("#main").getByText("No published posts match your search."),
     ).toBeVisible();
     await guest.goto(authorHref!);
     await expect(guest.getByRole("link", { name: title })).toHaveCount(0);
