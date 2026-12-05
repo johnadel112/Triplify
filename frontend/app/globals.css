@@ -942,3 +942,30 @@ dialog .actions {
   background: #eaf5ef;
   color: #126447;
 }
+
+/* Blog & Community: shared palette and components; scoped layout rules. */
+.blog-heading { margin: 1.5rem 0 2rem; max-width: 760px; }
+.blog-filters { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr) auto auto; align-items: end; gap: 1rem; padding: 1rem; background: white; border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 1.5rem; }
+.blog-filters > a { align-self: center; }
+.blog-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 270px),1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+.blog-card { min-width: 0; padding: 1.25rem; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); overflow-wrap: anywhere; }
+.blog-card h2 { font-size: 1.35rem; margin: .7rem 0; }
+.blog-card h3 { margin-top: .75rem; }
+.blog-meta { font-size: .875rem; margin: .5rem 0; color: var(--ink-soft); }
+.blog-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0; }
+.blog-tags a { background: var(--ivory); padding: .25rem .6rem; border: 1px solid var(--line); border-radius: 20px; font-size: .875rem; overflow-wrap: anywhere; }
+.blog-media { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 180px),1fr)); gap: .75rem; }
+.blog-media:empty { display:none; }
+.blog-media img { display: block; width: 100%; max-height: 360px; aspect-ratio: 16/10; object-fit: cover; border-radius: var(--radius); background: var(--ivory); }
+.blog-detail { max-width: 800px; margin: 2rem auto 3rem; }
+.blog-detail h1 { overflow-wrap: anywhere; }
+.blog-body { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); margin: 1.25rem 0; line-height: 1.75; }
+.blog-discussion { max-width: 800px; margin: auto; border-top: 1px solid var(--line); padding-top: 2rem; }
+.blog-stack { display: grid; gap: 1rem; min-width: 0; }
+.blog-stack > .button, .blog-stack > button, .blog-stack > .text-link { justify-self: start; }
+.blog-editor-body { min-height: 280px; }
+.blog-preview { min-width: 0; display: grid; gap: .5rem; overflow-wrap: anywhere; }
+.blog-image-row { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin: .75rem 0; overflow-wrap: anywhere; }
+.blog-image-row .blog-media { width: 100px; }
+.blog-card legend { padding: 0 .5rem; font-weight: 600; }
+@media(max-width: 680px) { .blog-filters { grid-template-columns: 1fr; align-items: stretch; } .blog-media { grid-template-columns: 1fr; } .blog-image-row { align-items: flex-start; flex-direction: column; } }

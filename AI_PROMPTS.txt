@@ -385,3 +385,14 @@ Material AI assistance: Codex inspected and refreshed the requested branches, pr
 Security/integration decisions: browser requests carry HttpOnly cookies through the existing Next rewrite, mutation CSRF header, no-store and timeouts; no authentication tokens in browser storage. Password-change and deactivation routes follow the actual backend, not the suggested aliases. All administrative authorization remains backend-enforced. Provider inventory/status and richer report previews are documented API gaps; teammate features were not implemented or mocked. No backend source, secrets, environment credentials, or existing user files were changed. Unsplash destination photography and self-hosted Geist were used with license documentation.
 
 Verification: frontend lint/type checking/unit tests/production build, backend production build and existing integration suites, plus browser registration/profile/security/deactivation/admin/forced-reset workflows. Browser tests use disposable demonstration data only; no Atlas production data or payment/email services. Final counts and limitations are recorded in docs/FRONTEND_MILESTONE_2.md. Earlier failed tests were corrected and rerun; failures are not claimed as passes.
+
+================================================
+Date: 2026-12-05
+Student: Magdy Mostafa
+Tool: ChatGPT (GPT-6.2)
+Related Requirement: BLG-01 through BLG-10, BLG-12, ACC-10, GEN-02–05, GEN-08–10, GEN-13–17
+Prompt (material excerpt):
+Implement Magdy Mostafa’s Blog & Community frontend for Triplify using the official project PDF, requirements workbook, repository contracts and shared frontend components. Build public listing/search, details and author pages; guarded drafts, editing, publication, deletion and images; comments, like toggle and reporting. Preserve HttpOnly cookie sessions, CSRF, ownership and visibility. Prefer fresh reads where moderation cannot invalidate caches. Verify and document gaps, and do not push or open a PR without explicit authorization.
+How the output was used:
+ChatGPT reviewed the supplied workbook and repository snapshot, implemented public and private blog route source, typed API adapters, client interactions, validation, responsive styling, navigation and tests, and documented limitations in docs/BLOG_COMMUNITY_MILESTONE_2.md. Isolated adapter checks passed; full application verification is pending because package installation was blocked. Student must review, test and understand all changes before integration.
+================================================
