@@ -91,7 +91,7 @@ export class BlogPostsService {
         { $group: { _id: '$postId', count: { $sum: 1 } } },
       ]),
       this.comments.aggregate<{ _id: Types.ObjectId; count: number }>([
-        { $match: { postId: { $in: postIds } } },
+        { $match: { postId: { $in: postIds }, hidden: { $ne: true }, deletedAt: { $exists: false } } },
         { $group: { _id: '$postId', count: { $sum: 1 } } },
       ]),
     ]);
@@ -175,10 +175,44 @@ export class BlogPostsService {
       ];
     }
     const [rows, total] = await Promise.all([
-      this.posts.find(where)
-        .sort({ publishedAt: -1, _id: -1 })
-        .skip((query.page - 1) * BLOG_PAGE_SIZE)
-        .limit(BLOG_PAGE_SIZE).lean(),
+      this.posts.aggregate<Row>([
+        { $match: where },
+        {
+          $lookup: {
+            from: this.likes.collection.name,
+            localField: '_id',
+            foreignField: 'postId',
+            pipeline: [{ $count: 'count' }],
+            as: 'rankingLikes',
+          },
+        },
+        {
+          $lookup: {
+            from: this.comments.collection.name,
+            localField: '_id',
+            foreignField: 'postId',
+            pipeline: [
+              { $match: { hidden: { $ne: true }, deletedAt: { $exists: false } } },
+              { $count: 'count' },
+            ],
+            as: 'rankingComments',
+          },
+        },
+        {
+          $addFields: {
+            engagementScore: {
+              $add: [
+                { $ifNull: [{ $arrayElemAt: ['$rankingLikes.count', 0] }, 0] },
+                { $ifNull: [{ $arrayElemAt: ['$rankingComments.count', 0] }, 0] },
+              ],
+            },
+          },
+        },
+        { $sort: { engagementScore: -1, publishedAt: -1, _id: -1 } },
+        { $skip: (query.page - 1) * BLOG_PAGE_SIZE },
+        { $limit: BLOG_PAGE_SIZE },
+        { $project: { rankingLikes: 0, rankingComments: 0, engagementScore: 0 } },
+      ]),
       this.posts.countDocuments(where),
     ]);
     return {
