@@ -354,6 +354,21 @@ export class BlogPostsService {
   }
 
   /** Media from drafts remains private. No arbitrary files or paths can be requested. */
+  async ownedImage(
+    actor: Principal,
+    postId: string,
+    imageId: string,
+  ): Promise<string> {
+    const post = await this.ownPost(actor, postId);
+    const image = post.images.find((entry) => entry.id === imageId);
+
+    if (!image || !FILE_NAME.test(image.filename)) {
+      throw new NotFoundException('Image not found');
+    }
+
+    return join(MEDIA_DIR, image.filename);
+  }
+
   async publishedImage(filename: string): Promise<string> {
     if (!FILE_NAME.test(filename)) throw new NotFoundException('Image not found');
     const exists = await this.posts.exists({

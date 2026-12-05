@@ -91,6 +91,19 @@ export class BlogPostsController {
     return this.posts.addImages(actor, id, files);
   }
 
+  @Get(':id/images/:imageId/preview')
+  @Roles(UserRole.USER)
+  @ApiOperation({ summary: 'BLG-10: Preview an image on my own post' })
+  async previewImage(
+    @CurrentUser() actor: Principal,
+    @Param('id', ObjectIdPipe) id: string,
+    @Param('imageId') imageId: string,
+    @Res() res: Response,
+  ) {
+    const path = await this.posts.ownedImage(actor, id, imageId);
+    return sendStoredImage(res, path);
+  }
+
   @Delete(':id/images/:imageId')
   @Roles(UserRole.USER)
   @ApiOperation({ summary: 'BLG-10: Remove an attached image from my post' })

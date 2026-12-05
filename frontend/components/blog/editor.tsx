@@ -23,7 +23,27 @@ import {
 import { ApiError } from "@/lib/api";
 import { FormField } from "@/components/form-field";
 import { ConfirmDialog, Notice, Skeleton } from "@/components/ui";
-import { Media } from "./public";
+function SavedImagePreview({
+  postId,
+  image,
+}: {
+  postId: string;
+  image: BlogImage;
+}) {
+  const src =
+    "/api/blog/posts/" +
+    encodeURIComponent(postId) +
+    "/images/" +
+    encodeURIComponent(image.id) +
+    "/preview";
+
+  return (
+    <div className="blog-media">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={image.originalName} />
+    </div>
+  );
+}
 export function OwnedEditor({ id }: { id: string }) {
   const [state, setState] = useState<{
     id: string;
@@ -313,14 +333,13 @@ export function BlogEditor({ initial }: { initial?: OwnedPost }) {
               <h3>Saved images</h3>
               {post.status === "DRAFT" && (
                 <p>
-                  Saved draft images are private. Their filenames are shown;
-                  previews are available after publication if the post is
-                  publicly visible.
+                  Saved draft images are private and can only be previewed
+                  by you.
                 </p>
               )}
               {post.images.map((img) => (
                 <div className="blog-image-row" key={img.id}>
-                  {post.status === "PUBLISHED" && <Media images={[img]} />}
+                  <SavedImagePreview postId={post.id} image={img} />
                   <span>{img.originalName}</span>
                   <button
                     type="button"

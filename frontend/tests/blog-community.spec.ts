@@ -123,6 +123,24 @@ test("blog: draft privacy, media retry, publishing, comments, likes, reporting a
     expect(mine.total).toBe(1);
     expect(mine.items[0].images).toHaveLength(1);
     const draftMedia = mine.items[0].images[0].url;
+    const preview = "/api/blog/posts/" + id +
+      "/images/" + mine.items[0].images[0].id + "/preview";
+
+    const ownerPreview = await page.request.get(preview);
+    expect(ownerPreview.status()).toBe(200);
+    expect(ownerPreview.headers()["content-type"]).toContain("image/png");
+    expect(ownerPreview.headers()["cache-control"]).toContain("no-store");
+    expect(await ownerPreview.body()).toEqual(image);
+
+    const previewImage = page.locator('img[src="' + preview + '"]');
+    await expect(previewImage).toBeVisible();
+    await expect.poll(() =>
+      previewImage.evaluate((element) =>
+        (element as HTMLImageElement).naturalWidth
+      )
+    ).toBeGreaterThan(0);
+
+    expect((await guest.request.get(preview)).status()).toBe(401);
     // Exercise an ambiguous response after the real API successfully stores a file.
     await page
       .getByLabel("Select images")
@@ -154,6 +172,7 @@ test("blog: draft privacy, media retry, publishing, comments, likes, reporting a
     ).toBeVisible();
     await expect(guest.getByText(title, { exact: true })).toHaveCount(0);
     await login(reader, readerEmail, editUrl);
+    expect((await reader.request.get(preview)).status()).toBe(404);
     await expect(
       reader.getByRole("heading", { name: "Post not found" }),
     ).toBeVisible();
