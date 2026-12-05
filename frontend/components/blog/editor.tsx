@@ -53,6 +53,7 @@ export function BlogEditor({ initial }: {
     const [pendingImage, setPendingImage] = useState<BlogImage | null>(null);
     const lock = useRef(false);
     const [uploadFailed, setUploadFailed] = useState(false);
+    const needsImageReview = uploadFailed && selected.length > 0;
     const currentStatus = post?.status ?? 'DRAFT';
     function selectFiles(e: ChangeEvent<HTMLInputElement>) { const files = [...selected, ...Array.from(e.target.files ?? [])]; const validation = validateImages(files, post?.images.length ?? 0); setImageError(validation ?? ''); if (!validation)
         setSelected(files); e.target.value = ''; }
@@ -67,10 +68,10 @@ export function BlogEditor({ initial }: {
     }
     catch (e) {
         setUploadFailed(true);
-        setImageError(`Post saved, but images could not be uploaded. ${e instanceof ApiError ? e.message : 'Check your connection.'} Retry images without creating another post.`);
+        setImageError(`Post saved. Image upload could not be confirmed. ${e instanceof ApiError ? e.message : 'Check your connection.'} Retry images without creating another post.`);
         return null;
     } }
-    async function save(status: PostStatus) { if (lock.current)
+    async function save(status: PostStatus) { if (lock.current || needsImageReview)
         return; const data = payload(status); const validation = validatePost(data); setErrors(validation); setError(''); setNotice(''); if (Object.keys(validation).length)
         return; const iv = validateImages(selected, post?.images.length ?? 0); if (iv) {
         setImageError(iv);
@@ -95,19 +96,43 @@ export function BlogEditor({ initial }: {
         setBusy(false);
         lock.current = false;
     } }
-    async function retryImages() { if (!post || !selected.length || lock.current)
-        return; lock.current = true; setBusy(true); setImageError(''); try {
-        const result = await upload(post);
-        if (result) {
-            setNotice('Images saved.');
-            if (!initial)
-                router.replace(`/account/blog/${post.id}/edit`);
+    async function retryImages() {
+        if (!post || !selected.length || lock.current) return;
+        lock.current = true;
+        setBusy(true);
+        setImageError('');
+        try {
+            // A failed response can arrive after the API has already saved the files.
+            const latest = await findOwnedPost(post.id);
+            if (!latest) {
+                setImageError('Your saved post could not be found.');
+                return;
+            }
+            const previousIds = new Set(post.images.map(image => image.id));
+            if (latest.images.length !== previousIds.size ||
+                latest.images.some(image => !previousIds.has(image.id))) {
+                setPost(latest);
+                setSelected([]);
+                setUploadFailed(false);
+                setNotice('Saved images have changed. Review them below and select any missing files.');
+                return;
+            }
+            const validation = validateImages(selected, latest.images.length);
+            if (validation) {
+                setImageError(validation);
+                return;
+            }
+            if (await upload(latest)) {
+                setNotice('Images saved.');
+                if (!initial) router.replace(`/account/blog/${post.id}/edit`);
+            }
+        } catch (error) {
+            setImageError(error instanceof ApiError ? error.message : 'Unable to check your saved images. Try again.');
+        } finally {
+            setBusy(false);
+            lock.current = false;
         }
     }
-    finally {
-        setBusy(false);
-        lock.current = false;
-    } }
     async function removeSaved() { if (!post || !pendingImage || lock.current)
         return; lock.current = true; setBusy(true); setError(''); try {
         await blog.removeImage(post.id, pendingImage.id);
@@ -123,5 +148,5 @@ export function BlogEditor({ initial }: {
         lock.current = false;
     } }
     function onSubmit(e: FormEvent) { e.preventDefault(); void save(currentStatus); }
-    return <div className="blog-stack"><Link className="text-link" href="/account/blog">← My posts</Link><div><span className="section-kicker">STORY EDITOR</span><h2>{post ? 'Edit your story' : 'Write a story'}</h2><p>Current status: {currentStatus === 'DRAFT' ? 'Draft — only you can access this' : 'Published — public visibility also depends on moderation'}</p></div><form className="blog-stack" onSubmit={onSubmit} noValidate><FormField label="Title" value={title} onChange={e => setTitle(e.target.value)} maxLength={150} error={errors.title} disabled={busy}/><div className="field"><label htmlFor="blog-body">Story</label><textarea id="blog-body" className="blog-editor-body" value={body} onChange={e => setBody(e.target.value)} maxLength={30000} disabled={busy} aria-invalid={!!errors.body} aria-describedby={errors.body ? 'body-error' : undefined}/>{errors.body && <span id="body-error" className="field-error" role="alert">{errors.body}</span>}</div><FormField label="Tags (comma separated)" value={tags} onChange={e => setTags(e.target.value)} error={errors.tags} hint="Up to 5 tags, 30 characters each." disabled={busy}/><fieldset className="blog-card"><legend>Story images</legend><p>JPG or PNG, up to 5 MB each. {((post?.images.length ?? 0) + selected.length)} of {MAX_IMAGES} images selected or saved.</p>{post?.images.length ? <><h3>Saved images</h3>{post.status === 'DRAFT' && <p>Saved draft images are private. Their filenames are shown; previews are available after publication if the post is publicly visible.</p>}{post.images.map(img => <div className="blog-image-row" key={img.id}>{post.status === 'PUBLISHED' && <Media images={[img]}/>}<span>{img.originalName}</span><button type="button" disabled={busy} onClick={() => { setError(''); setPendingImage(img); }}>Remove saved image</button></div>)}</> : null}<FormField label="Select images" type="file" accept="image/jpeg,image/png" multiple disabled={busy || ((post?.images.length ?? 0) + selected.length >= MAX_IMAGES)} onChange={selectFiles} error={imageError}/><div className="blog-media">{selected.map((file, index) => <div key={`${file.name}-${file.lastModified}-${index}`} className="blog-preview"><FilePreview file={file}/><span>{file.name}</span><button type="button" disabled={busy} onClick={() => { setSelected(files => files.filter((_, i) => i !== index)); setImageError(''); }}>Remove selected image</button></div>)}</div>{uploadFailed && selected.length > 0 && <><button type="button" disabled={busy} onClick={() => void retryImages()}>Retry images</button>{post && <p>The post already exists. <Link className="text-link" href={`/account/blog/${post.id}/edit`}>Open saved post</Link> if you need to leave; selected files must be reselected after reload.</p>}</>}</fieldset><Notice error>{error}</Notice><Notice>{notice}</Notice><div className="actions"><button type="button" disabled={busy} onClick={() => void save('DRAFT')}>{busy ? 'Saving…' : 'Save draft'}</button><button type="button" className="button" disabled={busy} onClick={() => void save('PUBLISHED')}>{busy ? 'Saving…' : 'Publish'}</button><Link className="text-link" href="/account/blog">Cancel / My posts</Link>{post?.status === 'PUBLISHED' && <Link className="text-link" href={`/blog/${post.id}`} prefetch={false}>View published story</Link>}</div></form>{pendingImage && <ConfirmDialog title="Remove saved image?" busy={busy} error={error} onCancel={() => setPendingImage(null)} onConfirm={() => void removeSaved()}><p>This image will be removed from the story.</p></ConfirmDialog>}</div>;
+    return <div className="blog-stack"><Link className="text-link" href="/account/blog">← My posts</Link><div><span className="section-kicker">STORY EDITOR</span><h2>{post ? 'Edit your story' : 'Write a story'}</h2><p>Current status: {currentStatus === 'DRAFT' ? 'Draft — only you can access this' : 'Published — public visibility also depends on moderation'}</p></div><form className="blog-stack" onSubmit={onSubmit} noValidate><FormField label="Title" value={title} onChange={e => setTitle(e.target.value)} maxLength={150} error={errors.title} disabled={busy || needsImageReview}/><div className="field"><label htmlFor="blog-body">Story</label><textarea id="blog-body" className="blog-editor-body" value={body} onChange={e => setBody(e.target.value)} maxLength={30000} disabled={busy || needsImageReview} aria-invalid={!!errors.body} aria-describedby={errors.body ? 'body-error' : undefined}/>{errors.body && <span id="body-error" className="field-error" role="alert">{errors.body}</span>}</div><FormField label="Tags (comma separated)" value={tags} onChange={e => setTags(e.target.value)} error={errors.tags} hint="Up to 5 tags, 30 characters each." disabled={busy || needsImageReview}/><fieldset className="blog-card"><legend>Story images</legend><p>JPG or PNG, up to 5 MB each. {((post?.images.length ?? 0) + selected.length)} of {MAX_IMAGES} images selected or saved.</p>{post?.images.length ? <><h3>Saved images</h3>{post.status === 'DRAFT' && <p>Saved draft images are private. Their filenames are shown; previews are available after publication if the post is publicly visible.</p>}{post.images.map(img => <div className="blog-image-row" key={img.id}>{post.status === 'PUBLISHED' && <Media images={[img]}/>}<span>{img.originalName}</span><button type="button" disabled={busy} onClick={() => { setError(''); setPendingImage(img); }}>Remove saved image</button></div>)}</> : null}<FormField label="Select images" type="file" accept="image/jpeg,image/png" multiple disabled={busy || ((post?.images.length ?? 0) + selected.length >= MAX_IMAGES)} onChange={selectFiles} error={imageError}/><div className="blog-media">{selected.map((file, index) => <div key={`${file.name}-${file.lastModified}-${index}`} className="blog-preview"><FilePreview file={file}/><span>{file.name}</span><button type="button" disabled={busy} onClick={() => { setSelected(files => files.filter((_, i) => i !== index)); if (selected.length === 1) setUploadFailed(false); setImageError(''); }}>Remove selected image</button></div>)}</div>{uploadFailed && selected.length > 0 && <><button type="button" disabled={busy} onClick={() => void retryImages()}>Retry images</button>{post && <p>The post already exists. <Link className="text-link" href={`/account/blog/${post.id}/edit`}>Open saved post</Link> if you need to leave; selected files must be reselected after reload.</p>}</>}</fieldset><Notice error>{error}</Notice><Notice>{notice}</Notice><div className="actions"><button type="button" disabled={busy || needsImageReview} onClick={() => void save('DRAFT')}>{busy ? 'Saving…' : 'Save draft'}</button><button type="button" className="button" disabled={busy || needsImageReview} onClick={() => void save('PUBLISHED')}>{busy ? 'Saving…' : 'Publish'}</button><Link className="text-link" href="/account/blog">Cancel / My posts</Link>{post?.status === 'PUBLISHED' && <Link className="text-link" href={`/blog/${post.id}`} prefetch={false}>View published story</Link>}</div></form>{pendingImage && <ConfirmDialog title="Remove saved image?" busy={busy} error={error} onCancel={() => setPendingImage(null)} onConfirm={() => void removeSaved()}><p>This image will be removed from the story.</p></ConfirmDialog>}</div>;
 }

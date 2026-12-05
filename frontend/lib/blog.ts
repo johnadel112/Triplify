@@ -118,6 +118,40 @@ export const blog = {
     }>('POST', `${postPath(id)}/like`),
     report: (targetType: 'POST' | 'COMMENT', targetId: string, reason: string) => mutate<unknown>('POST', '/reports', { targetType, targetId, reason }),
 };
+/** The API pages from newest to oldest. Translate a ten-comment window before
+ * reversing it, including windows that straddle two backend pages. */
+export async function chronologicalComments(
+    id: string,
+    requestedPage: number | 'latest',
+    signal?: AbortSignal,
+): Promise<Page<Comment>> {
+    for (let attempt = 0; attempt < 2; attempt++) {
+        const first = await blog.comments(id, 1, signal);
+        const lastPage = Math.max(1, first.pageCount);
+        const page = requestedPage === 'latest' ? lastPage : Math.max(1, Math.min(requestedPage, lastPage));
+        if (!first.total) return { ...first, page, items: [] };
+
+        const end = first.total - (page - 1) * BLOG_PAGE_SIZE;
+        const start = Math.max(0, end - BLOG_PAGE_SIZE);
+        const firstPage = Math.floor(start / BLOG_PAGE_SIZE) + 1;
+        const last = Math.ceil(end / BLOG_PAGE_SIZE);
+        const pages = await Promise.all(
+            Array.from({ length: last - firstPage + 1 }, (_, index) => {
+                const number = firstPage + index;
+                return number === 1 ? first : blog.comments(id, number, signal);
+            }),
+        );
+        const offset = start % BLOG_PAGE_SIZE;
+        const items = pages.flatMap(part => part.items).slice(offset, offset + end - start);
+        if (pages.every(part => part.total === first.total) &&
+            items.length === end - start && new Set(items.map(item => item.id)).size === items.length) {
+            return { ...first, page, items: items.reverse() };
+        }
+        // A comment was added, deleted or moderated between the reads.
+    }
+    throw new Error('The discussion changed while loading. Please retry.');
+}
+
 /** The public detail endpoint cannot load a draft. Keep owned results private and
  * abort on navigation; never use a public detail fallback for the editor. */
 export async function findOwnedPost(id: string, signal?: AbortSignal): Promise<OwnedPost | null> {

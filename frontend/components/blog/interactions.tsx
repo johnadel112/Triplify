@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { blog, type Comment, type Page, type PublicPost } from '@/lib/blog';
+import { blog, chronologicalComments, type Comment, type Page, type PublicPost } from '@/lib/blog';
 import { ApiError } from '@/lib/api';
 import { useAuth } from '@/components/auth-provider';
 import { ConfirmDialog, Dialog, EmptyState, Notice, Pagination, Skeleton } from '@/components/ui';
@@ -53,10 +53,10 @@ export function PostInteractions({ post }: {
     const [likeBusy, setLikeBusy] = useState(false);
     const [likeError, setLikeError] = useState('');
     const likeLock = useRef(false);
-    const [page, setPage] = useState(1);
+    const [page, setPage] = useState<number | 'latest'>(1);
     const [revision, setRevision] = useState(0);
     const [resource, setResource] = useState<{
-        page: number;
+        page: number | 'latest';
         revision: number;
         data?: Page<Comment>;
         error?: string;
@@ -77,7 +77,7 @@ export function PostInteractions({ post }: {
     const [notice, setNotice] = useState('');
     const commentLock = useRef(false);
     const reload = () => setRevision(x => x + 1);
-    useEffect(() => { const controller = new AbortController(); blog.comments(post.id, page, controller.signal).then(data => { if (!controller.signal.aborted)
+    useEffect(() => { const controller = new AbortController(); chronologicalComments(post.id, page, controller.signal).then(data => { if (!controller.signal.aborted)
         setResource({ page, revision, data }); }).catch(e => { if (!controller.signal.aborted)
         setResource({ page, revision, error: e instanceof ApiError ? e.message : 'Could not load comments.' }); }); return () => controller.abort(); }, [post.id, page, revision]);
     async function like() { if (!active || !user || likeLock.current)
@@ -114,7 +114,7 @@ export function PostInteractions({ post }: {
         else {
             await blog.addComment(post.id, value);
             setContent('');
-            setPage(1);
+            setPage('latest');
             setNotice('Comment added.');
         }
         reload();
@@ -132,8 +132,6 @@ export function PostInteractions({ post }: {
         await blog.removeComment(deleting.id);
         setDeleting(null);
         setNotice('Comment deleted.');
-        if (current?.data?.items.length === 1 && page > 1)
-            setPage(page - 1);
         reload();
         router.refresh();
     }
@@ -144,5 +142,5 @@ export function PostInteractions({ post }: {
         setBusy(false);
         commentLock.current = false;
     } }
-    return <section className="blog-discussion blog-stack"><h2>Join the conversation</h2><div className="actions"><span>{likeCount} likes</span><span>{current?.data?.total ?? post.commentCount} comments</span>{active && <><button disabled={likeBusy} aria-pressed={liked} onClick={() => void like()}>{likeBusy ? 'Updating…' : liked === true ? 'Unlike' : liked === false ? 'Like' : 'Toggle like'}</button><button onClick={() => setReport({ type: 'POST', id: post.id })}>Report post</button></>}</div>{active && liked === undefined && <small>Your current like status is not available until you interact with the post.</small>}<Notice error>{likeError}</Notice>{loading ? <p>Checking sign-in…</p> : !user ? <p><Link className="text-link" href={`/login?next=${encodeURIComponent(`/blog/${post.id}`)}`}>Sign in</Link> to like, comment or report.</p> : !active ? <p>Community interactions require an active traveler account.</p> : null}<Notice>{notice}</Notice>{active && !editing && <form className="blog-stack" onSubmit={saveComment} noValidate><label className="field">Write a comment<textarea value={content} onChange={e => setContent(e.target.value)} maxLength={500} disabled={busy} aria-invalid={!!error}/></label><Notice error={!deleting}>{!deleting ? error : ''}</Notice><button type="submit" className="button" disabled={busy}>Post comment</button></form>}{!current ? <Skeleton /> : current.error ? <><Notice error>{current.error}</Notice><button onClick={reload}>Retry comments</button></> : current.data?.items.length ? <><div className="blog-stack">{current.data.items.map(comment => <article key={comment.id} className="blog-card"><p className="blog-meta">{comment.author.name} · {dateLabel(comment.createdAt)}</p>{editing?.id === comment.id && active ? <form onSubmit={saveComment} className="blog-stack" noValidate><label className="field">Edit comment<textarea value={editing.content} onChange={e => setEditing({ id: comment.id, content: e.target.value })} maxLength={500} disabled={busy}/></label><Notice error>{error}</Notice><div className="actions"><button disabled={busy} className="button">Save comment</button><button type="button" disabled={busy} onClick={() => { setEditing(null); setError(''); }}>Cancel</button></div></form> : <><p className="blog-body">{comment.content}</p>{active && <div className="actions">{user?.id === comment.author.id && <><button disabled={busy} onClick={() => { setEditing({ id: comment.id, content: comment.content }); setError(''); }}>Edit comment</button><button disabled={busy} onClick={() => { setDeleting(comment); setError(''); }}>Delete comment</button></>}<button onClick={() => setReport({ type: 'COMMENT', id: comment.id })}>Report comment</button></div>}</>}</article>)}</div><Pagination page={page} pageCount={current.data.pageCount} onChange={p => { setEditing(null); setError(''); setPage(p); }}/></> : <EmptyState>No comments yet. Start the conversation.</EmptyState>}{deleting && active && <ConfirmDialog title="Delete comment?" busy={busy} error={error} onCancel={() => setDeleting(null)} onConfirm={() => void deleteComment()}><p>This comment will be deleted permanently.</p></ConfirmDialog>}{report && active && <ReportForm type={report.type} id={report.id} onClose={() => setReport(null)}/>}</section>;
+    return <section className="blog-discussion blog-stack"><h2>Join the conversation</h2><div className="actions"><span>{likeCount} likes</span>{current?.data && <span>{current.data.total} comments</span>}{active && <><button disabled={likeBusy} aria-pressed={liked} onClick={() => void like()}>{likeBusy ? 'Updating…' : liked === true ? 'Unlike' : liked === false ? 'Like' : 'Toggle like'}</button><button onClick={() => setReport({ type: 'POST', id: post.id })}>Report post</button></>}</div>{active && liked === undefined && <small>Your current like status is not available until you interact with the post.</small>}<Notice error>{likeError}</Notice>{loading ? <p>Checking sign-in…</p> : !user ? <p><Link className="text-link" href={`/login?next=${encodeURIComponent(`/blog/${post.id}`)}`}>Sign in</Link> to like, comment or report.</p> : !active ? <p>Community interactions require an active traveler account.</p> : null}<Notice>{notice}</Notice>{active && !editing && <form className="blog-stack" onSubmit={saveComment} noValidate><label className="field">Write a comment<textarea value={content} onChange={e => setContent(e.target.value)} maxLength={500} disabled={busy} aria-invalid={!!error}/></label><Notice error={!deleting}>{!deleting ? error : ''}</Notice><button type="submit" className="button" disabled={busy}>Post comment</button></form>}{!current ? <Skeleton /> : current.error ? <><Notice error>{current.error}</Notice><button onClick={reload}>Retry comments</button></> : current.data?.items.length ? <><div className="blog-stack">{current.data.items.map(comment => <article key={comment.id} className="blog-card"><p className="blog-meta">{comment.author.name} · {dateLabel(comment.createdAt)}</p>{editing?.id === comment.id && active ? <form onSubmit={saveComment} className="blog-stack" noValidate><label className="field">Edit comment<textarea aria-invalid={!!error} aria-describedby={error ? "edit-comment-error" : undefined} value={editing.content} onChange={e => setEditing({ id: comment.id, content: e.target.value })} maxLength={500} disabled={busy}/></label><div id="edit-comment-error"><Notice error>{error}</Notice></div><div className="actions"><button disabled={busy} className="button">Save comment</button><button type="button" disabled={busy} onClick={() => { setEditing(null); setError(''); }}>Cancel</button></div></form> : <><p className="blog-body">{comment.content}</p>{active && <div className="actions">{user?.id === comment.author.id && <><button disabled={busy} onClick={() => { setEditing({ id: comment.id, content: comment.content }); setError(''); }}>Edit comment</button><button disabled={busy} onClick={() => { setDeleting(comment); setError(''); }}>Delete comment</button></>}<button onClick={() => setReport({ type: 'COMMENT', id: comment.id })}>Report comment</button></div>}</>}</article>)}</div><Pagination page={current.data.page} pageCount={current.data.pageCount} onChange={p => { setEditing(null); setError(''); setPage(p); }}/></> : <EmptyState>No comments yet. Start the conversation.</EmptyState>}{deleting && active && <ConfirmDialog title="Delete comment?" busy={busy} error={error} onCancel={() => setDeleting(null)} onConfirm={() => void deleteComment()}><p>This comment will be deleted permanently.</p></ConfirmDialog>}{report && active && <ReportForm type={report.type} id={report.id} onClose={() => setReport(null)}/>}</section>;
 }

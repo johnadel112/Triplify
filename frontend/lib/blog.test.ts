@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { blog, findOwnedPost, normalizePost, validateImages, validatePost, MAX_IMAGE_BYTES } from './blog';
+import { blog, chronologicalComments, findOwnedPost, normalizePost, validateImages, validatePost, MAX_IMAGE_BYTES } from './blog';
 const fetchMock = vi.fn();
 beforeEach(() => { vi.stubGlobal('fetch', fetchMock); fetchMock.mockReset(); });
 afterEach(() => vi.unstubAllGlobals());
@@ -26,7 +26,7 @@ it('encodes public filters and fetches only the private owned listing for drafts
     expect(fetchMock.mock.calls.slice(1).map(c => c[0])).toEqual(['/api/blog/posts/mine?page=1', '/api/blog/posts/mine?page=2']);
 });
 it('sends confirmation for deletion and multipart images with CSRF', async () => {
-    fetchMock.mockResolvedValue(response({ deleted: true }));
+    fetchMock.mockImplementation(() => response({ deleted: true }));
     await blog.remove('post');
     expect(fetchMock.mock.calls[0][1].body).toBe('{"confirmation":true}');
     await blog.upload('post', [new File(['image'], 'a.png', { type: 'image/png' })]);
@@ -39,4 +39,17 @@ it('returns server like state and preserves duplicate report conflict', async ()
     fetchMock.mockResolvedValueOnce(response({ liked: false, message: 'Like removed' })).mockResolvedValueOnce(response({ code: 'ALREADY_REPORTED', message: 'Already reported' }, 409));
     await expect(blog.toggleLike('post')).resolves.toMatchObject({ liked: false });
     await expect(blog.report('COMMENT', 'id', 'reason')).rejects.toMatchObject({ status: 409, code: 'ALREADY_REPORTED' });
+});
+
+it('shows oldest-first comment pages of ten, including a partial final page', async () => {
+    const newestFirst = Array.from({ length: 23 }, (_, index) => ({ id: String(23 - index) }));
+    fetchMock.mockImplementation((url: string) => {
+        const page = Number(new URL(url, 'http://localhost').searchParams.get('page'));
+        return response({ items: newestFirst.slice((page - 1) * 10, page * 10), page, pageCount: 3, total: 23 });
+    });
+    const pages = await Promise.all([1, 2, 'latest' as const].map(page => chronologicalComments('post', page)));
+    expect(pages.map(page => page.items.length)).toEqual([10, 10, 3]);
+    expect(pages.flatMap(page => page.items.map(comment => comment.id))).toEqual(
+        Array.from({ length: 23 }, (_, index) => String(index + 1)),
+    );
 });
