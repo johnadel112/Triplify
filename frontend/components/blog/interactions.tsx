@@ -108,9 +108,17 @@ export function PostInteractions({ post }: { post: PublicPost }) {
     !sessionError;
   const [likedState, setLikedState] = useState<{
     userId: string;
-    liked: boolean;
+    postId: string;
+    liked?: boolean;
+    error?: string;
   } | null>(null);
-  const liked = likedState?.userId === user?.id ? likedState?.liked : undefined;
+  const userId = user?.id;
+  const likeStatus =
+    likedState?.userId === userId && likedState?.postId === post.id
+      ? likedState
+      : undefined;
+  const liked = likeStatus?.liked;
+  const [likeRevision, setLikeRevision] = useState(0);
   const [likeCount, setLikeCount] = useState(post.likeCount);
   const [likeBusy, setLikeBusy] = useState(false);
   const [likeError, setLikeError] = useState("");
@@ -159,14 +167,43 @@ export function PostInteractions({ post }: { post: PublicPost }) {
       });
     return () => controller.abort();
   }, [post.id, page, revision]);
+  useEffect(() => {
+    if (!active || !userId) return;
+    const controller = new AbortController();
+
+    blog.viewerState(post.id, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) {
+          setLikedState({ userId, postId: post.id, liked: result.liked });
+        }
+      })
+      .catch((e) => {
+        if (!controller.signal.aborted) {
+          setLikedState({
+            userId,
+            postId: post.id,
+            error: e instanceof ApiError
+              ? e.message
+              : "Could not load your like status.",
+          });
+        }
+      });
+
+    return () => controller.abort();
+  }, [active, userId, post.id, likeRevision]);
+
   async function like() {
-    if (!active || !user || likeLock.current) return;
+    if (!active || !user || likeLock.current || liked === undefined) return;
     likeLock.current = true;
     setLikeBusy(true);
     setLikeError("");
     try {
       const result = await blog.toggleLike(post.id);
-      setLikedState({ userId: user.id, liked: result.liked });
+      setLikedState((previous) =>
+        previous?.userId === user.id && previous.postId === post.id
+          ? { userId: user.id, postId: post.id, liked: result.liked }
+          : previous,
+      );
       setLikeCount((n) => Math.max(0, n + (result.liked ? 1 : -1)));
       try {
         const refreshed = await blog.detail(post.id);
@@ -245,7 +282,7 @@ export function PostInteractions({ post }: { post: PublicPost }) {
         {active && (
           <>
             <button
-              disabled={likeBusy}
+              disabled={likeBusy || liked === undefined}
               aria-pressed={liked}
               onClick={() => void like()}
             >
@@ -255,7 +292,7 @@ export function PostInteractions({ post }: { post: PublicPost }) {
                   ? "Unlike"
                   : liked === false
                     ? "Like"
-                    : "Toggle like"}
+                    : "Checking like status…"}
             </button>
             <button onClick={() => setReport({ type: "POST", id: post.id })}>
               Report post
@@ -264,10 +301,21 @@ export function PostInteractions({ post }: { post: PublicPost }) {
         )}
       </div>
       {active && liked === undefined && (
-        <small>
-          Your current like status is not available until you interact with the
-          post.
-        </small>
+        <>
+          {likeStatus?.error ? (
+            <>
+              <Notice error>{likeStatus.error}</Notice>
+              <button onClick={() => {
+                setLikedState(null);
+                setLikeRevision((value) => value + 1);
+              }}>
+                Retry like status
+              </button>
+            </>
+          ) : (
+            <small>Loading your like status…</small>
+          )}
+        </>
       )}
       <Notice error>{likeError}</Notice>
       {loading ? (

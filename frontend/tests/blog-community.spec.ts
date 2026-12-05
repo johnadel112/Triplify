@@ -212,12 +212,25 @@ test("blog: draft privacy, media retry, publishing, comments, likes, reporting a
     await expect(
       page.getByRole("button", { name: "Edit comment" }),
     ).toHaveCount(0);
-    await reader.getByRole("button", { name: "Toggle like" }).click();
-    await expect(reader.getByRole("button", { name: "Unlike" })).toBeVisible();
-    await reader.getByRole("button", { name: "Unlike" }).click();
-    await expect(
-      reader.getByRole("button", { name: "Like", exact: true }),
-    ).toBeVisible();
+    const likeButton = reader.getByRole("button", {
+      name: "Like", exact: true,
+    });
+    const unlikeButton = reader.getByRole("button", {
+      name: "Unlike", exact: true,
+    });
+
+    await expect(likeButton).toBeEnabled();
+    await likeButton.click();
+    await expect(unlikeButton).toBeEnabled();
+
+    await reader.reload();
+    await expect(unlikeButton).toBeEnabled();
+
+    await unlikeButton.click();
+    await expect(likeButton).toBeEnabled();
+
+    await reader.reload();
+    await expect(likeButton).toBeEnabled();
     const reason = `Comment moderation ${unique}`;
     await report(page, reason, "comment");
     await expect(page.getByText(/Report submitted/)).toBeVisible();

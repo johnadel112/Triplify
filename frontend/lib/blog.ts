@@ -143,6 +143,8 @@ export const blog = {
   editComment: (id: string, content: string) =>
     mutate<unknown>("PATCH", commentPath(id), { content }),
   removeComment: (id: string) => mutate<unknown>("DELETE", commentPath(id)),
+  viewerState: (id: string, signal?: AbortSignal) =>
+    get<{ liked: boolean }>(`${postPath(id)}/viewer-state`, signal),
   toggleLike: (id: string) =>
     mutate<{
       liked: boolean;

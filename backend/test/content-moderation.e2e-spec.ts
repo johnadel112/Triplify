@@ -244,6 +244,38 @@ describe('Content moderation through reports (GEN-09, GEN-10)', () => {
     expect(detail.body.commentCount).toBe(0);
   });
 
+  it('BLG-06: viewer like status is private and persists', async () => {
+    const author = await account();
+    const reader = await account();
+    const live = await publishedPost(author.user._id);
+    const base = '/blog/posts/' + live._id;
+
+    await get(base + '/viewer-state').expect(401);
+
+    expect((await get(base + '/viewer-state', reader.cookies)
+      .expect(200)).body.liked).toBe(false);
+
+    await post(base + '/like', reader.cookies).expect(201);
+
+    expect((await get(base + '/viewer-state', reader.cookies)
+      .expect(200)).body.liked).toBe(true);
+
+    expect((await get(base + '/viewer-state', author.cookies)
+      .expect(200)).body.liked).toBe(false);
+
+    await post(base + '/like', reader.cookies).expect(201);
+
+    expect((await get(base + '/viewer-state', reader.cookies)
+      .expect(200)).body.liked).toBe(false);
+
+    await posts.updateOne(
+      { _id: live._id },
+      { $set: { hidden: true } },
+    );
+
+    await get(base + '/viewer-state', reader.cookies).expect(404);
+  });
+
   it('BLG-06: likes toggle on published posts only', async () => {
     const author = await account();
     const reader = await account();
