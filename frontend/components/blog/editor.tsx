@@ -133,6 +133,32 @@ export function BlogEditor({ initial }: { initial?: OwnedPost }) {
     if (!validation) setSelected(files);
     e.target.value = "";
   }
+  function updateField(
+    field: "title" | "body" | "tags",
+    value: string,
+  ) {
+    if (field === "title") setTitle(value);
+    if (field === "body") setBody(value);
+    if (field === "tags") setTags(value);
+
+    const nextTags = field === "tags" ? value : tags;
+
+    const validation = validatePost(
+      normalizePost({
+        title: field === "title" ? value : title,
+        body: field === "body" ? value : body,
+        status: currentStatus,
+        tags: nextTags.trim() ? nextTags.split(",") : [],
+      }),
+    );
+
+    setErrors((previous) =>
+      previous[field]
+        ? { ...previous, [field]: validation[field] }
+        : previous,
+    );
+  }
+
   function payload(status: PostStatus) {
     return normalizePost({
       title,
@@ -290,7 +316,7 @@ export function BlogEditor({ initial }: { initial?: OwnedPost }) {
         <FormField
           label="Title"
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => updateField("title", e.target.value)}
           maxLength={150}
           error={errors.title}
           disabled={busy || needsImageReview}
@@ -301,7 +327,7 @@ export function BlogEditor({ initial }: { initial?: OwnedPost }) {
             id="blog-body"
             className="blog-editor-body"
             value={body}
-            onChange={(e) => setBody(e.target.value)}
+            onChange={(e) => updateField("body", e.target.value)}
             maxLength={30000}
             disabled={busy || needsImageReview}
             aria-invalid={!!errors.body}
@@ -316,7 +342,7 @@ export function BlogEditor({ initial }: { initial?: OwnedPost }) {
         <FormField
           label="Tags (comma separated)"
           value={tags}
-          onChange={(e) => setTags(e.target.value)}
+          onChange={(e) => updateField("tags", e.target.value)}
           error={errors.tags}
           hint="Up to 5 tags, 30 characters each."
           disabled={busy || needsImageReview}

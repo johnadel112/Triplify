@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 const password = "Disposable12345";
 const image = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO9Z5QsAAAAASUVORK5CYII=",
+  "iVBORw0KGgoAAAANSUhEUgAAAEAAAAAoCAIAAADBrGu+AAAA5ElEQVR42u2YwQ2DMAxFyS/HisW6ScU4VW+MwQrMwBas0ANSVdGoFH3HVsT3EdnOf5DENmmYl6ZmQ1O5CUAAAhDA+HxUDLCqD2SA1buPYoDhzglhgO2+92eA+al1ZoCten8GmKt3ZkAJ9bYMv/OgqBqeYbfOoLSO0rFpdyKz2gm3e0+qz2aA21k8lCrrnH0Iz5vkz4SH1oXzPUim/Q6H/y1OFvKNA0JqENlKfbohqoJaNbMI7MOYceLtj9hunhno1iiEz7Xk0mmYl9ipnLRLi+vZf6sIgLJ26jp9AQEIQAACOC/AC5LHeRgW+RFdAAAAAElFTkSuQmCC",
   "base64",
 );
 async function inspectLayout(page: Page, routeName: string) {
@@ -10,6 +10,37 @@ async function inspectLayout(page: Page, routeName: string) {
     for (const width of [390, 768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.evaluate(() => document.fonts.ready);
+
+      const expectedImages: Record<string, number> = {
+        "new-story": 0,
+        "edit-draft": 1,
+        search: 1,
+        story: 2,
+        author: 1,
+        "my-posts": 0,
+      };
+
+      await expect.poll(async () => {
+        return page.locator(".blog-media img").evaluateAll((elements) => {
+          const images = elements as HTMLImageElement[];
+
+          for (const image of images) {
+            image.loading = "eager";
+          }
+
+          return {
+            count: images.length,
+            loaded: images.filter(
+              (image) => image.complete && image.naturalWidth > 1
+            ).length,
+          };
+        });
+      }, { timeout: 15000 }).toEqual({
+        count: expectedImages[routeName] ?? 0,
+        loaded: expectedImages[routeName] ?? 0,
+      });
+
+      await page.evaluate(() => window.scrollTo(0, 0));
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(width);
@@ -74,6 +105,14 @@ test("blog: draft privacy, media retry, publishing, comments, likes, reporting a
       .getByLabel("Story", { exact: true })
       .fill("A private trip story. <script>not markup</script>");
     await page.getByLabel("Tags (comma separated)").fill("Egypt, Nile");
+
+    await expect(
+      page.getByText("Enter a title of 1–150 characters.", { exact: true })
+    ).toHaveCount(0);
+
+    await expect(
+      page.getByText("Enter a post of 1–30,000 characters.", { exact: true })
+    ).toHaveCount(0);
     await page
       .getByLabel("Select images")
       .setInputFiles({

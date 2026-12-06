@@ -19,8 +19,8 @@ export function Media({ images }: { images: BlogImage[] }) {
       {images.map((image) => {
         const url = safeMedia(image.url);
         // Direct same-origin media requests recheck visibility; no Next image optimization cache.
-        // eslint-disable-next-line @next/next/no-img-element
         return url ? (
+          // eslint-disable-next-line @next/next/no-img-element
           <img
             key={image.id}
             src={url}
