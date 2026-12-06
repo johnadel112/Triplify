@@ -410,3 +410,36 @@ Prompt (material excerpts):
 How the output was used:
 Matched the archive to the GitHub main commit, integrated the existing patch locally, and reviewed the frontend against the official workbook and Nest API. Implemented oldest-first comment pagination and image-upload reconciliation, corrected an HTTP-response fixture, and added six responsive screenshot checkpoints. Diagnosed missing native packages in the inherited frontend lockfile and added optional local port/browser settings for the disposable integration tests. Verification results and the evaluation walkthrough are in docs/BLOG_COMMUNITY_MILESTONE_2.md.
 ================================================
+
+------------------------------------------------------------
+Magdy Blog Milestone 2 finalization — December 2026
+------------------------------------------------------------
+
+AI-assisted development activities and summarized instructions:
+
+1. Continue the existing Blog & Community implementation without
+   restarting or overwriting teammates' work.
+
+2. Review the official requirements and existing frontend/backend
+   contracts. Implement the assigned public and private blog views.
+
+3. Verify search ranking across pagination using likes and visible
+   comments, including deterministic publication-date tie-breaking.
+
+4. Implement authenticated viewer like status and verify that the
+   Like/Unlike button remains correct after browser refresh.
+
+5. Add private owner-only saved image previews without exposing
+   draft images to guests or other accounts.
+
+6. Investigate npm installation errors and missing native bindings
+   using isolated temporary installations.
+
+7. Run lint, TypeScript, production builds, unit tests, integration
+   tests and browser tests. Record actual results and limitations.
+
+8. Consolidate final verification into one guarded Terminal script.
+   Do not push, open a pull request, or merge without permission.
+
+These entries summarize actual AI-assisted work rather than
+reproducing the full conversation verbatim.
