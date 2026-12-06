@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 const links = [
@@ -6,6 +6,8 @@ const links = [
   ["/account/profile", "Profile settings"],
   ["/account/security", "Security settings"],
   ["/account/settings", "Account controls"],
+  ["/bookings", "My bookings"],
+  ["/notifications", "Notifications"],
 ] as const;
 export function AccountNav() {
   const pathname = usePathname();
@@ -21,12 +23,10 @@ export function AccountNav() {
           {label}
         </Link>
       ))}
-      {["My bookings", "My itineraries", "Notifications"].map((label) => (
-        <div key={label} className="unavailable">
-          {label}
-          <span>Not available yet</span>
-        </div>
-      ))}
+      <div className="unavailable">
+        My itineraries
+        <span>Not available yet</span>
+      </div>
     </nav>
   );
 }
