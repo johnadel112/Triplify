@@ -101,6 +101,8 @@ export class ItinerariesService {
       total,
       page,
       limit: 10,
+      // Same pagination contract as searchPublic, consumed by the frontend.
+      pageCount: Math.ceil(total / 10) || 1,
     };
   }
 
