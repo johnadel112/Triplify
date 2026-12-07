@@ -1,4 +1,4 @@
-import { Controller, Post, Patch, Delete, Body, Param, Get, Query } from '@nestjs/common';
+import { Controller, Post, Patch, Delete, Body, Param, Get, Query, Header } from '@nestjs/common';
 import { BlogService } from './blog.service';
 import { CurrentUser, Public } from '../auth/guards';
 import { Principal } from '../common/domain';
@@ -36,6 +36,16 @@ export class BlogController {
   @ApiOperation({ summary: 'BLG-07: Delete my own comment' })
   async removeComment(@CurrentUser() user: Principal, @Param('commentId', ObjectIdPipe) commentId: string) {
     return this.blogService.deleteComment(commentId, user.id);
+  }
+
+  @Get('posts/:postId/viewer-state')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({ summary: 'BLG-06: Current viewer like status' })
+  async viewerState(
+    @CurrentUser() user: Principal,
+    @Param('postId', ObjectIdPipe) postId: string,
+  ) {
+    return this.blogService.viewerState(postId, user.id);
   }
 
   @Post('posts/:postId/like')

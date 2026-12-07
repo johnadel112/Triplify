@@ -90,6 +90,26 @@ export class BlogService {
     return this.userModel.find({ status: AccountStatus.DEACTIVATED }).distinct('_id');
   }
 
+  async viewerState(postId: string, userId: string) {
+    const post = await this.postModel.exists({
+      _id: new Types.ObjectId(postId),
+      status: BlogPostStatus.PUBLISHED,
+      hidden: { $ne: true },
+      authorId: { $nin: await this.deactivatedUserIds() },
+    });
+
+    if (!post) {
+      throw new NotFoundException('Published post not found');
+    }
+
+    const existing = await this.likeModel.exists({
+      postId: new Types.ObjectId(postId),
+      userId: new Types.ObjectId(userId),
+    });
+
+    return { liked: Boolean(existing) };
+  }
+
   async toggleLike(postId: string, userId: string) {
     // Only published, visible posts can be liked (same rule as comments).
     const post = await this.postModel.exists({

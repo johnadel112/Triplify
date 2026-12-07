@@ -124,8 +124,9 @@ async function main() {
     reason: "Demonstration report for administrator review",
     status: "OPEN",
   });
-  await app.listen(3000, "127.0.0.1");
-  process.stdout.write("Disposable Nest API ready on 3000\n");
+  const port = Number(process.env.TRIPLIFY_E2E_API_PORT ?? 3000);
+  await app.listen(port, "127.0.0.1");
+  process.stdout.write(`Disposable Nest API ready on ${port}\n`);
   const stop = async () => {
     await app.close();
     await mongo.stop();
