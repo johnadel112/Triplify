@@ -139,6 +139,25 @@ describe('Itineraries Module (ITN-01 .. ITN-26, GEN-08)', () => {
       );
     });
 
+    it('ITN-03: returns pageCount with 10 itineraries per page', async () => {
+      const chain = {
+        sort: jest.fn().mockReturnThis(),
+        skip: jest.fn().mockReturnThis(),
+        limit: jest.fn().mockReturnThis(),
+        lean: jest.fn().mockResolvedValue([]),
+      };
+      mockItineraryModel.find.mockReturnValue(chain);
+      mockItineraryModel.countDocuments.mockResolvedValueOnce(21).mockResolvedValueOnce(0);
+
+      await expect(service.listUserItineraries(actorUser, 3)).resolves.toMatchObject({
+        total: 21,
+        page: 3,
+        pageCount: 3,
+      });
+      expect(chain.skip).toHaveBeenCalledWith(20);
+      await expect(service.listUserItineraries(actorUser, 1)).resolves.toMatchObject({ pageCount: 1 });
+    });
+
     it('allows anyone to view a public itinerary', async () => {
       const itineraryDoc = {
         _id: new Types.ObjectId('507f1f77bcf86cd799439001'),

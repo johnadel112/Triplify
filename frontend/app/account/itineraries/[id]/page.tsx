@@ -166,38 +166,30 @@ export default function EditItineraryPage() {
     }
   }, [itineraryId]);
 
-  const loadItinerary = useCallback(
-    async (signal?: AbortSignal) => {
-      if (!itineraryId) return;
-      setLoading(true);
-      setPageError("");
-      try {
-        const doc = await itinerariesApi.getById(itineraryId, signal);
-        if (!signal?.aborted) {
-          syncFormFromItinerary(doc);
-          void loadSummary(undefined, signal);
-          void loadSearchHelpers(signal);
-        }
-      } catch (err) {
-        if (!signal?.aborted) {
-          setPageError(
-            err instanceof ApiError
-              ? err.message
-              : "Could not load itinerary.",
-          );
-        }
-      } finally {
-        if (!signal?.aborted) setLoading(false);
-      }
-    },
-    [itineraryId, syncFormFromItinerary, loadSummary, loadSearchHelpers],
-  );
-
+  // ITN-03: loading starts true; state is only set in the request's settle
+  // callbacks (react-hooks/set-state-in-effect).
   useEffect(() => {
+    if (!itineraryId) return;
     const controller = new AbortController();
-    void loadItinerary(controller.signal);
+    const { signal } = controller;
+    itinerariesApi.getById(itineraryId, signal).then(
+      (doc) => {
+        if (signal.aborted) return;
+        syncFormFromItinerary(doc);
+        setLoading(false);
+        void loadSummary(undefined, signal);
+        void loadSearchHelpers(signal);
+      },
+      (err: unknown) => {
+        if (signal.aborted) return;
+        setPageError(
+          err instanceof ApiError ? err.message : "Could not load itinerary.",
+        );
+        setLoading(false);
+      },
+    );
     return () => controller.abort();
-  }, [loadItinerary]);
+  }, [itineraryId, syncFormFromItinerary, loadSummary, loadSearchHelpers]);
 
   async function runMutation(
     action: () => Promise<Itinerary>,
