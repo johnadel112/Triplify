@@ -111,11 +111,20 @@ function Workspace() {
 
   return (
     <div className="container page-space">
+      <span className="section-kicker">TRAVELER HUB</span>
       <h1>Welcome, {user.name}</h1>
-      <p>Manage your details, trips, itineraries and account security.</p>
-      <Link className="button" href="/account">
-        Open account
-      </Link>
+      <p>Manage your bookings, checkout, notifications, and account security.</p>
+      <div className="actions">
+        <Link className="button" href="/bookings">
+          My bookings
+        </Link>
+        <Link className="button button-light" href="/notifications">
+          Notification center
+        </Link>
+        <Link className="text-link" href="/account">
+          Account settings
+        </Link>
+      </div>
     </div>
   );
 }

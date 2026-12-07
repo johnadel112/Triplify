@@ -2,9 +2,11 @@
 import { HomeSectionLink } from "./home-section-link";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { NOTIFICATIONS_UPDATED_EVENT, notificationsApi } from "@/lib/bookings";
 import { useAuth } from "./auth-provider";
 import { Notice } from "./ui";
+
 export function SiteHeader() {
   const { user, loading, logout } = useAuth();
   const pathname = usePathname();
@@ -13,6 +15,42 @@ export function SiteHeader() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const menu = useRef<HTMLButtonElement>(null);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const refreshUnreadCount = useCallback(async (signal?: AbortSignal) => {
+    try {
+      const res = await notificationsApi.unreadCount(signal);
+      if (!signal?.aborted) setUnreadCount(res.count);
+    } catch {
+      // Unread badge is non-critical; ignore transient errors.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    const controller = new AbortController();
+    void notificationsApi
+      .unreadCount(controller.signal)
+      .then((res) => {
+        if (!controller.signal.aborted) setUnreadCount(res.count);
+      })
+      .catch(() => {});
+
+    const onUpdated = () => void refreshUnreadCount();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refreshUnreadCount();
+    };
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, onUpdated);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      controller.abort();
+      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, onUpdated);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [user, pathname, refreshUnreadCount]);
+
+  const displayedUnreadCount = user ? unreadCount : 0;
+
   async function signOut() {
     if (busy) return;
     setBusy(true);
@@ -72,9 +110,26 @@ export function SiteHeader() {
               Hotels
             </HomeSectionLink>
           </div>
+          <Link href="/blog" prefetch={false} onClick={closeMenu}>
+            Community
+          </Link>
           <div className="nav-account">
             {!loading && user ? (
               <>
+                <Link href="/bookings" onClick={closeMenu}>
+                  My bookings
+                </Link>
+                <Link href="/notifications" onClick={closeMenu}>
+                  Notifications
+                  {displayedUnreadCount > 0 && (
+                    <span
+                      className="nav-unread-pill"
+                      aria-label={`${displayedUnreadCount} unread`}
+                    >
+                      {displayedUnreadCount > 99 ? "99+" : displayedUnreadCount}
+                    </span>
+                  )}
+                </Link>
                 <Link
                   href="/account"
                   aria-current={

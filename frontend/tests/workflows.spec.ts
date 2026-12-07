@@ -304,3 +304,407 @@ test("admin errors, keyboard dialogs and mobile tables", async ({ page }) => {
     page.getByRole("button", { name: "Demo Administrator", exact: true }),
   ).toBeFocused();
 });
+
+test("traveler bookings, e-ticket, and notification center work against NestJS", async ({
+  page,
+}) => {
+  await login(page, "checkout-traveler@example.test");
+  await expect(page).toHaveURL("/dashboard");
+
+  await expect(page.getByLabel("2 unread")).toBeVisible();
+  await page.getByRole("link", { name: "My bookings" }).first().click();
+  await expect(page).toHaveURL(/\/bookings/);
+  await expect(page.getByText("DEMO-FLT-02")).toBeVisible();
+  await expect(page.getByText("$250.00 USD")).toBeVisible();
+
+  await page.getByRole("link", { name: "View details" }).first().click();
+  await expect(page).toHaveURL(/\/bookings\/flight\//);
+  await expect(page.getByText("Divan Kamel")).toBeVisible();
+  await page.getByRole("button", { name: "View e-ticket" }).click();
+  await expect(page.getByRole("dialog")).toContainText("E-Ticket: DEMO-FLT-02");
+  await page.getByRole("button", { name: "Close e-ticket" }).click();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+
+  await page.goto("/notifications");
+  await expect(page.getByText("Flight Booking Confirmed")).toBeVisible();
+  await expect(page.getByText("Account verified")).toBeVisible();
+  await page.getByRole("button", { name: "Mark as read" }).first().click();
+  await expect(page.getByLabel("1 unread")).toBeVisible();
+  await page.getByRole("button", { name: "Mark all as read" }).click();
+  await expect(page.getByLabel(/unread/)).toHaveCount(0);
+});
+
+test("shared checkout handles hotel/flight policies, pending, failed, retry, success, expired, and cancellation refunds", async ({
+  page,
+}) => {
+  await login(page, "checkout-traveler@example.test");
+  await expect(page).toHaveURL("/dashboard");
+
+  const hotelId = "607f1f77bcf86cd799439021";
+  const paymentId = "607f1f77bcf86cd799439022";
+  const refundId = "607f1f77bcf86cd799439023";
+  let paymentStatus: "PENDING" | "FAILED" | "SUCCEEDED" = "PENDING";
+  let retryCount = 0;
+  let hotelStatus: "PENDING_PAYMENT" | "CONFIRMED" | "CANCELLED" =
+    "PENDING_PAYMENT";
+
+  await page.route(`**/api/hotel-bookings/${hotelId}`, (route) =>
+    route.fulfill({
+      status: 200,
+      json: {
+        id: hotelId,
+        reference: hotelStatus === "PENDING_PAYMENT" ? null : "HTL-CHK-001",
+        status: hotelStatus,
+        hotel: { id: "607f1f77bcf86cd799439029", name: "Nile Horizon Hotel" },
+        checkInDate: "2027-08-10",
+        checkOutDate: "2027-08-12",
+        checkInAt: "2027-08-10T14:00:00.000Z",
+        checkOutAt: "2027-08-12T11:00:00.000Z",
+        timeZone: "Africa/Cairo",
+        nights: 2,
+        rooms: [
+          {
+            roomId: "r1",
+            name: "Deluxe Nile Suite",
+            type: "SUITE",
+            beds: 1,
+            adults: 2,
+            children: 0,
+            childrenAges: [],
+            pricePerNight: "160.00",
+            subtotal: "320.00",
+          },
+        ],
+        guests: { adults: 2, children: 0 },
+        total: { amount: "320.00", currency: "USD" },
+        policy: {
+          checkInTime: "14:00",
+          checkOutTime: "11:00",
+          cancellationTiers: [
+            { daysBefore: 7, refundPercentage: 100 },
+            { daysBefore: 2, refundPercentage: 50 },
+          ],
+        },
+        holdExpiresAt:
+          hotelStatus === "PENDING_PAYMENT"
+            ? new Date(Date.now() + 8 * 60_000).toISOString()
+            : undefined,
+        canCancel: hotelStatus === "CONFIRMED",
+        paymentId: paymentStatus === "PENDING" ? undefined : paymentId,
+        cancellation:
+          hotelStatus === "CANCELLED"
+            ? {
+                daysBefore: 30,
+                refundPercentage: 100,
+                refundAmount: "320.00",
+                refundStatus: "SUCCEEDED",
+                refundId,
+              }
+            : undefined,
+        createdAt: "2026-12-06T12:00:00.000Z",
+      },
+    }),
+  );
+
+  await page.route(`**/api/bookings/HOTEL/${hotelId}/policies`, (route) =>
+    route.fulfill({
+      status: 200,
+      json: {
+        bookingId: hotelId,
+        bookingType: "HOTEL",
+        policies: {
+          checkInTime: "14:00",
+          checkOutTime: "11:00",
+          cancellationPolicy: {
+            tiers: [
+              { daysBefore: 7, refundPercentage: 100 },
+              { daysBefore: 2, refundPercentage: 50 },
+            ],
+          },
+        },
+      },
+    }),
+  );
+
+  await page.route(
+    `**/api/bookings/HOTEL/${hotelId}/accept-policies`,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        json: {
+          success: true,
+          bookingId: hotelId,
+          bookingType: "HOTEL",
+          accepted: true,
+          acceptedAt: "2026-12-06T12:05:00.000Z",
+        },
+      }),
+  );
+
+  await page.route("**/api/payments", (route) =>
+    route.fulfill({
+      status: 201,
+      json: {
+        paymentId,
+        clientSecret: "pi_test_secret_123",
+        amount: 320,
+        currency: "USD",
+        status: "PENDING",
+        policyAcceptedAt: "2026-12-06T12:05:00.000Z",
+      },
+    }),
+  );
+
+  await page.route(`**/api/payments/${paymentId}`, (route) =>
+    route.fulfill({
+      status: 200,
+      json: {
+        id: paymentId,
+        bookingId: hotelId,
+        bookingType: "HOTEL",
+        amount: 320,
+        currency: "USD",
+        status: paymentStatus,
+        transactionId: "ch_test_123",
+        retryCount,
+        policyAccepted: true,
+        policyAcceptedAt: "2026-12-06T12:05:00.000Z",
+        createdAt: "2026-12-06T12:05:01.000Z",
+      },
+    }),
+  );
+
+  await page.route(`**/api/payments/${paymentId}/retry`, (route) => {
+    paymentStatus = "PENDING";
+    retryCount += 1;
+    return route.fulfill({
+      status: 200,
+      json: {
+        paymentId,
+        clientSecret: "pi_test_secret_123",
+        amount: 320,
+        currency: "USD",
+        status: "PENDING",
+        retryCount,
+      },
+    });
+  });
+
+  await page.route(`**/api/hotel-bookings/${hotelId}/confirm`, (route) => {
+    hotelStatus = "CONFIRMED";
+    return route.fulfill({
+      status: 200,
+      json: {
+        id: hotelId,
+        reference: "HTL-CHK-001",
+        status: "CONFIRMED",
+        hotel: { id: "607f1f77bcf86cd799439029", name: "Nile Horizon Hotel" },
+        checkInDate: "2027-08-10",
+        checkOutDate: "2027-08-12",
+        checkInAt: "2027-08-10T14:00:00.000Z",
+        checkOutAt: "2027-08-12T11:00:00.000Z",
+        timeZone: "Africa/Cairo",
+        nights: 2,
+        rooms: [
+          {
+            roomId: "r1",
+            name: "Deluxe Nile Suite",
+            type: "SUITE",
+            beds: 1,
+            adults: 2,
+            children: 0,
+            childrenAges: [],
+            pricePerNight: "160.00",
+            subtotal: "320.00",
+          },
+        ],
+        guests: { adults: 2, children: 0 },
+        total: { amount: "320.00", currency: "USD" },
+        policy: {
+          checkInTime: "14:00",
+          checkOutTime: "11:00",
+          cancellationTiers: [{ daysBefore: 7, refundPercentage: 100 }],
+        },
+        canCancel: true,
+        paymentId,
+        createdAt: "2026-12-06T12:00:00.000Z",
+      },
+    });
+  });
+
+  await page.route(
+    `**/api/hotel-bookings/${hotelId}/cancellation-quote`,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        json: {
+          bookingId: hotelId,
+          reference: "HTL-CHK-001",
+          checkInDate: "2027-08-10",
+          eligible: true,
+          daysBefore: 30,
+          refundPercentage: 100,
+          refundAmount: "320.00",
+          total: "320.00",
+          currency: "USD",
+          cancellationTiers: [{ daysBefore: 7, refundPercentage: 100 }],
+        },
+      }),
+  );
+
+  await page.route(`**/api/hotel-bookings/${hotelId}/cancel`, (route) => {
+    hotelStatus = "CANCELLED";
+    return route.fulfill({
+      status: 200,
+      json: {
+        id: hotelId,
+        reference: "HTL-CHK-001",
+        status: "CANCELLED",
+        hotel: { id: "607f1f77bcf86cd799439029", name: "Nile Horizon Hotel" },
+        checkInDate: "2027-08-10",
+        checkOutDate: "2027-08-12",
+        checkInAt: "2027-08-10T14:00:00.000Z",
+        checkOutAt: "2027-08-12T11:00:00.000Z",
+        timeZone: "Africa/Cairo",
+        nights: 2,
+        rooms: [],
+        guests: { adults: 2, children: 0 },
+        total: { amount: "320.00", currency: "USD" },
+        policy: { checkInTime: "14:00", checkOutTime: "11:00", cancellationTiers: [] },
+        canCancel: false,
+        paymentId,
+        cancellation: {
+          daysBefore: 30,
+          refundPercentage: 100,
+          refundAmount: "320.00",
+          refundStatus: "SUCCEEDED",
+          refundId,
+        },
+        createdAt: "2026-12-06T12:00:00.000Z",
+      },
+    });
+  });
+
+  await page.route(`**/api/refunds/${refundId}`, (route) =>
+    route.fulfill({
+      status: 200,
+      json: {
+        id: refundId,
+        paymentId,
+        bookingId: hotelId,
+        bookingType: "HOTEL",
+        amount: 320,
+        currency: "USD",
+        stripeRefundId: "re_test_123",
+        reason: "USER_CANCELLATION",
+        refundPercentage: 100,
+        status: "SUCCEEDED",
+        createdAt: "2026-12-06T12:10:00.000Z",
+      },
+    }),
+  );
+
+  await page.goto(`/checkout?type=HOTEL&bookingId=${hotelId}`);
+  await expect(page.getByText("Nile Horizon Hotel")).toBeVisible();
+  await expect(page.getByText("$320.00 USD").first()).toBeVisible();
+  await expect(page.getByText("Hold expires in")).toBeVisible();
+
+  const proceedBtn = page.getByRole("button", {
+    name: /Accept policies & continue/,
+  });
+  await expect(proceedBtn).toBeDisabled();
+  await page.getByRole("checkbox").check();
+  await expect(proceedBtn).toBeEnabled();
+  await proceedBtn.click();
+
+  await expect(page.getByText("Complete Stripe test-mode payment")).toBeVisible();
+
+  // Simulate payment failure -> retry -> success
+  paymentStatus = "FAILED";
+  await page.getByRole("button", { name: "Refresh payment status" }).click();
+  await expect(page.getByRole("heading", { name: "Payment failed" })).toBeVisible();
+  await page.getByRole("button", { name: "Retry payment" }).click();
+  await expect(page.getByText("Retries: 1")).toBeVisible();
+
+  paymentStatus = "SUCCEEDED";
+  await page.getByRole("button", { name: "Refresh payment status" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Payment succeeded & booking confirmed" }),
+  ).toBeVisible();
+  await expect(page.getByText("HTL-CHK-001").first()).toBeVisible();
+
+  // Navigate to hotel booking detail -> cancel with refund estimate -> see refund status
+  await page.getByRole("link", { name: "View booking details" }).click();
+  await expect(page).toHaveURL(`/bookings/hotel/${hotelId}`);
+  await page.getByRole("button", { name: "Cancel reservation" }).click();
+  await expect(page.getByText("100%", { exact: true })).toBeVisible();
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Confirm cancellation" }).click();
+  await expect(page.getByText("Refund succeeded").first()).toBeVisible();
+  await expect(page.getByText("re_test_123")).toBeVisible();
+
+  // Expired hold state on flight checkout
+  const expiredFlightId = "607f1f77bcf86cd799439031";
+  await page.route(`**/api/flight-bookings/${expiredFlightId}`, (route) =>
+    route.fulfill({
+      status: 200,
+      json: {
+        _id: expiredFlightId,
+        reference: "EXP-FLT-01",
+        status: "EXPIRED",
+        legs: [
+          {
+            flightId: "f1",
+            flightNumber: "DX999",
+            cabinClass: "economy",
+            departureAirport: "CAI",
+            arrivalAirport: "CDG",
+            departureTime: "2027-09-01T10:00:00.000Z",
+            arrivalTime: "2027-09-01T14:00:00.000Z",
+            farePerSeat: 300,
+            baggageCost: 0,
+            legTotal: 300,
+          },
+        ],
+        passengers: [],
+        seatCount: 1,
+        currency: "USD",
+        totalPrice: 300,
+        firstDeparture: "2027-09-01T10:00:00.000Z",
+        lastDeparture: "2027-09-01T10:00:00.000Z",
+        cancellationPolicy: [],
+      },
+    }),
+  );
+  await page.route(
+    `**/api/bookings/FLIGHT/${expiredFlightId}/policies`,
+    (route) =>
+      route.fulfill({
+        status: 200,
+        json: {
+          bookingId: expiredFlightId,
+          bookingType: "FLIGHT",
+          policies: {
+            cancellationPolicy: { tiers: [] },
+            baggagePolicy: {
+              extraBagPrice: null,
+              maxExtraBagsPerPassenger: null,
+              currency: "USD",
+              legs: [],
+            },
+          },
+        },
+      }),
+  );
+  await page.goto(`/checkout?type=FLIGHT&bookingId=${expiredFlightId}`);
+  await expect(
+    page.getByRole("heading", { name: "Reservation hold expired" }),
+  ).toBeVisible();
+});

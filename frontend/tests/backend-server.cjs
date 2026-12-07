@@ -124,8 +124,91 @@ async function main() {
     reason: "Demonstration report for administrator review",
     status: "OPEN",
   });
+  const checkoutTraveler = await model("User").create({
+    _id: "000000000000000000000102",
+    name: "Checkout Traveler",
+    email: "checkout-traveler@example.test",
+    passwordHash,
+    role: "USER",
+  });
+  const checkoutFlightBooking = await model("FlightBooking").create({
+    userId: checkoutTraveler._id,
+    reference: "DEMO-FLT-02",
+    status: "CONFIRMED",
+    legs: [
+      {
+        flightId: flight._id,
+        flightNumber: "DX101",
+        cabinClass: "economy",
+        departureAirport: "CAI",
+        arrivalAirport: "FRA",
+        departureTime: new Date("2027-07-01T12:00:00Z"),
+        arrivalTime: new Date("2027-07-01T16:00:00Z"),
+        farePerSeat: 220,
+        baggageCost: 30,
+        legTotal: 250,
+      },
+    ],
+    passengers: [
+      {
+        firstName: "Divan",
+        lastName: "Kamel",
+        dateOfBirth: new Date("2001-01-01T00:00:00Z"),
+        passportNumber: "A1234567",
+        type: "adult",
+        extraBaggageKg: 0,
+        extraBags: 1,
+      },
+    ],
+    seatCount: 1,
+    currency: "USD",
+    totalPrice: 250,
+    firstDeparture: new Date("2027-07-01T12:00:00Z"),
+    lastDeparture: new Date("2027-07-01T12:00:00Z"),
+    cancellationPolicy: [
+      { hoursBeforeDeparture: 48, refundPercentage: 100 },
+      { hoursBeforeDeparture: 12, refundPercentage: 50 },
+    ],
+    baggagePolicy: {
+      extraBagPrice: 30,
+      maxExtraBagsPerPassenger: 2,
+      legs: [
+        {
+          flightId: String(flight._id),
+          cabinClass: "economy",
+          freeBags: 1,
+          maxBagWeightKg: 23,
+        },
+      ],
+    },
+    confirmedAt: new Date(),
+  });
+  await model("Notification").create([
+    {
+      userId: checkoutTraveler._id,
+      title: "Flight Booking Confirmed",
+      message: "Flight booking DEMO-FLT-02 is confirmed.",
+      type: "BOOKING_CONFIRMED",
+      read: false,
+      metadata: {
+        bookingId: String(checkoutFlightBooking._id),
+        bookingType: "FLIGHT",
+        reference: "DEMO-FLT-02",
+      },
+    },
+    {
+      userId: checkoutTraveler._id,
+      title: "Account verified",
+      message: "Your traveler account is active and ready for bookings.",
+      type: "ACCOUNT_STATUS_CHANGED",
+      read: false,
+    },
+  ]);
   await app.listen(3000, "127.0.0.1");
   process.stdout.write("Disposable Nest API ready on 3000\n");
+  const port = Number(process.env.TRIPLIFY_E2E_API_PORT ?? 3000);
+  await app.listen(port, "127.0.0.1");
+  process.stdout.write(`Disposable Nest API ready on ${port}\n`);
   const stop = async () => {
     await app.close();
     await mongo.stop();
