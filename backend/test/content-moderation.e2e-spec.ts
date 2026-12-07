@@ -196,6 +196,86 @@ describe('Content moderation through reports (GEN-09, GEN-10)', () => {
     await post(path, author.cookies).send({ content: 'Nice post' }).expect(201);
   });
 
+
+  it('BLG-09: ranks search before pagination and excludes hidden comments', async () => {
+    const author = await account();
+    const rows = await posts.insertMany(
+      Array.from({ length: 12 }, (_, index) => ({
+        authorId: author.user._id,
+        title: 'Ranking journey ' + index,
+        body: 'Travel story',
+        status: BlogPostStatus.PUBLISHED,
+        publishedAt: new Date(Date.UTC(2026, 0, index + 1)),
+      })),
+    );
+
+    await likes.create({
+      postId: rows[0]._id,
+      userId: author.user._id,
+    });
+
+    await comments.insertMany([
+      { postId: rows[0]._id, userId: author.user._id, content: 'Visible' },
+      { postId: rows[1]._id, userId: author.user._id, content: 'Visible' },
+      { postId: rows[2]._id, userId: author.user._id, content: 'Visible' },
+      { postId: rows[11]._id, userId: author.user._id, content: 'Hidden', hidden: true },
+    ]);
+
+    const first = await get('/blog/posts?q=Ranking&page=1').expect(200);
+    const second = await get('/blog/posts?q=Ranking&page=2').expect(200);
+
+    expect(first.body.total).toBe(12);
+    expect(first.body.items).toHaveLength(10);
+    expect(second.body.items).toHaveLength(2);
+
+    expect(first.body.items[0]).toMatchObject({
+      id: String(rows[0]._id),
+      likeCount: 1,
+      commentCount: 1,
+    });
+
+    expect(first.body.items[1].id).toBe(String(rows[2]._id));
+    expect(first.body.items[2].id).toBe(String(rows[1]._id));
+
+    expect(second.body.items.map((item: { id: string }) => item.id))
+      .toEqual([String(rows[4]._id), String(rows[3]._id)]);
+
+    const detail = await get('/blog/posts/' + rows[11]._id).expect(200);
+    expect(detail.body.commentCount).toBe(0);
+  });
+
+  it('BLG-06: viewer like status is private and persists', async () => {
+    const author = await account();
+    const reader = await account();
+    const live = await publishedPost(author.user._id);
+    const base = '/blog/posts/' + live._id;
+
+    await get(base + '/viewer-state').expect(401);
+
+    expect((await get(base + '/viewer-state', reader.cookies)
+      .expect(200)).body.liked).toBe(false);
+
+    await post(base + '/like', reader.cookies).expect(201);
+
+    expect((await get(base + '/viewer-state', reader.cookies)
+      .expect(200)).body.liked).toBe(true);
+
+    expect((await get(base + '/viewer-state', author.cookies)
+      .expect(200)).body.liked).toBe(false);
+
+    await post(base + '/like', reader.cookies).expect(201);
+
+    expect((await get(base + '/viewer-state', reader.cookies)
+      .expect(200)).body.liked).toBe(false);
+
+    await posts.updateOne(
+      { _id: live._id },
+      { $set: { hidden: true } },
+    );
+
+    await get(base + '/viewer-state', reader.cookies).expect(404);
+  });
+
   it('BLG-06: likes toggle on published posts only', async () => {
     const author = await account();
     const reader = await account();

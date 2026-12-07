@@ -114,3 +114,7 @@ MongoDB Atlas is supported through `MONGODB_URI`; booking, payment, provider and
 ---
 
 **Triplify — Your Journey, Simplified.**
+
+### Blog & Community frontend
+
+See [Blog & Community Milestone 2 handoff](docs/BLOG_COMMUNITY_MILESTONE_2.md) for routes, backend contracts, workbook traceability, rendering decisions, verification results and outstanding integration gaps. The supplied archive implementation requires the full frontend/backend test suite before submission.

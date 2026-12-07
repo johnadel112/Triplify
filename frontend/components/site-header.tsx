@@ -61,6 +61,7 @@ export function SiteHeader() {
           label: "Notifications",
           badge: displayedUnreadCount,
         },
+        { href: "/blog", label: "Community" },
         { href: "/account", label: "My account" },
         ...(user.role === "ADMIN"
           ? [{ href: "/admin", label: "Administration" }]
@@ -79,6 +80,7 @@ export function SiteHeader() {
       ]
     : [
         { href: "/", label: "Discover" },
+        { href: "/blog", label: "Community" },
         { href: "/login", label: "Sign in" },
       ];
 
@@ -147,6 +149,17 @@ export function SiteHeader() {
               </Link>
             );
           })}
+          {links.map((link) => (
+            <Link
+              aria-current={pathname === link.href ? "page" : undefined}
+              href={link.href}
+              prefetch={link.href === "/blog" ? false : undefined}
+              key={link.href}
+              onClick={() => setOpen(false)}
+            >
+              {link.label}
+            </Link>
+          ))}
           {!loading && user && (
             <button className="nav-button" disabled={busy} onClick={signOut}>
               {busy ? "Signing out…" : "Sign out"}
