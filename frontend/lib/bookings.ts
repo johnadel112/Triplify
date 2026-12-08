@@ -194,6 +194,8 @@ export interface HotelBooking {
     refundStatus: RefundStatus;
     refundId?: string;
   };
+  /** HTL-23: the traveler's own review of a completed stay, if any. */
+  review?: import("./hotels").HotelReview | null;
   createdAt: string;
 }
 
