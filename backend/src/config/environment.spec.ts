@@ -23,3 +23,16 @@ describe('cloud provider configuration', () => {
     expect(() => validateEnvironment({ ...base, MAIL_MODE: 'other' })).toThrow('MAIL_MODE');
   });
 });
+
+describe('FRONTEND_URL', () => {
+  const base = { MONGODB_URI: 'mongodb://localhost/test', JWT_ACCESS_SECRET: 'a'.repeat(40) };
+  it('accepts spaces, trailing slashes and a trailing comma, and stores exact origins', () => {
+    expect(
+      validateEnvironment({ ...base, FRONTEND_URL: ' https://triplify.vercel.app/ , http://localhost:3001/,' }).FRONTEND_URL,
+    ).toBe('https://triplify.vercel.app,http://localhost:3001');
+  });
+  it('still rejects an empty list or a URL with a path', () => {
+    expect(() => validateEnvironment({ ...base, FRONTEND_URL: ' , ' })).toThrow('FRONTEND_URL');
+    expect(() => validateEnvironment({ ...base, FRONTEND_URL: 'https://triplify.vercel.app/login' })).toThrow('FRONTEND_URL');
+  });
+});
