@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FormField } from "@/components/form-field";
-import { AuthStory } from "@/components/auth-story";
+import { AuthScene } from "@/components/auth-scene";
 import { Button, Checkbox } from "@/components/ui";
 import { useAuth } from "@/components/auth-provider";
 import { ApiError } from "@/lib/api";
@@ -52,78 +52,81 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="auth-page register-page">
-      <AuthStory
-        eyebrow="Begin here"
-        title="Make room for somewhere new."
-        intro="A little curiosity. A fresh perspective. Your next chapter starts with you."
-      />
-      <section className="auth-panel">
-        <form className="auth-form" onSubmit={submit} noValidate>
-          <div>
-            <span className="section-kicker">CREATE ACCOUNT</span>
-            <h1>Tell us who’s traveling.</h1>
-          </div>
-          {errors.form && (
-            <p className="form-notice error-notice" role="alert">
-              {errors.form}
-            </p>
-          )}
-          <FormField
-            label="Full name"
-            name="name"
-            autoComplete="name"
-            placeholder="Your name"
-            error={errors.name}
-            required
-          />
-          <FormField
-            label="Email address"
-            name="email"
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            error={errors.email}
-            required
-          />
-          <FormField
-            label="Password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            placeholder="8–72 characters"
-            hint="Include at least one letter and number."
-            error={errors.password}
-            required
-          />
-          <FormField
-            label="Confirm password"
-            name="confirmPassword"
-            type="password"
-            autoComplete="new-password"
-            error={errors.confirmPassword}
-            required
-          />
-          <Checkbox
-            label="I consent to processing my details to create and manage my account."
-            name="consent"
-            aria-invalid={Boolean(errors.consent)}
-            aria-describedby={errors.consent ? "consent-error" : undefined}
-          />
-          {errors.consent && (
-            <span id="consent-error" role="alert" className="field-error">
-              {errors.consent}
-            </span>
-          )}
-          <Button className="button-wide" type="submit" disabled={submitting}>
-            {submitting ? "Creating account…" : "Create account"}{" "}
-          </Button>
-          <p className="form-foot">
-            Already a member? <Link href="/login">Sign in</Link>
+    <AuthScene
+      photo="/images/santorini.jpg"
+      location="Santorini, Greece"
+      eyebrow="BEGIN HERE"
+      title={
+        <>
+          Somewhere new is <em>waiting for you.</em>
+        </>
+      }
+      intro="We’re so glad you’re here. Every great journey starts with a single step, and this one is yours."
+      note="We only ask for what your account needs."
+    >
+      <form className="auth-form" onSubmit={submit} noValidate>
+        <div>
+          <span className="section-kicker">CREATE ACCOUNT</span>
+          <h1>Tell us who’s traveling.</h1>
+        </div>
+        {errors.form && (
+          <p className="form-notice error-notice" role="alert">
+            {errors.form}
           </p>
-        </form>
-        <p className="secure-note">We only ask for what your account needs.</p>
-      </section>
-    </div>
+        )}
+        <FormField
+          label="Full name"
+          name="name"
+          autoComplete="name"
+          placeholder="Your name"
+          error={errors.name}
+          required
+        />
+        <FormField
+          label="Email address"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          error={errors.email}
+          required
+        />
+        <FormField
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          placeholder="8–72 characters"
+          hint="Include at least one letter and number."
+          error={errors.password}
+          required
+        />
+        <FormField
+          label="Confirm password"
+          name="confirmPassword"
+          type="password"
+          autoComplete="new-password"
+          error={errors.confirmPassword}
+          required
+        />
+        <Checkbox
+          label="I consent to processing my details to create and manage my account."
+          name="consent"
+          aria-invalid={Boolean(errors.consent)}
+          aria-describedby={errors.consent ? "consent-error" : undefined}
+        />
+        {errors.consent && (
+          <span id="consent-error" role="alert" className="field-error">
+            {errors.consent}
+          </span>
+        )}
+        <Button className="button-wide" type="submit" disabled={submitting}>
+          {submitting ? "Creating account…" : "Create account"}{" "}
+        </Button>
+        <p className="form-foot">
+          Already a member? <Link href="/login">Sign in</Link>
+        </p>
+      </form>
+    </AuthScene>
   );
 }

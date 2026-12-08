@@ -181,6 +181,7 @@ export function Dialog({
     <dialog
       ref={ref}
       aria-labelledby={id}
+      data-lenis-prevent
       onCancel={(event) => {
         event.preventDefault();
         onClose();

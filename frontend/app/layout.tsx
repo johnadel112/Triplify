@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { AuthProvider } from "@/components/auth-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { SmoothScroll } from "@/components/smooth-scroll";
+import "./tailwind.css";
 import "./globals.css";
 import "@fontsource-variable/geist";
 export const metadata: Metadata = {
@@ -20,11 +22,13 @@ export default function RootLayout({
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <AuthProvider>
-          <SiteHeader />
-          <main id="main">{children}</main>
-          <SiteFooter />
-        </AuthProvider>
+        <SmoothScroll>
+          <AuthProvider>
+            <SiteHeader />
+            <main id="main">{children}</main>
+            <SiteFooter />
+          </AuthProvider>
+        </SmoothScroll>
       </body>
     </html>
   );

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { FormField } from "@/components/form-field";
-import { AuthStory } from "@/components/auth-story";
+import { AuthScene } from "@/components/auth-scene";
 import { useAuth } from "@/components/auth-provider";
 import { ApiError } from "@/lib/api";
 import { safeReturnPath } from "@/lib/redirects";
@@ -60,10 +60,17 @@ function LoginForm() {
   }
 
   return (
-    <AuthFrame
-      eyebrow="Welcome back"
-      title="Your next journey is waiting."
-      intro="A familiar place to return to. A world still waiting to be discovered."
+    <AuthScene
+      photo="/images/lake-como.jpg"
+      location="Lake Como, Italy"
+      eyebrow="WELCOME BACK"
+      title={
+        <>
+          The world <em>missed you.</em>
+        </>
+      }
+      intro="Wherever you’re headed next, we’re glad you’re here. Your plans are right where you left them."
+      note="Your account, securely connected."
     >
       <form className="auth-form" onSubmit={submit} noValidate>
         <div className="auth-form-heading">
@@ -106,29 +113,7 @@ function LoginForm() {
           New here? <Link href="/register">Create your account</Link>
         </p>
       </form>
-    </AuthFrame>
-  );
-}
-
-function AuthFrame({
-  eyebrow,
-  title,
-  intro,
-  children,
-}: {
-  eyebrow: string;
-  title: string;
-  intro: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="auth-page">
-      <AuthStory eyebrow={eyebrow} title={title} intro={intro} />
-      <section className="auth-panel">
-        {children}
-        <p className="secure-note">Your account, securely connected.</p>
-      </section>
-    </div>
+    </AuthScene>
   );
 }
 

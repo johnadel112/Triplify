@@ -23,3 +23,16 @@ All three additional photographs use https://unsplash.com/license
 (free commercial and non-commercial use; attribution appreciated, not required).
 Images are stored locally and delivered with Next.js image optimization.
 They illustrate destinations, not platform inventory or accommodation endorsements.
+
+marrakech.jpg — AlaDin Habboubi / Unsplash
+Source: https://unsplash.com/photos/intricate-islamic-architecture-with-a-reflecting-pool-SZHAs2JyNtU
+Source identifies Marrakech, Morocco. Downloaded 2026-12-08, cropped square to the arch and pool, 1400px.
+
+iceland.jpg — Bernd Dittrich / Unsplash
+Source: https://unsplash.com/photos/an-aerial-view-of-a-black-sand-beach-cI3StaUPYE8
+Black sand beach, Iceland. Downloaded 2026-12-08 at 1600px.
+
+patagonia.jpg — Marek Piwnicki / Unsplash
+Source: https://unsplash.com/photos/a-group-of-mountains-covered-in-snow-under-a-cloudy-sky-dnU-qON4uak
+Torres del Paine, Patagonia, Chile. Downloaded 2026-12-08 at 2400px.
+Same Unsplash License as above.

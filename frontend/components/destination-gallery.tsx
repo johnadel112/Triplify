@@ -1,7 +1,9 @@
-﻿"use client";
+"use client";
 import Image from "next/image";
 import { useState } from "react";
 import { Dialog } from "./ui";
+// Order is layout: the first two are the feature row, the rest the
+// three-up row (see .destination-gallery in globals.css).
 const destinations = [
   {
     name: "Santorini",
@@ -13,21 +15,9 @@ const destinations = [
     story: "Follow the light",
     detail:
       "Imagine mornings overlooking the water and afternoons with nowhere to hurry. This coastal scene is a starting point for your own idea of an island escape.",
+    position: "65% center",
     credit: "Martin Zangerl",
     source: "https://unsplash.com/photos/santorini-greece-BkRyuVMriHM",
-  },
-  {
-    name: "Lake Como",
-    region: "ITALY · THE ITALIAN LAKES",
-    image: "/images/lake-como.jpg",
-    alt: "Villas and sailboats on Lake Como beneath green mountains",
-    description: "Lakeside stillness, framed by mountains.",
-    story: "Take the scenic way",
-    detail:
-      "Water, wooded slopes and elegant waterfronts. Let the setting inspire a journey with room for long conversations and a different view each morning.",
-    credit: "Mateo Krossler",
-    source:
-      "https://unsplash.com/photos/a-scenic-lake-view-with-mountains-and-buildings-XdwS2lY-hz8",
   },
   {
     name: "Kyoto",
@@ -38,8 +28,51 @@ const destinations = [
     story: "Notice the details",
     detail:
       "A pathway framed by vermilion gates at Fushimi Inari Taisha. An invitation to slow your pace, look a little closer, and let curiosity lead the way.",
+    position: "center 40%",
     credit: "Nic Y-C",
     source: "https://unsplash.com/photos/kyoto-eRNWnwY63Cg",
+  },
+  {
+    name: "Lake Como",
+    region: "ITALY · THE ITALIAN LAKES",
+    image: "/images/lake-como.jpg",
+    alt: "Villas and sailboats on Lake Como beneath green mountains",
+    description: "Lakeside stillness, framed by mountains.",
+    story: "Take the scenic way",
+    detail:
+      "Water, wooded slopes and elegant waterfronts. Let the setting inspire a journey with room for long conversations and a different view each morning.",
+    position: "center",
+    credit: "Mateo Krossler",
+    source:
+      "https://unsplash.com/photos/a-scenic-lake-view-with-mountains-and-buildings-XdwS2lY-hz8",
+  },
+  {
+    name: "Marrakech",
+    region: "MOROCCO · THE RED CITY",
+    image: "/images/marrakech.jpg",
+    alt: "A carved and tiled courtyard arch above a still reflecting pool in Marrakech, Morocco",
+    description: "Carved arches, cool water, a quieter hour.",
+    story: "Step inside",
+    detail:
+      "Beyond the bustle of the medina, courtyards open onto tile, plaster and water. A reminder that some of the best places are found by walking through a doorway.",
+    position: "center 55%",
+    credit: "AlaDin Habboubi",
+    source:
+      "https://unsplash.com/photos/intricate-islamic-architecture-with-a-reflecting-pool-SZHAs2JyNtU",
+  },
+  {
+    name: "Iceland",
+    region: "ICELAND · THE SOUTH COAST",
+    image: "/images/iceland.jpg",
+    alt: "Aerial view of white surf breaking on a black sand beach in Iceland",
+    description: "Black sand, white water, endless light.",
+    story: "Go to the edge",
+    detail:
+      "Volcanic shores where the Atlantic meets the land in long white lines. Let the scale of the place set the pace of your days.",
+    position: "center",
+    credit: "Bernd Dittrich",
+    source:
+      "https://unsplash.com/photos/an-aerial-view-of-a-black-sand-beach-cI3StaUPYE8",
   },
 ] as const;
 export function DestinationGallery() {
@@ -63,17 +96,24 @@ export function DestinationGallery() {
                 src={destination.image}
                 alt={destination.alt}
                 fill
+                style={{ objectPosition: destination.position }}
                 sizes={
                   index === 0
                     ? "(max-width: 760px) 100vw, 60vw"
-                    : "(max-width: 760px) 100vw, 40vw"
+                    : "(max-width: 760px) 100vw, 34vw"
                 }
               />
             </button>
             <div className="destination-caption">
-              <span className="section-kicker">{destination.region}</span>
-              <div className="destination-title">
-                <h3>{destination.name}</h3>
+              {/* Pulled up so it crosses the photo's bottom edge. */}
+              <h3>{destination.name}</h3>
+              <div className="destination-meta">
+                <span className="section-kicker">
+                  <span className="destination-index">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  {destination.region}
+                </span>
                 <button
                   className="link-button"
                   onClick={() => setSelected(destination)}
