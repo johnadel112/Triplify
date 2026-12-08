@@ -2510,12 +2510,250 @@ html[data-hero] .site-footer {
     display: none;
   }
 }
-/* Sign in and Join: header and footer in the card's dusk browns (the same
+/* Sign in, Join and the dusk-themed account pages: header and footer in
+   the dusk browns (the same
    as the home page's header at rest), not the site's charcoal. */
-body:has(.auth-scene) .site-header {
+body:has(:is(.auth-scene, .dusk-theme)) .site-header {
   background: linear-gradient(100deg, #1a1410 0%, #2a1c14 100%);
 }
-body:has(.auth-scene) .site-footer {
+body:has(:is(.auth-scene, .dusk-theme)) .site-footer {
   background: #140f0c;
   border-top-color: rgb(255 255 255 / 0.08);
+}
+
+/* ——— Dusk theme: My account, My bookings, Notifications ———
+   The palette used below the home page hero, for the signed-in pages.
+   Their wrapper is .dusk-theme (app/account/layout.tsx, app/bookings,
+   app/notifications). Most of the site's rules colour through the tokens
+   in :root, so redefining those here does most of the work; the rules
+   below cover what is coloured directly (white panels, navy buttons and
+   the light status colours). */
+body:has(.dusk-theme) {
+  background:
+    radial-gradient(ellipse 70% 45% at 75% 0%, rgb(255 170 110 / 0.16), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 10% 70%, rgb(230 120 80 / 0.08), transparent 70%),
+    linear-gradient(180deg, #1a1410, #221812 50%, #140f0c);
+  background-color: #1a1410;
+}
+.dusk-theme {
+  --charcoal: #f4e9dc; /* headings */
+  --ink: #f4e9dc;
+  --ink-soft: rgb(244 233 220 / 0.66);
+  --navy: #f4e9dc;
+  --champagne: #d9a273;
+  --line: rgb(255 255 255 / 0.1);
+  --white: rgb(255 255 255 / 0.05); /* panels: frosted, not white */
+  --ivory: rgb(255 255 255 / 0.035);
+  --danger: #f08a7e;
+  --success: #7fd1a8;
+  --warning: #f0c070;
+  color-scheme: dark; /* native controls, date pickers, scrollbars */
+  color: var(--ink);
+}
+.dusk-theme .section-kicker,
+.dusk-theme .eyebrow {
+  color: var(--champagne);
+}
+.dusk-theme :is(.text-link, .link-button) {
+  color: var(--champagne);
+}
+.dusk-theme :focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 2px;
+}
+/* Panels */
+.dusk-theme :is(.card-panel, .profile-summary, .empty-state, .skeleton,
+  .blog-filters, .blog-card, .tab-btn) {
+  background: rgb(255 255 255 / 0.05);
+  border-color: var(--line);
+}
+.dusk-theme :is(.card-panel, .profile-summary, .empty-state, .blog-card) {
+  box-shadow: 0 10px 30px rgb(8 6 4 / 0.22);
+}
+.dusk-theme .account-nav a.active {
+  background: rgb(255 255 255 / 0.06);
+}
+.dusk-theme th {
+  background: rgb(255 255 255 / 0.06);
+}
+.dusk-theme .danger-zone {
+  background: rgb(194 65 65 / 0.08);
+  border-color: rgb(240 138 126 / 0.35);
+}
+/* Buttons: plain buttons are glass; primary ones cream with dark text */
+.dusk-theme button {
+  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.16);
+  color: var(--ink);
+}
+.dusk-theme :is(.link-button, .password-toggle) {
+  background: transparent;
+}
+.dusk-theme .button,
+.dusk-theme .tab-btn--active {
+  background: #f4e9dc;
+  border-color: #f4e9dc;
+  color: #1a1410;
+}
+.dusk-theme .button:hover:not(:disabled) {
+  background: #fff6ea;
+  border-color: #fff6ea;
+}
+.dusk-theme .button-light {
+  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.22);
+  color: var(--ink);
+}
+.dusk-theme .button-light:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.12);
+  border-color: rgb(255 255 255 / 0.3);
+}
+.dusk-theme .danger-button {
+  background: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.dusk-theme .danger-solid {
+  background: #b4473d;
+  border-color: #b4473d;
+  color: #fff;
+}
+.dusk-theme .danger-solid:hover:not(:disabled) {
+  background: #c5554a;
+}
+/* Fields */
+.dusk-theme :is(.field input, select, textarea) {
+  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.16);
+  color: var(--ink);
+}
+.dusk-theme :is(.field input, textarea)::placeholder {
+  color: rgb(244 233 220 / 0.45);
+}
+.dusk-theme :is(.field input, select, textarea):focus {
+  border-color: var(--champagne);
+}
+.dusk-theme .field input:disabled {
+  background: rgb(255 255 255 / 0.03);
+  color: var(--ink-soft);
+}
+.dusk-theme select option {
+  background: #221812;
+  color: var(--ink);
+}
+.dusk-theme .field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  -webkit-box-shadow: 0 0 0 1000px #2a221c inset;
+}
+.dusk-theme .field-error {
+  color: #ffb1a6;
+}
+.dusk-theme .check-field input {
+  accent-color: var(--champagne);
+}
+/* Notices and status pills: the same meanings, in dark tints */
+.dusk-theme .error-notice {
+  color: #ffd2cb;
+  background: rgb(194 65 65 / 0.2);
+}
+.dusk-theme .success-notice {
+  color: #c7efd9;
+  background: rgb(22 128 93 / 0.22);
+}
+.dusk-theme .warning-notice {
+  color: #ffe2b3;
+  background: rgb(183 121 31 / 0.22);
+}
+.dusk-theme .status-pill,
+.dusk-theme .badge,
+.dusk-theme .blog-tags a {
+  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.14);
+  color: var(--ink);
+}
+.dusk-theme .status-pill--success {
+  background: rgb(22 128 93 / 0.2);
+  border-color: rgb(127 209 168 / 0.35);
+  color: #a8e6c6;
+}
+.dusk-theme .status-pill--warning {
+  background: rgb(183 121 31 / 0.2);
+  border-color: rgb(240 192 112 / 0.35);
+  color: #f5d39a;
+}
+.dusk-theme .status-pill--danger {
+  background: rgb(194 65 65 / 0.2);
+  border-color: rgb(240 138 126 / 0.35);
+  color: #ffb9ae;
+}
+.dusk-theme .status-pill--info {
+  background: rgb(120 170 220 / 0.16);
+  border-color: rgb(150 190 230 / 0.32);
+  color: #c6dcf2;
+}
+.dusk-theme .status-pill--muted {
+  background: rgb(255 255 255 / 0.05);
+  border-color: rgb(255 255 255 / 0.12);
+  color: rgb(244 233 220 / 0.72);
+}
+.dusk-theme .hold-banner {
+  background: rgb(183 121 31 / 0.16);
+  border-color: rgb(240 192 112 / 0.35);
+  color: #f5d39a;
+}
+.dusk-theme .hold-banner--expired {
+  background: rgb(194 65 65 / 0.16);
+  border-color: rgb(240 138 126 / 0.35);
+  color: #ffb9ae;
+}
+.dusk-theme .notif-card--unread {
+  border-left-color: var(--champagne);
+}
+/* Dialogs opened from these pages stay light, as on the home page. */
+.dusk-theme dialog {
+  --charcoal: #161a1d;
+  --ink: #172b4d;
+  --ink-soft: #6b7280;
+  --navy: #10283f;
+  --champagne: #d8c3a5;
+  --line: #e2ded6;
+  --white: #fff;
+  --ivory: #f7f5f0;
+  --danger: #c24141;
+  --success: #16805d;
+  --warning: #b7791f;
+  color-scheme: light;
+  color: var(--ink);
+}
+.dusk-theme dialog button {
+  background: white;
+  border-color: var(--line);
+  color: var(--ink);
+}
+.dusk-theme dialog .button {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: white;
+}
+.dusk-theme dialog .button:hover:not(:disabled) {
+  background: #23425d;
+  border-color: #23425d;
+}
+.dusk-theme dialog .button-light {
+  background: white;
+  border-color: var(--line);
+  color: var(--charcoal);
+}
+.dusk-theme dialog :is(.field input, select, textarea) {
+  background: white;
+  border-color: #bbc6d0;
+  color: var(--ink);
+}
+.dusk-theme dialog :is(.section-kicker, .text-link, .link-button) {
+  color: var(--ink-soft);
+}
+.dusk-theme dialog .danger-solid {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: white;
 }

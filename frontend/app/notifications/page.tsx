@@ -242,8 +242,10 @@ function NotificationCenterContent() {
 
 export default function NotificationsPage() {
   return (
-    <ProtectedRoute>
-      <NotificationCenterContent />
-    </ProtectedRoute>
+    <div className="dusk-theme">
+      <ProtectedRoute>
+        <NotificationCenterContent />
+      </ProtectedRoute>
+    </div>
   );
 }
