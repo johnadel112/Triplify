@@ -491,3 +491,36 @@ Build a seat picker with a 3D "view from your seat" preview: mock A320 data for 
 How the output was used:
 Added a typed seat-map layer (mock provider for the demo, adapter for the backend's seat-map bonus API), the advisor (e.g. "Sit on the left (A): sunset over the Cyclades about 15 min before landing"), the accessible grid, and the 3D preview loaded only on demand, as a bottom sheet on phones, and replaced by 2D when WebGL is missing, the device is low-end or reduced motion is requested. The demo is at /flights/seats; after a hold, the booking flow uses the same picker with the airline's real seats. Airport coordinates were added because the reference dataset has none. Verified keyboard use, the no-window seat and the mobile layout in the browser; added unit tests for the route maths, advisor and seat maps.
 ================================================
+Date: 2026-12-08
+Student: John Adel
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: PAY-01
+Prompt:
+Card payments in the checkout stay "pending". Find out why and fix the
+Stripe test-mode setup.
+How the output was used:
+The investigation found the publishable key was missing from the frontend
+environment, and the webhook signing secret did not match the listener:
+the Stripe CLI was logged in to a different account than the backend's
+secret key, so webhook events never reached the backend. The listener was
+run with the backend's own key and the matching secret was configured.
+The remaining "pending" payment was an unsubmitted card
+(requires_payment_method), not a fault.
+================================================
+Date: 2026-12-08
+Student: John Adel
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-18, ITN-19
+Prompt:
+The itinerary budget summary prints the raw JSON response. Replace it with
+a readable summary: the grand total in the chosen currency, a subtotal per
+category, a per-day breakdown, the journeys between cities with original
+and converted amounts, and the rate date with a note when rates are stale.
+How the output was used:
+Typed the budget summary response and built a summary view: the trip total,
+one bar per category with its share, a per-day table, a table of journeys
+between cities, and the FXRatesAPI rate date with a warning when the rates
+could not be refreshed. Formatting helpers have unit tests. Checked in the
+browser at desktop and phone widths, including an empty itinerary, then
+verified with typecheck, lint and the unit tests.
+================================================
