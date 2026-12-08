@@ -9,13 +9,15 @@ async function login(page: Page, email: string) {
 test("homepage and mobile navigation are usable without overflow", async ({
   page,
 }) => {
+  // The home hero is scroll-driven; under reduced motion it is a still hero with its copy shown.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Explore the world. Exceptionally." }),
+    page.getByRole("heading", {
+      level: 1,
+      name: /Explore the world\.\s*Exceptionally\./,
+    }),
   ).toBeVisible();
-  await page
-    .locator(".hero-photo")
-    .evaluate((img: HTMLImageElement) => img.decode());
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({
     path: "test-results/demo-homepage.png",
@@ -202,7 +204,10 @@ test("real administration workflows and forced temporary-password change", async
     page.getByText("Moderation action completed.", { exact: true }),
   ).toBeVisible();
   await page.goto("/admin/audit-logs");
-  await expect(page.getByRole("cell", { name: /^REPORT_HIDE/ })).toBeVisible();
+  // Earlier specs share this disposable database and may have hidden reports too.
+  await expect(
+    page.getByRole("cell", { name: /^REPORT_HIDE/ }).first(),
+  ).toBeVisible();
   await page.screenshot({
     path: "test-results/demo-audit.png",
     fullPage: true,

@@ -75,7 +75,7 @@ test("discovery links, keyboard tabs and editorial dialog are functional", async
     "true",
   );
   await page
-    .locator(".travel-hero")
+    .locator(".hero-copy")
     .getByRole("link", { name: "Explore destinations" })
     .click();
   await expect(page).toHaveURL(/#destinations$/);
