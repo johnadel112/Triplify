@@ -1,6 +1,7 @@
 "use client";
 import { HomeSectionLink } from "./home-section-link";
 import Link from "next/link";
+import { BrandMark } from "./brand-mark";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NOTIFICATIONS_UPDATED_EVENT, notificationsApi } from "@/lib/bookings";
@@ -81,8 +82,8 @@ export function SiteHeader() {
     >
       <div className="nav-wrap">
         <Link className="brand" href="/" aria-label="Triplify home">
+          <BrandMark />
           TRIPLIFY
-          <span className="brand-rule" aria-hidden="true" />
         </Link>
         <button
           ref={menu}

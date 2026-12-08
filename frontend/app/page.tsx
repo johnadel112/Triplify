@@ -4,6 +4,7 @@ import { DestinationGallery } from "@/components/destination-gallery";
 import { HomeFilmHero } from "@/components/home-film-hero";
 import { HomeArrival } from "@/components/home-arrival";
 import { DuskSunlight } from "@/components/dusk-sunlight";
+import { PhotoCamera } from "@/components/photo-camera";
 import Link from "next/link";
 
 export default function HomePage() {
@@ -29,7 +30,7 @@ export default function HomePage() {
           </a>
         </div>
         <span className="photo-caption">
-          <span>THE ISLANDS</span>Tropical atoll
+          <span>GOLDEN HOUR</span>Sunset on the coast
         </span>
       </HomeArrival>
       {/* Everything below the hero shares one continuous dusk background. */}
@@ -62,12 +63,15 @@ export default function HomePage() {
         </section>
         {/* Full-bleed break between the collection and the next section. */}
         <figure className="dusk-break">
-          <Image
-            src="/images/patagonia.jpg"
-            alt="The granite peaks of Torres del Paine, Patagonia, lit gold at sunrise"
-            fill
-            sizes="100vw"
-          />
+          {/* The fade lives on this frame; the photo moves inside it. */}
+          <div className="dusk-break-media">
+            <Image
+              src="/images/patagonia.jpg"
+              alt="The granite peaks of Torres del Paine, Patagonia, lit gold at sunrise"
+              fill
+              sizes="100vw"
+            />
+          </div>
           <figcaption className="container">
             Some places stay with you long after you leave.
           </figcaption>
@@ -124,6 +128,7 @@ export default function HomePage() {
           </div>
         </section>
         <DuskSunlight />
+        <PhotoCamera />
       </div>
     </div>
   );

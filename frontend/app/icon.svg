@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Triplify: a small airliner climbing past a low sun, in the site's dusk
+       palette (the same aircraft that follows the cursor on the home page). -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3a271b"/>
+      <stop offset="1" stop-color="#150f0c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.72" cy="0.3" r="0.6">
+      <stop offset="0" stop-color="#ffb46e" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffb46e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd08a"/>
+      <stop offset="1" stop-color="#e3874c"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff8ee"/>
+      <stop offset="1" stop-color="#ecdcc6"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#tile)"/>
+  <rect width="64" height="64" rx="14" fill="url(#glow)"/>
+  <circle cx="45" cy="19" r="9.5" fill="url(#sun)"/>
+  <!-- contrail -->
+  <path d="M8 56 C17 50 20 46 24 42" stroke="#f4e9dc" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+  <!-- the aircraft, seen from above, nose up and to the right -->
+  <g transform="translate(31 36) rotate(-42) scale(1.45) translate(-16 -16)">
+    <path fill="#ead6bb" d="M18.6 14.5 11.9 3.4c-.2-.3-.5-.4-.8-.4H9.4l3.1 11.5ZM18.6 17.5l-6.7 11.1c-.2.3-.5.4-.8.4H9.4l3.1-11.5ZM7.2 14.7 4.4 10.1c-.1-.2-.3-.3-.5-.3H2.8l1.2 4.9ZM7.2 17.3l-2.8 4.6c-.1.2-.3.3-.5.3H2.8l1.2-4.9Z"/>
+    <path fill="url(#body)" d="M2.8 16c0-1.1.6-1.7 1.7-1.7H25c2.8 0 4.9.8 4.9 1.7s-2.1 1.7-4.9 1.7H4.5c-1.1 0-1.7-.6-1.7-1.7Z"/>
+  </g>
+</svg>

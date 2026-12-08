@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Dialog } from "./ui";
+import { PanoramaViewer } from "./panorama-viewer";
 // Order is layout: the first two are the feature row, the rest the
 // three-up row (see .destination-gallery in globals.css).
 const destinations = [
@@ -16,6 +17,15 @@ const destinations = [
     detail:
       "Imagine mornings overlooking the water and afternoons with nowhere to hurry. This coastal scene is a starting point for your own idea of an island escape.",
     position: "65% center",
+    panorama: {
+      src: "/panoramas/santorini.jpg",
+      place: "Above Imerovigli, Santorini",
+      credit: "Anna Tsolidou",
+      license: "CC BY-SA 4.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Imerovigli_view_from_drone_-_Santorini.jpg",
+      startYaw: 0,
+    },
     credit: "Martin Zangerl",
     source: "https://unsplash.com/photos/santorini-greece-BkRyuVMriHM",
   },
@@ -29,6 +39,15 @@ const destinations = [
     detail:
       "A pathway framed by vermilion gates at Fushimi Inari Taisha. An invitation to slow your pace, look a little closer, and let curiosity lead the way.",
     position: "center 40%",
+    panorama: {
+      src: "/panoramas/kyoto.jpg",
+      place: "The Katsura River at Arashiyama, Kyoto",
+      credit: "AsPJT",
+      license: "CC0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Kyoto_Katsura-gawa,_Arashiyama_360-degree.jpg",
+      startYaw: 0,
+    },
     credit: "Nic Y-C",
     source: "https://unsplash.com/photos/kyoto-eRNWnwY63Cg",
   },
@@ -42,23 +61,41 @@ const destinations = [
     detail:
       "Water, wooded slopes and elegant waterfronts. Let the setting inspire a journey with room for long conversations and a different view each morning.",
     position: "center",
+    panorama: {
+      src: "/panoramas/lake-como.jpg",
+      place: "The little harbour at Soldino, Laglio",
+      credit: "Kaitu",
+      license: "CC BY-SA 4.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Fotosfera_dal_porticciolo_di_Soldino_(Laglio).jpg",
+      startYaw: 0,
+    },
     credit: "Mateo Krossler",
     source:
       "https://unsplash.com/photos/a-scenic-lake-view-with-mountains-and-buildings-XdwS2lY-hz8",
   },
   {
-    name: "Marrakech",
-    region: "MOROCCO · THE RED CITY",
-    image: "/images/marrakech.jpg",
-    alt: "A carved and tiled courtyard arch above a still reflecting pool in Marrakech, Morocco",
-    description: "Carved arches, cool water, a quieter hour.",
-    story: "Step inside",
+    name: "Wadi Rum",
+    region: "JORDAN · THE VALLEY OF THE MOON",
+    image: "/images/wadi-rum.jpg",
+    alt: "Sandstone outcrops in the Wadi Rum desert, Jordan, under a fiery sunset sky",
+    description: "Red sand, vast silence, a sky full of stars.",
+    story: "Stay for the stars",
     detail:
-      "Beyond the bustle of the medina, courtyards open onto tile, plaster and water. A reminder that some of the best places are found by walking through a doorway.",
-    position: "center 55%",
-    credit: "AlaDin Habboubi",
+      "Sandstone mountains rise from red sand, and at night a desert camp glows beneath the Milky Way. A place to slow down until the only plan is the sunset.",
+    position: "center 60%",
+    panorama: {
+      src: "/panoramas/wadi-rum.jpg",
+      place: "A desert camp under the Milky Way, Wadi Rum",
+      credit: "Faraheed",
+      license: "CC BY-SA 4.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Night_Panorama_in_Wadi_Rum.jpg",
+      startYaw: 0,
+    },
+    credit: "Tijs van Leur",
     source:
-      "https://unsplash.com/photos/intricate-islamic-architecture-with-a-reflecting-pool-SZHAs2JyNtU",
+      "https://unsplash.com/photos/rocky-desert-landscape-under-orange-sky-9bd6LStI8ug",
   },
   {
     name: "Iceland",
@@ -70,6 +107,15 @@ const destinations = [
     detail:
       "Volcanic shores where the Atlantic meets the land in long white lines. Let the scale of the place set the pace of your days.",
     position: "center",
+    panorama: {
+      src: "/panoramas/iceland.jpg",
+      place: "Inside Hallgrímskirkja, Reykjavík",
+      credit: "Freddy2001",
+      license: "CC BY-SA 3.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:2017-08-15_Iceland,_Reykjav%C3%ADk,_Hallgr%C3%ADmskirkja,_Panorama_(freddy2001).jpg",
+      startYaw: 0,
+    },
     credit: "Bernd Dittrich",
     source:
       "https://unsplash.com/photos/an-aerial-view-of-a-black-sand-beach-cI3StaUPYE8",
@@ -128,15 +174,35 @@ export function DestinationGallery() {
         ))}
       </div>
       {selected && (
-        <Dialog title={selected.name} onClose={() => setSelected(null)}>
-          <div className="destination-dialog-photo">
-            <Image
-              src={selected.image}
-              alt={selected.alt}
-              fill
-              sizes="(max-width: 600px) 90vw, 540px"
-            />
-          </div>
+        <Dialog
+          title={selected.name}
+          onClose={() => setSelected(null)}
+          className="destination-dialog"
+        >
+          {selected.panorama ? (
+            <figure className="destination-dialog-pano">
+              <PanoramaViewer
+                src={selected.panorama.src}
+                poster={selected.image}
+                label={`360° view: ${selected.panorama.place}`}
+                startYaw={selected.panorama.startYaw}
+              />
+              <figcaption>
+                <span className="section-kicker">
+                  360° · {selected.panorama.place}
+                </span>
+              </figcaption>
+            </figure>
+          ) : (
+            <div className="destination-dialog-photo">
+              <Image
+                src={selected.image}
+                alt={selected.alt}
+                fill
+                sizes="(max-width: 800px) 92vw, 720px"
+              />
+            </div>
+          )}
           <span className="section-kicker">TRAVEL INSPIRATION</span>
           <h3>{selected.story}</h3>
           <p>{selected.detail}</p>
@@ -144,14 +210,25 @@ export function DestinationGallery() {
             This is an editorial introduction, not a booking offer. Flight and
             hotel search are not available yet.
           </p>
-          <a
-            className="photo-credit"
-            href={selected.source}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Photography by {selected.credit} / Unsplash (opens in a new tab)
-          </a>
+          <p className="photo-credit">
+            <a href={selected.source} target="_blank" rel="noreferrer">
+              Photography by {selected.credit} / Unsplash (opens in a new tab)
+            </a>
+            {selected.panorama && (
+              <>
+                <br />
+                <a
+                  href={selected.panorama.source}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  360° view by {selected.panorama.credit},{" "}
+                  {selected.panorama.license}, via Wikimedia Commons (opens in a
+                  new tab)
+                </a>
+              </>
+            )}
+          </p>
         </Dialog>
       )}
     </>
