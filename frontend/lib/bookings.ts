@@ -197,6 +197,17 @@ export interface HotelBooking {
   createdAt: string;
 }
 
+export interface CreateHotelBookingInput {
+  hotelId: string;
+  checkInDate: string;
+  checkOutDate: string;
+  rooms: {
+    roomId: string;
+    adults: number;
+    childrenAges?: number[];
+  }[];
+}
+
 export interface HotelBookingsListResponse extends Page<HotelBooking> {
   group: "UPCOMING" | "PAST" | "CANCELLED";
   counts: {
@@ -613,6 +624,12 @@ export const bookingsApi = {
       `/hotel-bookings?group=${group}&page=${page}`,
       { signal },
     ),
+
+  createHotelBooking: (input: CreateHotelBookingInput) =>
+    apiRequest<HotelBooking>("/hotel-bookings", {
+      method: "POST",
+      ...jsonBody(input),
+    }),
 
   getHotel: (id: string, signal?: AbortSignal) =>
     apiRequest<HotelBooking>(`/hotel-bookings/${id}`, { signal }),

@@ -9,7 +9,7 @@ export function SearchEntry({
   hotelHref?: string;
 }) {
   const [mode, setMode] = useState<"flights" | "hotels">("flights");
-  const href = mode === "flights" ? flightHref : hotelHref;
+  const href = mode === "flights" ? flightHref : hotelHref ?? "/hotels";
   return (
     <section className="search-entry" aria-label="Plan your journey">
       <div className="search-tabs" role="group" aria-label="Travel type">
