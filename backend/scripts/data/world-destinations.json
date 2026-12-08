@@ -1,0 +1,2921 @@
+[
+ {
+  "city": "Oranjestad",
+  "country": "Aruba",
+  "code": "AW",
+  "timeZone": "America/Aruba",
+  "kind": "capital"
+ },
+ {
+  "city": "Kabul",
+  "country": "Afghanistan",
+  "code": "AF",
+  "timeZone": "Asia/Kabul",
+  "kind": "capital"
+ },
+ {
+  "city": "Luanda",
+  "country": "Angola",
+  "code": "AO",
+  "timeZone": "Africa/Luanda",
+  "kind": "capital"
+ },
+ {
+  "city": "The Valley",
+  "country": "Anguilla",
+  "code": "AI",
+  "timeZone": "America/Anguilla",
+  "kind": "capital"
+ },
+ {
+  "city": "Mariehamn",
+  "country": "Åland Islands",
+  "code": "AX",
+  "timeZone": "Europe/Mariehamn",
+  "kind": "capital"
+ },
+ {
+  "city": "Tirana",
+  "country": "Albania",
+  "code": "AL",
+  "timeZone": "Europe/Tirane",
+  "kind": "capital"
+ },
+ {
+  "city": "Andorra la Vella",
+  "country": "Andorra",
+  "code": "AD",
+  "timeZone": "Europe/Andorra",
+  "kind": "capital"
+ },
+ {
+  "city": "Abu Dhabi",
+  "country": "United Arab Emirates",
+  "code": "AE",
+  "timeZone": "Asia/Dubai",
+  "kind": "capital"
+ },
+ {
+  "city": "Buenos Aires",
+  "country": "Argentina",
+  "code": "AR",
+  "timeZone": "America/Argentina/Buenos_Aires",
+  "kind": "capital"
+ },
+ {
+  "city": "Yerevan",
+  "country": "Armenia",
+  "code": "AM",
+  "timeZone": "Asia/Yerevan",
+  "kind": "capital"
+ },
+ {
+  "city": "Pago Pago",
+  "country": "American Samoa",
+  "code": "AS",
+  "timeZone": "Pacific/Pago_Pago",
+  "kind": "capital"
+ },
+ {
+  "city": "Port-aux-Français",
+  "country": "French Southern and Antarctic Lands",
+  "code": "TF",
+  "timeZone": "Asia/Dubai",
+  "kind": "capital"
+ },
+ {
+  "city": "Saint John's",
+  "country": "Antigua and Barbuda",
+  "code": "AG",
+  "timeZone": "America/Antigua",
+  "kind": "capital"
+ },
+ {
+  "city": "Canberra",
+  "country": "Australia",
+  "code": "AU",
+  "timeZone": "Antarctica/Macquarie",
+  "kind": "capital"
+ },
+ {
+  "city": "Vienna",
+  "country": "Austria",
+  "code": "AT",
+  "timeZone": "Europe/Vienna",
+  "kind": "capital"
+ },
+ {
+  "city": "Baku",
+  "country": "Azerbaijan",
+  "code": "AZ",
+  "timeZone": "Asia/Baku",
+  "kind": "capital"
+ },
+ {
+  "city": "Gitega",
+  "country": "Burundi",
+  "code": "BI",
+  "timeZone": "Africa/Bujumbura",
+  "kind": "capital"
+ },
+ {
+  "city": "Brussels",
+  "country": "Belgium",
+  "code": "BE",
+  "timeZone": "Europe/Brussels",
+  "kind": "capital"
+ },
+ {
+  "city": "Porto-Novo",
+  "country": "Benin",
+  "code": "BJ",
+  "timeZone": "Africa/Porto-Novo",
+  "kind": "capital"
+ },
+ {
+  "city": "Ouagadougou",
+  "country": "Burkina Faso",
+  "code": "BF",
+  "timeZone": "Africa/Ouagadougou",
+  "kind": "capital"
+ },
+ {
+  "city": "Dhaka",
+  "country": "Bangladesh",
+  "code": "BD",
+  "timeZone": "Asia/Dhaka",
+  "kind": "capital"
+ },
+ {
+  "city": "Sofia",
+  "country": "Bulgaria",
+  "code": "BG",
+  "timeZone": "Europe/Sofia",
+  "kind": "capital"
+ },
+ {
+  "city": "Manama",
+  "country": "Bahrain",
+  "code": "BH",
+  "timeZone": "Asia/Bahrain",
+  "kind": "capital"
+ },
+ {
+  "city": "Nassau",
+  "country": "Bahamas",
+  "code": "BS",
+  "timeZone": "America/Nassau",
+  "kind": "capital"
+ },
+ {
+  "city": "Sarajevo",
+  "country": "Bosnia and Herzegovina",
+  "code": "BA",
+  "timeZone": "Europe/Sarajevo",
+  "kind": "capital"
+ },
+ {
+  "city": "Gustavia",
+  "country": "Saint Barthélemy",
+  "code": "BL",
+  "timeZone": "America/Puerto_Rico",
+  "kind": "capital"
+ },
+ {
+  "city": "Jamestown",
+  "country": "Saint Helena, Ascension and Tristan da Cunha",
+  "code": "SH",
+  "timeZone": "Africa/Abidjan",
+  "kind": "capital"
+ },
+ {
+  "city": "Minsk",
+  "country": "Belarus",
+  "code": "BY",
+  "timeZone": "Europe/Minsk",
+  "kind": "capital"
+ },
+ {
+  "city": "Belmopan",
+  "country": "Belize",
+  "code": "BZ",
+  "timeZone": "America/Belize",
+  "kind": "capital"
+ },
+ {
+  "city": "Hamilton",
+  "country": "Bermuda",
+  "code": "BM",
+  "timeZone": "Atlantic/Bermuda",
+  "kind": "capital"
+ },
+ {
+  "city": "Sucre",
+  "country": "Bolivia",
+  "code": "BO",
+  "timeZone": "America/La_Paz",
+  "kind": "capital"
+ },
+ {
+  "city": "Kralendijk",
+  "country": "Caribbean Netherlands",
+  "code": "BQ",
+  "timeZone": "America/Kralendijk",
+  "kind": "capital"
+ },
+ {
+  "city": "Brasília",
+  "country": "Brazil",
+  "code": "BR",
+  "timeZone": "America/Araguaina",
+  "kind": "capital"
+ },
+ {
+  "city": "Bridgetown",
+  "country": "Barbados",
+  "code": "BB",
+  "timeZone": "America/Barbados",
+  "kind": "capital"
+ },
+ {
+  "city": "Bandar Seri Begawan",
+  "country": "Brunei",
+  "code": "BN",
+  "timeZone": "Asia/Brunei",
+  "kind": "capital"
+ },
+ {
+  "city": "Thimphu",
+  "country": "Bhutan",
+  "code": "BT",
+  "timeZone": "Asia/Thimphu",
+  "kind": "capital"
+ },
+ {
+  "city": "Gaborone",
+  "country": "Botswana",
+  "code": "BW",
+  "timeZone": "Africa/Gaborone",
+  "kind": "capital"
+ },
+ {
+  "city": "Bangui",
+  "country": "Central African Republic",
+  "code": "CF",
+  "timeZone": "Africa/Bangui",
+  "kind": "capital"
+ },
+ {
+  "city": "Ottawa",
+  "country": "Canada",
+  "code": "CA",
+  "timeZone": "America/Atikokan",
+  "kind": "capital"
+ },
+ {
+  "city": "West Island",
+  "country": "Cocos (Keeling) Islands",
+  "code": "CC",
+  "timeZone": "Asia/Yangon",
+  "kind": "capital"
+ },
+ {
+  "city": "Bern",
+  "country": "Switzerland",
+  "code": "CH",
+  "timeZone": "Europe/Zurich",
+  "kind": "capital"
+ },
+ {
+  "city": "Santiago",
+  "country": "Chile",
+  "code": "CL",
+  "timeZone": "America/Santiago",
+  "kind": "capital"
+ },
+ {
+  "city": "Beijing",
+  "country": "China",
+  "code": "CN",
+  "timeZone": "Asia/Shanghai",
+  "kind": "capital"
+ },
+ {
+  "city": "Yamoussoukro",
+  "country": "Ivory Coast",
+  "code": "CI",
+  "timeZone": "Africa/Abidjan",
+  "kind": "capital"
+ },
+ {
+  "city": "Yaoundé",
+  "country": "Cameroon",
+  "code": "CM",
+  "timeZone": "Africa/Douala",
+  "kind": "capital"
+ },
+ {
+  "city": "Kinshasa",
+  "country": "DR Congo",
+  "code": "CD",
+  "timeZone": "Africa/Kinshasa",
+  "kind": "capital"
+ },
+ {
+  "city": "Brazzaville",
+  "country": "Congo",
+  "code": "CG",
+  "timeZone": "Africa/Brazzaville",
+  "kind": "capital"
+ },
+ {
+  "city": "Avarua",
+  "country": "Cook Islands",
+  "code": "CK",
+  "timeZone": "Pacific/Rarotonga",
+  "kind": "capital"
+ },
+ {
+  "city": "Bogotá",
+  "country": "Colombia",
+  "code": "CO",
+  "timeZone": "America/Bogota",
+  "kind": "capital"
+ },
+ {
+  "city": "Moroni",
+  "country": "Comoros",
+  "code": "KM",
+  "timeZone": "Africa/Nairobi",
+  "kind": "capital"
+ },
+ {
+  "city": "Praia",
+  "country": "Cape Verde",
+  "code": "CV",
+  "timeZone": "Atlantic/Cape_Verde",
+  "kind": "capital"
+ },
+ {
+  "city": "San José",
+  "country": "Costa Rica",
+  "code": "CR",
+  "timeZone": "America/Costa_Rica",
+  "kind": "capital"
+ },
+ {
+  "city": "Havana",
+  "country": "Cuba",
+  "code": "CU",
+  "timeZone": "America/Havana",
+  "kind": "capital"
+ },
+ {
+  "city": "Willemstad",
+  "country": "Curaçao",
+  "code": "CW",
+  "timeZone": "America/Curacao",
+  "kind": "capital"
+ },
+ {
+  "city": "Flying Fish Cove",
+  "country": "Christmas Island",
+  "code": "CX",
+  "timeZone": "Asia/Bangkok",
+  "kind": "capital"
+ },
+ {
+  "city": "George Town",
+  "country": "Cayman Islands",
+  "code": "KY",
+  "timeZone": "America/Cayman",
+  "kind": "capital"
+ },
+ {
+  "city": "Nicosia",
+  "country": "Cyprus",
+  "code": "CY",
+  "timeZone": "Asia/Nicosia",
+  "kind": "capital"
+ },
+ {
+  "city": "Prague",
+  "country": "Czechia",
+  "code": "CZ",
+  "timeZone": "Europe/Prague",
+  "kind": "capital"
+ },
+ {
+  "city": "Berlin",
+  "country": "Germany",
+  "code": "DE",
+  "timeZone": "Europe/Berlin",
+  "kind": "capital"
+ },
+ {
+  "city": "Djibouti",
+  "country": "Djibouti",
+  "code": "DJ",
+  "timeZone": "Africa/Djibouti",
+  "kind": "capital"
+ },
+ {
+  "city": "Roseau",
+  "country": "Dominica",
+  "code": "DM",
+  "timeZone": "America/Dominica",
+  "kind": "capital"
+ },
+ {
+  "city": "Copenhagen",
+  "country": "Denmark",
+  "code": "DK",
+  "timeZone": "Europe/Copenhagen",
+  "kind": "capital"
+ },
+ {
+  "city": "Santo Domingo",
+  "country": "Dominican Republic",
+  "code": "DO",
+  "timeZone": "America/Santo_Domingo",
+  "kind": "capital"
+ },
+ {
+  "city": "Algiers",
+  "country": "Algeria",
+  "code": "DZ",
+  "timeZone": "Africa/Algiers",
+  "kind": "capital"
+ },
+ {
+  "city": "Quito",
+  "country": "Ecuador",
+  "code": "EC",
+  "timeZone": "America/Guayaquil",
+  "kind": "capital"
+ },
+ {
+  "city": "Cairo",
+  "country": "Egypt",
+  "code": "EG",
+  "timeZone": "Africa/Cairo",
+  "kind": "capital"
+ },
+ {
+  "city": "Asmara",
+  "country": "Eritrea",
+  "code": "ER",
+  "timeZone": "Africa/Asmara",
+  "kind": "capital"
+ },
+ {
+  "city": "El Aaiún",
+  "country": "Western Sahara",
+  "code": "EH",
+  "timeZone": "Africa/El_Aaiun",
+  "kind": "capital"
+ },
+ {
+  "city": "Madrid",
+  "country": "Spain",
+  "code": "ES",
+  "timeZone": "Europe/Madrid",
+  "kind": "capital"
+ },
+ {
+  "city": "Tallinn",
+  "country": "Estonia",
+  "code": "EE",
+  "timeZone": "Europe/Tallinn",
+  "kind": "capital"
+ },
+ {
+  "city": "Addis Ababa",
+  "country": "Ethiopia",
+  "code": "ET",
+  "timeZone": "Africa/Addis_Ababa",
+  "kind": "capital"
+ },
+ {
+  "city": "Helsinki",
+  "country": "Finland",
+  "code": "FI",
+  "timeZone": "Europe/Helsinki",
+  "kind": "capital"
+ },
+ {
+  "city": "Suva",
+  "country": "Fiji",
+  "code": "FJ",
+  "timeZone": "Pacific/Fiji",
+  "kind": "capital"
+ },
+ {
+  "city": "Stanley",
+  "country": "Falkland Islands",
+  "code": "FK",
+  "timeZone": "Atlantic/Stanley",
+  "kind": "capital"
+ },
+ {
+  "city": "Paris",
+  "country": "France",
+  "code": "FR",
+  "timeZone": "Europe/Paris",
+  "kind": "capital"
+ },
+ {
+  "city": "Tórshavn",
+  "country": "Faroe Islands",
+  "code": "FO",
+  "timeZone": "Atlantic/Faroe",
+  "kind": "capital"
+ },
+ {
+  "city": "Palikir",
+  "country": "Micronesia",
+  "code": "FM",
+  "timeZone": "Pacific/Chuuk",
+  "kind": "capital"
+ },
+ {
+  "city": "Libreville",
+  "country": "Gabon",
+  "code": "GA",
+  "timeZone": "Africa/Libreville",
+  "kind": "capital"
+ },
+ {
+  "city": "London",
+  "country": "United Kingdom",
+  "code": "GB",
+  "timeZone": "Europe/London",
+  "kind": "capital"
+ },
+ {
+  "city": "Tbilisi",
+  "country": "Georgia",
+  "code": "GE",
+  "timeZone": "Asia/Tbilisi",
+  "kind": "capital"
+ },
+ {
+  "city": "St. Peter Port",
+  "country": "Guernsey",
+  "code": "GG",
+  "timeZone": "Europe/Guernsey",
+  "kind": "capital"
+ },
+ {
+  "city": "Accra",
+  "country": "Ghana",
+  "code": "GH",
+  "timeZone": "Africa/Accra",
+  "kind": "capital"
+ },
+ {
+  "city": "Gibraltar",
+  "country": "Gibraltar",
+  "code": "GI",
+  "timeZone": "Europe/Gibraltar",
+  "kind": "capital"
+ },
+ {
+  "city": "Conakry",
+  "country": "Guinea",
+  "code": "GN",
+  "timeZone": "Africa/Conakry",
+  "kind": "capital"
+ },
+ {
+  "city": "Basse-Terre",
+  "country": "Guadeloupe",
+  "code": "GP",
+  "timeZone": "America/Guadeloupe",
+  "kind": "capital"
+ },
+ {
+  "city": "Banjul",
+  "country": "Gambia",
+  "code": "GM",
+  "timeZone": "Africa/Banjul",
+  "kind": "capital"
+ },
+ {
+  "city": "Bissau",
+  "country": "Guinea-Bissau",
+  "code": "GW",
+  "timeZone": "Africa/Bissau",
+  "kind": "capital"
+ },
+ {
+  "city": "Ciudad de la Paz",
+  "country": "Equatorial Guinea",
+  "code": "GQ",
+  "timeZone": "Africa/Lagos",
+  "kind": "capital"
+ },
+ {
+  "city": "Athens",
+  "country": "Greece",
+  "code": "GR",
+  "timeZone": "Europe/Athens",
+  "kind": "capital"
+ },
+ {
+  "city": "St. George's",
+  "country": "Grenada",
+  "code": "GD",
+  "timeZone": "America/Grenada",
+  "kind": "capital"
+ },
+ {
+  "city": "Nuuk",
+  "country": "Greenland",
+  "code": "GL",
+  "timeZone": "America/Nuuk",
+  "kind": "capital"
+ },
+ {
+  "city": "Guatemala City",
+  "country": "Guatemala",
+  "code": "GT",
+  "timeZone": "America/Guatemala",
+  "kind": "capital"
+ },
+ {
+  "city": "Cayenne",
+  "country": "French Guiana",
+  "code": "GF",
+  "timeZone": "America/Cayenne",
+  "kind": "capital"
+ },
+ {
+  "city": "Hagåtña",
+  "country": "Guam",
+  "code": "GU",
+  "timeZone": "Pacific/Guam",
+  "kind": "capital"
+ },
+ {
+  "city": "Georgetown",
+  "country": "Guyana",
+  "code": "GY",
+  "timeZone": "America/Guyana",
+  "kind": "capital"
+ },
+ {
+  "city": "City of Victoria",
+  "country": "Hong Kong",
+  "code": "HK",
+  "timeZone": "Asia/Hong_Kong",
+  "kind": "capital"
+ },
+ {
+  "city": "Tegucigalpa",
+  "country": "Honduras",
+  "code": "HN",
+  "timeZone": "America/Tegucigalpa",
+  "kind": "capital"
+ },
+ {
+  "city": "Zagreb",
+  "country": "Croatia",
+  "code": "HR",
+  "timeZone": "Europe/Zagreb",
+  "kind": "capital"
+ },
+ {
+  "city": "Port-au-Prince",
+  "country": "Haiti",
+  "code": "HT",
+  "timeZone": "America/Port-au-Prince",
+  "kind": "capital"
+ },
+ {
+  "city": "Budapest",
+  "country": "Hungary",
+  "code": "HU",
+  "timeZone": "Europe/Budapest",
+  "kind": "capital"
+ },
+ {
+  "city": "Jakarta",
+  "country": "Indonesia",
+  "code": "ID",
+  "timeZone": "Asia/Jakarta",
+  "kind": "capital"
+ },
+ {
+  "city": "Douglas",
+  "country": "Isle of Man",
+  "code": "IM",
+  "timeZone": "Europe/Isle_of_Man",
+  "kind": "capital"
+ },
+ {
+  "city": "New Delhi",
+  "country": "India",
+  "code": "IN",
+  "timeZone": "Asia/Kolkata",
+  "kind": "capital"
+ },
+ {
+  "city": "Diego Garcia",
+  "country": "British Indian Ocean Territory",
+  "code": "IO",
+  "timeZone": "Indian/Chagos",
+  "kind": "capital"
+ },
+ {
+  "city": "Dublin",
+  "country": "Ireland",
+  "code": "IE",
+  "timeZone": "Europe/Dublin",
+  "kind": "capital"
+ },
+ {
+  "city": "Tehran",
+  "country": "Iran",
+  "code": "IR",
+  "timeZone": "Asia/Tehran",
+  "kind": "capital"
+ },
+ {
+  "city": "Baghdad",
+  "country": "Iraq",
+  "code": "IQ",
+  "timeZone": "Asia/Baghdad",
+  "kind": "capital"
+ },
+ {
+  "city": "Reykjavik",
+  "country": "Iceland",
+  "code": "IS",
+  "timeZone": "Atlantic/Reykjavik",
+  "kind": "capital"
+ },
+ {
+  "city": "Jerusalem",
+  "country": "Israel",
+  "code": "IL",
+  "timeZone": "Asia/Jerusalem",
+  "kind": "capital"
+ },
+ {
+  "city": "Rome",
+  "country": "Italy",
+  "code": "IT",
+  "timeZone": "Europe/Rome",
+  "kind": "capital"
+ },
+ {
+  "city": "Kingston",
+  "country": "Jamaica",
+  "code": "JM",
+  "timeZone": "America/Jamaica",
+  "kind": "capital"
+ },
+ {
+  "city": "Saint Helier",
+  "country": "Jersey",
+  "code": "JE",
+  "timeZone": "Europe/Jersey",
+  "kind": "capital"
+ },
+ {
+  "city": "Amman",
+  "country": "Jordan",
+  "code": "JO",
+  "timeZone": "Asia/Amman",
+  "kind": "capital"
+ },
+ {
+  "city": "Tokyo",
+  "country": "Japan",
+  "code": "JP",
+  "timeZone": "Asia/Tokyo",
+  "kind": "capital"
+ },
+ {
+  "city": "Astana",
+  "country": "Kazakhstan",
+  "code": "KZ",
+  "timeZone": "Asia/Almaty",
+  "kind": "capital"
+ },
+ {
+  "city": "Nairobi",
+  "country": "Kenya",
+  "code": "KE",
+  "timeZone": "Africa/Nairobi",
+  "kind": "capital"
+ },
+ {
+  "city": "Bishkek",
+  "country": "Kyrgyzstan",
+  "code": "KG",
+  "timeZone": "Asia/Bishkek",
+  "kind": "capital"
+ },
+ {
+  "city": "Phnom Penh",
+  "country": "Cambodia",
+  "code": "KH",
+  "timeZone": "Asia/Phnom_Penh",
+  "kind": "capital"
+ },
+ {
+  "city": "South Tarawa",
+  "country": "Kiribati",
+  "code": "KI",
+  "timeZone": "Pacific/Kanton",
+  "kind": "capital"
+ },
+ {
+  "city": "Basseterre",
+  "country": "Saint Kitts and Nevis",
+  "code": "KN",
+  "timeZone": "America/Puerto_Rico",
+  "kind": "capital"
+ },
+ {
+  "city": "Seoul",
+  "country": "South Korea",
+  "code": "KR",
+  "timeZone": "Asia/Seoul",
+  "kind": "capital"
+ },
+ {
+  "city": "Pristina",
+  "country": "Kosovo",
+  "code": "XK",
+  "timeZone": "Europe/Belgrade",
+  "kind": "capital"
+ },
+ {
+  "city": "Kuwait City",
+  "country": "Kuwait",
+  "code": "KW",
+  "timeZone": "Asia/Kuwait",
+  "kind": "capital"
+ },
+ {
+  "city": "Vientiane",
+  "country": "Laos",
+  "code": "LA",
+  "timeZone": "Asia/Vientiane",
+  "kind": "capital"
+ },
+ {
+  "city": "Beirut",
+  "country": "Lebanon",
+  "code": "LB",
+  "timeZone": "Asia/Beirut",
+  "kind": "capital"
+ },
+ {
+  "city": "Monrovia",
+  "country": "Liberia",
+  "code": "LR",
+  "timeZone": "Africa/Monrovia",
+  "kind": "capital"
+ },
+ {
+  "city": "Tripoli",
+  "country": "Libya",
+  "code": "LY",
+  "timeZone": "Africa/Tripoli",
+  "kind": "capital"
+ },
+ {
+  "city": "Castries",
+  "country": "Saint Lucia",
+  "code": "LC",
+  "timeZone": "America/Puerto_Rico",
+  "kind": "capital"
+ },
+ {
+  "city": "Vaduz",
+  "country": "Liechtenstein",
+  "code": "LI",
+  "timeZone": "Europe/Vaduz",
+  "kind": "capital"
+ },
+ {
+  "city": "Colombo",
+  "country": "Sri Lanka",
+  "code": "LK",
+  "timeZone": "Asia/Colombo",
+  "kind": "capital"
+ },
+ {
+  "city": "Maseru",
+  "country": "Lesotho",
+  "code": "LS",
+  "timeZone": "Africa/Maseru",
+  "kind": "capital"
+ },
+ {
+  "city": "Vilnius",
+  "country": "Lithuania",
+  "code": "LT",
+  "timeZone": "Europe/Vilnius",
+  "kind": "capital"
+ },
+ {
+  "city": "Luxembourg",
+  "country": "Luxembourg",
+  "code": "LU",
+  "timeZone": "Europe/Luxembourg",
+  "kind": "capital"
+ },
+ {
+  "city": "Riga",
+  "country": "Latvia",
+  "code": "LV",
+  "timeZone": "Europe/Riga",
+  "kind": "capital"
+ },
+ {
+  "city": "Marigot",
+  "country": "Saint Martin",
+  "code": "MF",
+  "timeZone": "America/Marigot",
+  "kind": "capital"
+ },
+ {
+  "city": "Rabat",
+  "country": "Morocco",
+  "code": "MA",
+  "timeZone": "Africa/Casablanca",
+  "kind": "capital"
+ },
+ {
+  "city": "Monaco",
+  "country": "Monaco",
+  "code": "MC",
+  "timeZone": "Europe/Monaco",
+  "kind": "capital"
+ },
+ {
+  "city": "Chișinău",
+  "country": "Moldova",
+  "code": "MD",
+  "timeZone": "Europe/Chisinau",
+  "kind": "capital"
+ },
+ {
+  "city": "Antananarivo",
+  "country": "Madagascar",
+  "code": "MG",
+  "timeZone": "Indian/Antananarivo",
+  "kind": "capital"
+ },
+ {
+  "city": "Malé",
+  "country": "Maldives",
+  "code": "MV",
+  "timeZone": "Indian/Maldives",
+  "kind": "capital"
+ },
+ {
+  "city": "Mexico City",
+  "country": "Mexico",
+  "code": "MX",
+  "timeZone": "America/Mexico_City",
+  "kind": "capital"
+ },
+ {
+  "city": "Majuro",
+  "country": "Marshall Islands",
+  "code": "MH",
+  "timeZone": "Pacific/Majuro",
+  "kind": "capital"
+ },
+ {
+  "city": "Skopje",
+  "country": "North Macedonia",
+  "code": "MK",
+  "timeZone": "Europe/Skopje",
+  "kind": "capital"
+ },
+ {
+  "city": "Bamako",
+  "country": "Mali",
+  "code": "ML",
+  "timeZone": "Africa/Bamako",
+  "kind": "capital"
+ },
+ {
+  "city": "Valletta",
+  "country": "Malta",
+  "code": "MT",
+  "timeZone": "Europe/Malta",
+  "kind": "capital"
+ },
+ {
+  "city": "Naypyidaw",
+  "country": "Myanmar",
+  "code": "MM",
+  "timeZone": "Asia/Yangon",
+  "kind": "capital"
+ },
+ {
+  "city": "Podgorica",
+  "country": "Montenegro",
+  "code": "ME",
+  "timeZone": "Europe/Podgorica",
+  "kind": "capital"
+ },
+ {
+  "city": "Ulaanbaatar",
+  "country": "Mongolia",
+  "code": "MN",
+  "timeZone": "Asia/Hovd",
+  "kind": "capital"
+ },
+ {
+  "city": "Saipan",
+  "country": "Northern Mariana Islands",
+  "code": "MP",
+  "timeZone": "Pacific/Saipan",
+  "kind": "capital"
+ },
+ {
+  "city": "Maputo",
+  "country": "Mozambique",
+  "code": "MZ",
+  "timeZone": "Africa/Maputo",
+  "kind": "capital"
+ },
+ {
+  "city": "Nouakchott",
+  "country": "Mauritania",
+  "code": "MR",
+  "timeZone": "Africa/Nouakchott",
+  "kind": "capital"
+ },
+ {
+  "city": "Plymouth",
+  "country": "Montserrat",
+  "code": "MS",
+  "timeZone": "America/Montserrat",
+  "kind": "capital"
+ },
+ {
+  "city": "Fort-de-France",
+  "country": "Martinique",
+  "code": "MQ",
+  "timeZone": "America/Martinique",
+  "kind": "capital"
+ },
+ {
+  "city": "Port Louis",
+  "country": "Mauritius",
+  "code": "MU",
+  "timeZone": "Indian/Mauritius",
+  "kind": "capital"
+ },
+ {
+  "city": "Lilongwe",
+  "country": "Malawi",
+  "code": "MW",
+  "timeZone": "Africa/Blantyre",
+  "kind": "capital"
+ },
+ {
+  "city": "Kuala Lumpur",
+  "country": "Malaysia",
+  "code": "MY",
+  "timeZone": "Asia/Kuala_Lumpur",
+  "kind": "capital"
+ },
+ {
+  "city": "Mamoudzou",
+  "country": "Mayotte",
+  "code": "YT",
+  "timeZone": "Africa/Nairobi",
+  "kind": "capital"
+ },
+ {
+  "city": "Windhoek",
+  "country": "Namibia",
+  "code": "NA",
+  "timeZone": "Africa/Windhoek",
+  "kind": "capital"
+ },
+ {
+  "city": "Nouméa",
+  "country": "New Caledonia",
+  "code": "NC",
+  "timeZone": "Pacific/Noumea",
+  "kind": "capital"
+ },
+ {
+  "city": "Niamey",
+  "country": "Niger",
+  "code": "NE",
+  "timeZone": "Africa/Niamey",
+  "kind": "capital"
+ },
+ {
+  "city": "Kingston",
+  "country": "Norfolk Island",
+  "code": "NF",
+  "timeZone": "Pacific/Norfolk",
+  "kind": "capital"
+ },
+ {
+  "city": "Abuja",
+  "country": "Nigeria",
+  "code": "NG",
+  "timeZone": "Africa/Lagos",
+  "kind": "capital"
+ },
+ {
+  "city": "Managua",
+  "country": "Nicaragua",
+  "code": "NI",
+  "timeZone": "America/Managua",
+  "kind": "capital"
+ },
+ {
+  "city": "Alofi",
+  "country": "Niue",
+  "code": "NU",
+  "timeZone": "Pacific/Niue",
+  "kind": "capital"
+ },
+ {
+  "city": "Amsterdam",
+  "country": "Netherlands",
+  "code": "NL",
+  "timeZone": "Europe/Amsterdam",
+  "kind": "capital"
+ },
+ {
+  "city": "Oslo",
+  "country": "Norway",
+  "code": "NO",
+  "timeZone": "Europe/Oslo",
+  "kind": "capital"
+ },
+ {
+  "city": "Kathmandu",
+  "country": "Nepal",
+  "code": "NP",
+  "timeZone": "Asia/Kathmandu",
+  "kind": "capital"
+ },
+ {
+  "city": "Yaren",
+  "country": "Nauru",
+  "code": "NR",
+  "timeZone": "Pacific/Nauru",
+  "kind": "capital"
+ },
+ {
+  "city": "Wellington",
+  "country": "New Zealand",
+  "code": "NZ",
+  "timeZone": "Pacific/Auckland",
+  "kind": "capital"
+ },
+ {
+  "city": "Muscat",
+  "country": "Oman",
+  "code": "OM",
+  "timeZone": "Asia/Muscat",
+  "kind": "capital"
+ },
+ {
+  "city": "Islamabad",
+  "country": "Pakistan",
+  "code": "PK",
+  "timeZone": "Asia/Karachi",
+  "kind": "capital"
+ },
+ {
+  "city": "Panama City",
+  "country": "Panama",
+  "code": "PA",
+  "timeZone": "America/Panama",
+  "kind": "capital"
+ },
+ {
+  "city": "Adamstown",
+  "country": "Pitcairn Islands",
+  "code": "PN",
+  "timeZone": "Pacific/Pitcairn",
+  "kind": "capital"
+ },
+ {
+  "city": "Lima",
+  "country": "Peru",
+  "code": "PE",
+  "timeZone": "America/Lima",
+  "kind": "capital"
+ },
+ {
+  "city": "Manila",
+  "country": "Philippines",
+  "code": "PH",
+  "timeZone": "Asia/Manila",
+  "kind": "capital"
+ },
+ {
+  "city": "Ngerulmud",
+  "country": "Palau",
+  "code": "PW",
+  "timeZone": "Pacific/Palau",
+  "kind": "capital"
+ },
+ {
+  "city": "Port Moresby",
+  "country": "Papua New Guinea",
+  "code": "PG",
+  "timeZone": "Pacific/Port_Moresby",
+  "kind": "capital"
+ },
+ {
+  "city": "Warsaw",
+  "country": "Poland",
+  "code": "PL",
+  "timeZone": "Europe/Warsaw",
+  "kind": "capital"
+ },
+ {
+  "city": "San Juan",
+  "country": "Puerto Rico",
+  "code": "PR",
+  "timeZone": "America/Puerto_Rico",
+  "kind": "capital"
+ },
+ {
+  "city": "Pyongyang",
+  "country": "North Korea",
+  "code": "KP",
+  "timeZone": "Asia/Pyongyang",
+  "kind": "capital"
+ },
+ {
+  "city": "Lisbon",
+  "country": "Portugal",
+  "code": "PT",
+  "timeZone": "Europe/Lisbon",
+  "kind": "capital"
+ },
+ {
+  "city": "Asunción",
+  "country": "Paraguay",
+  "code": "PY",
+  "timeZone": "America/Asuncion",
+  "kind": "capital"
+ },
+ {
+  "city": "Ramallah",
+  "country": "Palestine",
+  "code": "PS",
+  "timeZone": "Asia/Gaza",
+  "kind": "capital"
+ },
+ {
+  "city": "Papeete",
+  "country": "French Polynesia",
+  "code": "PF",
+  "timeZone": "Pacific/Gambier",
+  "kind": "capital"
+ },
+ {
+  "city": "Doha",
+  "country": "Qatar",
+  "code": "QA",
+  "timeZone": "Asia/Qatar",
+  "kind": "capital"
+ },
+ {
+  "city": "Saint-Denis",
+  "country": "Réunion",
+  "code": "RE",
+  "timeZone": "Asia/Dubai",
+  "kind": "capital"
+ },
+ {
+  "city": "Bucharest",
+  "country": "Romania",
+  "code": "RO",
+  "timeZone": "Europe/Bucharest",
+  "kind": "capital"
+ },
+ {
+  "city": "Moscow",
+  "country": "Russia",
+  "code": "RU",
+  "timeZone": "Europe/Moscow",
+  "kind": "capital"
+ },
+ {
+  "city": "Kigali",
+  "country": "Rwanda",
+  "code": "RW",
+  "timeZone": "Africa/Kigali",
+  "kind": "capital"
+ },
+ {
+  "city": "Riyadh",
+  "country": "Saudi Arabia",
+  "code": "SA",
+  "timeZone": "Asia/Riyadh",
+  "kind": "capital"
+ },
+ {
+  "city": "Khartoum",
+  "country": "Sudan",
+  "code": "SD",
+  "timeZone": "Africa/Khartoum",
+  "kind": "capital"
+ },
+ {
+  "city": "Dakar",
+  "country": "Senegal",
+  "code": "SN",
+  "timeZone": "Africa/Dakar",
+  "kind": "capital"
+ },
+ {
+  "city": "Singapore",
+  "country": "Singapore",
+  "code": "SG",
+  "timeZone": "Asia/Singapore",
+  "kind": "capital"
+ },
+ {
+  "city": "King Edward Point",
+  "country": "South Georgia",
+  "code": "GS",
+  "timeZone": "Atlantic/South_Georgia",
+  "kind": "capital"
+ },
+ {
+  "city": "Longyearbyen",
+  "country": "Svalbard and Jan Mayen",
+  "code": "SJ",
+  "timeZone": "Arctic/Longyearbyen",
+  "kind": "capital"
+ },
+ {
+  "city": "Honiara",
+  "country": "Solomon Islands",
+  "code": "SB",
+  "timeZone": "Pacific/Guadalcanal",
+  "kind": "capital"
+ },
+ {
+  "city": "Freetown",
+  "country": "Sierra Leone",
+  "code": "SL",
+  "timeZone": "Africa/Freetown",
+  "kind": "capital"
+ },
+ {
+  "city": "San Salvador",
+  "country": "El Salvador",
+  "code": "SV",
+  "timeZone": "America/El_Salvador",
+  "kind": "capital"
+ },
+ {
+  "city": "City of San Marino",
+  "country": "San Marino",
+  "code": "SM",
+  "timeZone": "Europe/Rome",
+  "kind": "capital"
+ },
+ {
+  "city": "Mogadishu",
+  "country": "Somalia",
+  "code": "SO",
+  "timeZone": "Africa/Mogadishu",
+  "kind": "capital"
+ },
+ {
+  "city": "Saint-Pierre",
+  "country": "Saint Pierre and Miquelon",
+  "code": "PM",
+  "timeZone": "America/Miquelon",
+  "kind": "capital"
+ },
+ {
+  "city": "Belgrade",
+  "country": "Serbia",
+  "code": "RS",
+  "timeZone": "Europe/Belgrade",
+  "kind": "capital"
+ },
+ {
+  "city": "Juba",
+  "country": "South Sudan",
+  "code": "SS",
+  "timeZone": "Africa/Juba",
+  "kind": "capital"
+ },
+ {
+  "city": "São Tomé",
+  "country": "São Tomé and Príncipe",
+  "code": "ST",
+  "timeZone": "Africa/Sao_Tome",
+  "kind": "capital"
+ },
+ {
+  "city": "Paramaribo",
+  "country": "Suriname",
+  "code": "SR",
+  "timeZone": "America/Paramaribo",
+  "kind": "capital"
+ },
+ {
+  "city": "Bratislava",
+  "country": "Slovakia",
+  "code": "SK",
+  "timeZone": "Europe/Bratislava",
+  "kind": "capital"
+ },
+ {
+  "city": "Ljubljana",
+  "country": "Slovenia",
+  "code": "SI",
+  "timeZone": "Europe/Ljubljana",
+  "kind": "capital"
+ },
+ {
+  "city": "Stockholm",
+  "country": "Sweden",
+  "code": "SE",
+  "timeZone": "Europe/Stockholm",
+  "kind": "capital"
+ },
+ {
+  "city": "Lobamba",
+  "country": "Eswatini",
+  "code": "SZ",
+  "timeZone": "Africa/Johannesburg",
+  "kind": "capital"
+ },
+ {
+  "city": "Philipsburg",
+  "country": "Sint Maarten",
+  "code": "SX",
+  "timeZone": "America/Lower_Princes",
+  "kind": "capital"
+ },
+ {
+  "city": "Victoria",
+  "country": "Seychelles",
+  "code": "SC",
+  "timeZone": "Asia/Dubai",
+  "kind": "capital"
+ },
+ {
+  "city": "Damascus",
+  "country": "Syria",
+  "code": "SY",
+  "timeZone": "Asia/Damascus",
+  "kind": "capital"
+ },
+ {
+  "city": "Cockburn Town",
+  "country": "Turks and Caicos Islands",
+  "code": "TC",
+  "timeZone": "America/Grand_Turk",
+  "kind": "capital"
+ },
+ {
+  "city": "N'Djamena",
+  "country": "Chad",
+  "code": "TD",
+  "timeZone": "Africa/Ndjamena",
+  "kind": "capital"
+ },
+ {
+  "city": "Lomé",
+  "country": "Togo",
+  "code": "TG",
+  "timeZone": "Africa/Abidjan",
+  "kind": "capital"
+ },
+ {
+  "city": "Bangkok",
+  "country": "Thailand",
+  "code": "TH",
+  "timeZone": "Asia/Bangkok",
+  "kind": "capital"
+ },
+ {
+  "city": "Dushanbe",
+  "country": "Tajikistan",
+  "code": "TJ",
+  "timeZone": "Asia/Dushanbe",
+  "kind": "capital"
+ },
+ {
+  "city": "Fakaofo",
+  "country": "Tokelau",
+  "code": "TK",
+  "timeZone": "Pacific/Fakaofo",
+  "kind": "capital"
+ },
+ {
+  "city": "Ashgabat",
+  "country": "Turkmenistan",
+  "code": "TM",
+  "timeZone": "Asia/Ashgabat",
+  "kind": "capital"
+ },
+ {
+  "city": "Dili",
+  "country": "Timor-Leste",
+  "code": "TL",
+  "timeZone": "Asia/Dili",
+  "kind": "capital"
+ },
+ {
+  "city": "Nuku'alofa",
+  "country": "Tonga",
+  "code": "TO",
+  "timeZone": "Pacific/Tongatapu",
+  "kind": "capital"
+ },
+ {
+  "city": "Port of Spain",
+  "country": "Trinidad and Tobago",
+  "code": "TT",
+  "timeZone": "America/Port_of_Spain",
+  "kind": "capital"
+ },
+ {
+  "city": "Tunis",
+  "country": "Tunisia",
+  "code": "TN",
+  "timeZone": "Africa/Tunis",
+  "kind": "capital"
+ },
+ {
+  "city": "Ankara",
+  "country": "Türkiye",
+  "code": "TR",
+  "timeZone": "Europe/Istanbul",
+  "kind": "capital"
+ },
+ {
+  "city": "Funafuti",
+  "country": "Tuvalu",
+  "code": "TV",
+  "timeZone": "Pacific/Funafuti",
+  "kind": "capital"
+ },
+ {
+  "city": "Taipei",
+  "country": "Taiwan",
+  "code": "TW",
+  "timeZone": "Asia/Taipei",
+  "kind": "capital"
+ },
+ {
+  "city": "Dodoma",
+  "country": "Tanzania",
+  "code": "TZ",
+  "timeZone": "Africa/Dar_es_Salaam",
+  "kind": "capital"
+ },
+ {
+  "city": "Kampala",
+  "country": "Uganda",
+  "code": "UG",
+  "timeZone": "Africa/Kampala",
+  "kind": "capital"
+ },
+ {
+  "city": "Kyiv",
+  "country": "Ukraine",
+  "code": "UA",
+  "timeZone": "Europe/Kyiv",
+  "kind": "capital"
+ },
+ {
+  "city": "Montevideo",
+  "country": "Uruguay",
+  "code": "UY",
+  "timeZone": "America/Montevideo",
+  "kind": "capital"
+ },
+ {
+  "city": "Washington",
+  "country": "United States",
+  "code": "US",
+  "timeZone": "America/Adak",
+  "kind": "capital"
+ },
+ {
+  "city": "Tashkent",
+  "country": "Uzbekistan",
+  "code": "UZ",
+  "timeZone": "Asia/Tashkent",
+  "kind": "capital"
+ },
+ {
+  "city": "Vatican City",
+  "country": "Vatican City",
+  "code": "VA",
+  "timeZone": "Europe/Rome",
+  "kind": "capital"
+ },
+ {
+  "city": "Kingstown",
+  "country": "Saint Vincent and the Grenadines",
+  "code": "VC",
+  "timeZone": "America/Puerto_Rico",
+  "kind": "capital"
+ },
+ {
+  "city": "Caracas",
+  "country": "Venezuela",
+  "code": "VE",
+  "timeZone": "America/Caracas",
+  "kind": "capital"
+ },
+ {
+  "city": "Road Town",
+  "country": "British Virgin Islands",
+  "code": "VG",
+  "timeZone": "America/Puerto_Rico",
+  "kind": "capital"
+ },
+ {
+  "city": "Charlotte Amalie",
+  "country": "United States Virgin Islands",
+  "code": "VI",
+  "timeZone": "America/Puerto_Rico",
+  "kind": "capital"
+ },
+ {
+  "city": "Hanoi",
+  "country": "Vietnam",
+  "code": "VN",
+  "timeZone": "Asia/Bangkok",
+  "kind": "capital"
+ },
+ {
+  "city": "Port Vila",
+  "country": "Vanuatu",
+  "code": "VU",
+  "timeZone": "Pacific/Efate",
+  "kind": "capital"
+ },
+ {
+  "city": "Mata-Utu",
+  "country": "Wallis and Futuna",
+  "code": "WF",
+  "timeZone": "Pacific/Tarawa",
+  "kind": "capital"
+ },
+ {
+  "city": "Apia",
+  "country": "Samoa",
+  "code": "WS",
+  "timeZone": "Pacific/Apia",
+  "kind": "capital"
+ },
+ {
+  "city": "Sana'a",
+  "country": "Yemen",
+  "code": "YE",
+  "timeZone": "Asia/Aden",
+  "kind": "capital"
+ },
+ {
+  "city": "Pretoria",
+  "country": "South Africa",
+  "code": "ZA",
+  "timeZone": "Africa/Johannesburg",
+  "kind": "capital"
+ },
+ {
+  "city": "Lusaka",
+  "country": "Zambia",
+  "code": "ZM",
+  "timeZone": "Africa/Lusaka",
+  "kind": "capital"
+ },
+ {
+  "city": "Harare",
+  "country": "Zimbabwe",
+  "code": "ZW",
+  "timeZone": "Africa/Harare",
+  "kind": "capital"
+ },
+ {
+  "city": "Lake Como",
+  "country": "Italy",
+  "code": "IT",
+  "timeZone": "Europe/Rome",
+  "kind": "destination"
+ },
+ {
+  "city": "Milan",
+  "country": "Italy",
+  "code": "IT",
+  "timeZone": "Europe/Rome",
+  "kind": "destination"
+ },
+ {
+  "city": "Florence",
+  "country": "Italy",
+  "code": "IT",
+  "timeZone": "Europe/Rome",
+  "kind": "destination"
+ },
+ {
+  "city": "Venice",
+  "country": "Italy",
+  "code": "IT",
+  "timeZone": "Europe/Rome",
+  "kind": "destination"
+ },
+ {
+  "city": "Naples",
+  "country": "Italy",
+  "code": "IT",
+  "timeZone": "Europe/Rome",
+  "kind": "destination"
+ },
+ {
+  "city": "Amalfi",
+  "country": "Italy",
+  "code": "IT",
+  "timeZone": "Europe/Rome",
+  "kind": "destination"
+ },
+ {
+  "city": "Positano",
+  "country": "Italy",
+  "code": "IT",
+  "timeZone": "Europe/Rome",
+  "kind": "destination"
+ },
+ {
+  "city": "Capri",
+  "country": "Italy",
+  "code": "IT",
+  "timeZone": "Europe/Rome",
+  "kind": "destination"
+ },
+ {
+  "city": "Sorrento",
+  "country": "Italy",
+  "code": "IT",
+  "timeZone": "Europe/Rome",
+  "kind": "destination"
+ },
+ {
+  "city": "Cinque Terre",
+  "country": "Italy",
+  "code": "IT",
+  "timeZone": "Europe/Rome",
+  "kind": "destination"
+ },
+ {
+  "city": "Taormina",
+  "country": "Italy",
+  "code": "IT",
+  "timeZone": "Europe/Rome",
+  "kind": "destination"
+ },
+ {
+  "city": "Palermo",
+  "country": "Italy",
+  "code": "IT",
+  "timeZone": "Europe/Rome",
+  "kind": "destination"
+ },
+ {
+  "city": "Bologna",
+  "country": "Italy",
+  "code": "IT",
+  "timeZone": "Europe/Rome",
+  "kind": "destination"
+ },
+ {
+  "city": "Verona",
+  "country": "Italy",
+  "code": "IT",
+  "timeZone": "Europe/Rome",
+  "kind": "destination"
+ },
+ {
+  "city": "Barcelona",
+  "country": "Spain",
+  "code": "ES",
+  "timeZone": "Africa/Ceuta",
+  "kind": "destination"
+ },
+ {
+  "city": "Seville",
+  "country": "Spain",
+  "code": "ES",
+  "timeZone": "Africa/Ceuta",
+  "kind": "destination"
+ },
+ {
+  "city": "Granada",
+  "country": "Spain",
+  "code": "ES",
+  "timeZone": "Africa/Ceuta",
+  "kind": "destination"
+ },
+ {
+  "city": "Valencia",
+  "country": "Spain",
+  "code": "ES",
+  "timeZone": "Africa/Ceuta",
+  "kind": "destination"
+ },
+ {
+  "city": "Ibiza",
+  "country": "Spain",
+  "code": "ES",
+  "timeZone": "Africa/Ceuta",
+  "kind": "destination"
+ },
+ {
+  "city": "Mallorca",
+  "country": "Spain",
+  "code": "ES",
+  "timeZone": "Africa/Ceuta",
+  "kind": "destination"
+ },
+ {
+  "city": "Malaga",
+  "country": "Spain",
+  "code": "ES",
+  "timeZone": "Africa/Ceuta",
+  "kind": "destination"
+ },
+ {
+  "city": "Tenerife",
+  "country": "Spain",
+  "code": "ES",
+  "timeZone": "Atlantic/Canary",
+  "kind": "destination"
+ },
+ {
+  "city": "San Sebastian",
+  "country": "Spain",
+  "code": "ES",
+  "timeZone": "Africa/Ceuta",
+  "kind": "destination"
+ },
+ {
+  "city": "Nice",
+  "country": "France",
+  "code": "FR",
+  "timeZone": "Europe/Paris",
+  "kind": "destination"
+ },
+ {
+  "city": "Lyon",
+  "country": "France",
+  "code": "FR",
+  "timeZone": "Europe/Paris",
+  "kind": "destination"
+ },
+ {
+  "city": "Marseille",
+  "country": "France",
+  "code": "FR",
+  "timeZone": "Europe/Paris",
+  "kind": "destination"
+ },
+ {
+  "city": "Bordeaux",
+  "country": "France",
+  "code": "FR",
+  "timeZone": "Europe/Paris",
+  "kind": "destination"
+ },
+ {
+  "city": "Cannes",
+  "country": "France",
+  "code": "FR",
+  "timeZone": "Europe/Paris",
+  "kind": "destination"
+ },
+ {
+  "city": "Chamonix",
+  "country": "France",
+  "code": "FR",
+  "timeZone": "Europe/Paris",
+  "kind": "destination"
+ },
+ {
+  "city": "Strasbourg",
+  "country": "France",
+  "code": "FR",
+  "timeZone": "Europe/Paris",
+  "kind": "destination"
+ },
+ {
+  "city": "Santorini",
+  "country": "Greece",
+  "code": "GR",
+  "timeZone": "Europe/Athens",
+  "kind": "destination"
+ },
+ {
+  "city": "Mykonos",
+  "country": "Greece",
+  "code": "GR",
+  "timeZone": "Europe/Athens",
+  "kind": "destination"
+ },
+ {
+  "city": "Crete",
+  "country": "Greece",
+  "code": "GR",
+  "timeZone": "Europe/Athens",
+  "kind": "destination"
+ },
+ {
+  "city": "Rhodes",
+  "country": "Greece",
+  "code": "GR",
+  "timeZone": "Europe/Athens",
+  "kind": "destination"
+ },
+ {
+  "city": "Corfu",
+  "country": "Greece",
+  "code": "GR",
+  "timeZone": "Europe/Athens",
+  "kind": "destination"
+ },
+ {
+  "city": "Thessaloniki",
+  "country": "Greece",
+  "code": "GR",
+  "timeZone": "Europe/Athens",
+  "kind": "destination"
+ },
+ {
+  "city": "Porto",
+  "country": "Portugal",
+  "code": "PT",
+  "timeZone": "Atlantic/Azores",
+  "kind": "destination"
+ },
+ {
+  "city": "Lagos",
+  "country": "Portugal",
+  "code": "PT",
+  "timeZone": "Atlantic/Azores",
+  "kind": "destination"
+ },
+ {
+  "city": "Madeira",
+  "country": "Portugal",
+  "code": "PT",
+  "timeZone": "Atlantic/Madeira",
+  "kind": "destination"
+ },
+ {
+  "city": "Sintra",
+  "country": "Portugal",
+  "code": "PT",
+  "timeZone": "Atlantic/Azores",
+  "kind": "destination"
+ },
+ {
+  "city": "Edinburgh",
+  "country": "United Kingdom",
+  "code": "GB",
+  "timeZone": "Europe/London",
+  "kind": "destination"
+ },
+ {
+  "city": "Manchester",
+  "country": "United Kingdom",
+  "code": "GB",
+  "timeZone": "Europe/London",
+  "kind": "destination"
+ },
+ {
+  "city": "Liverpool",
+  "country": "United Kingdom",
+  "code": "GB",
+  "timeZone": "Europe/London",
+  "kind": "destination"
+ },
+ {
+  "city": "Bath",
+  "country": "United Kingdom",
+  "code": "GB",
+  "timeZone": "Europe/London",
+  "kind": "destination"
+ },
+ {
+  "city": "Oxford",
+  "country": "United Kingdom",
+  "code": "GB",
+  "timeZone": "Europe/London",
+  "kind": "destination"
+ },
+ {
+  "city": "Munich",
+  "country": "Germany",
+  "code": "DE",
+  "timeZone": "Europe/Berlin",
+  "kind": "destination"
+ },
+ {
+  "city": "Hamburg",
+  "country": "Germany",
+  "code": "DE",
+  "timeZone": "Europe/Berlin",
+  "kind": "destination"
+ },
+ {
+  "city": "Frankfurt",
+  "country": "Germany",
+  "code": "DE",
+  "timeZone": "Europe/Berlin",
+  "kind": "destination"
+ },
+ {
+  "city": "Cologne",
+  "country": "Germany",
+  "code": "DE",
+  "timeZone": "Europe/Berlin",
+  "kind": "destination"
+ },
+ {
+  "city": "Salzburg",
+  "country": "Austria",
+  "code": "AT",
+  "timeZone": "Europe/Vienna",
+  "kind": "destination"
+ },
+ {
+  "city": "Innsbruck",
+  "country": "Austria",
+  "code": "AT",
+  "timeZone": "Europe/Vienna",
+  "kind": "destination"
+ },
+ {
+  "city": "Zurich",
+  "country": "Switzerland",
+  "code": "CH",
+  "timeZone": "Europe/Zurich",
+  "kind": "destination"
+ },
+ {
+  "city": "Geneva",
+  "country": "Switzerland",
+  "code": "CH",
+  "timeZone": "Europe/Zurich",
+  "kind": "destination"
+ },
+ {
+  "city": "Lucerne",
+  "country": "Switzerland",
+  "code": "CH",
+  "timeZone": "Europe/Zurich",
+  "kind": "destination"
+ },
+ {
+  "city": "Zermatt",
+  "country": "Switzerland",
+  "code": "CH",
+  "timeZone": "Europe/Zurich",
+  "kind": "destination"
+ },
+ {
+  "city": "Interlaken",
+  "country": "Switzerland",
+  "code": "CH",
+  "timeZone": "Europe/Zurich",
+  "kind": "destination"
+ },
+ {
+  "city": "Rotterdam",
+  "country": "Netherlands",
+  "code": "NL",
+  "timeZone": "Europe/Amsterdam",
+  "kind": "destination"
+ },
+ {
+  "city": "Bruges",
+  "country": "Belgium",
+  "code": "BE",
+  "timeZone": "Europe/Brussels",
+  "kind": "destination"
+ },
+ {
+  "city": "Antwerp",
+  "country": "Belgium",
+  "code": "BE",
+  "timeZone": "Europe/Brussels",
+  "kind": "destination"
+ },
+ {
+  "city": "Dubrovnik",
+  "country": "Croatia",
+  "code": "HR",
+  "timeZone": "Europe/Belgrade",
+  "kind": "destination"
+ },
+ {
+  "city": "Split",
+  "country": "Croatia",
+  "code": "HR",
+  "timeZone": "Europe/Belgrade",
+  "kind": "destination"
+ },
+ {
+  "city": "Kotor",
+  "country": "Montenegro",
+  "code": "ME",
+  "timeZone": "Europe/Belgrade",
+  "kind": "destination"
+ },
+ {
+  "city": "Krakow",
+  "country": "Poland",
+  "code": "PL",
+  "timeZone": "Europe/Warsaw",
+  "kind": "destination"
+ },
+ {
+  "city": "Cesky Krumlov",
+  "country": "Czechia",
+  "code": "CZ",
+  "timeZone": "Europe/Prague",
+  "kind": "destination"
+ },
+ {
+  "city": "Istanbul",
+  "country": "Türkiye",
+  "code": "TR",
+  "timeZone": "Europe/Istanbul",
+  "kind": "destination"
+ },
+ {
+  "city": "Cappadocia",
+  "country": "Türkiye",
+  "code": "TR",
+  "timeZone": "Europe/Istanbul",
+  "kind": "destination"
+ },
+ {
+  "city": "Antalya",
+  "country": "Türkiye",
+  "code": "TR",
+  "timeZone": "Europe/Istanbul",
+  "kind": "destination"
+ },
+ {
+  "city": "Bodrum",
+  "country": "Türkiye",
+  "code": "TR",
+  "timeZone": "Europe/Istanbul",
+  "kind": "destination"
+ },
+ {
+  "city": "New York",
+  "country": "United States",
+  "code": "US",
+  "timeZone": "America/New_York",
+  "kind": "destination"
+ },
+ {
+  "city": "Los Angeles",
+  "country": "United States",
+  "code": "US",
+  "timeZone": "America/Los_Angeles",
+  "kind": "destination"
+ },
+ {
+  "city": "San Francisco",
+  "country": "United States",
+  "code": "US",
+  "timeZone": "America/Los_Angeles",
+  "kind": "destination"
+ },
+ {
+  "city": "Miami",
+  "country": "United States",
+  "code": "US",
+  "timeZone": "America/New_York",
+  "kind": "destination"
+ },
+ {
+  "city": "Las Vegas",
+  "country": "United States",
+  "code": "US",
+  "timeZone": "America/Los_Angeles",
+  "kind": "destination"
+ },
+ {
+  "city": "Chicago",
+  "country": "United States",
+  "code": "US",
+  "timeZone": "America/Chicago",
+  "kind": "destination"
+ },
+ {
+  "city": "Honolulu",
+  "country": "United States",
+  "code": "US",
+  "timeZone": "Pacific/Honolulu",
+  "kind": "destination"
+ },
+ {
+  "city": "Boston",
+  "country": "United States",
+  "code": "US",
+  "timeZone": "America/New_York",
+  "kind": "destination"
+ },
+ {
+  "city": "New Orleans",
+  "country": "United States",
+  "code": "US",
+  "timeZone": "America/Chicago",
+  "kind": "destination"
+ },
+ {
+  "city": "Seattle",
+  "country": "United States",
+  "code": "US",
+  "timeZone": "America/Los_Angeles",
+  "kind": "destination"
+ },
+ {
+  "city": "Orlando",
+  "country": "United States",
+  "code": "US",
+  "timeZone": "America/New_York",
+  "kind": "destination"
+ },
+ {
+  "city": "Austin",
+  "country": "United States",
+  "code": "US",
+  "timeZone": "America/Chicago",
+  "kind": "destination"
+ },
+ {
+  "city": "Toronto",
+  "country": "Canada",
+  "code": "CA",
+  "timeZone": "America/Toronto",
+  "kind": "destination"
+ },
+ {
+  "city": "Vancouver",
+  "country": "Canada",
+  "code": "CA",
+  "timeZone": "America/Vancouver",
+  "kind": "destination"
+ },
+ {
+  "city": "Montreal",
+  "country": "Canada",
+  "code": "CA",
+  "timeZone": "America/Toronto",
+  "kind": "destination"
+ },
+ {
+  "city": "Banff",
+  "country": "Canada",
+  "code": "CA",
+  "timeZone": "America/Edmonton",
+  "kind": "destination"
+ },
+ {
+  "city": "Quebec City",
+  "country": "Canada",
+  "code": "CA",
+  "timeZone": "America/Toronto",
+  "kind": "destination"
+ },
+ {
+  "city": "Cancun",
+  "country": "Mexico",
+  "code": "MX",
+  "timeZone": "America/Cancun",
+  "kind": "destination"
+ },
+ {
+  "city": "Tulum",
+  "country": "Mexico",
+  "code": "MX",
+  "timeZone": "America/Cancun",
+  "kind": "destination"
+ },
+ {
+  "city": "Oaxaca",
+  "country": "Mexico",
+  "code": "MX",
+  "timeZone": "America/Mexico_City",
+  "kind": "destination"
+ },
+ {
+  "city": "Puerto Vallarta",
+  "country": "Mexico",
+  "code": "MX",
+  "timeZone": "America/Mexico_City",
+  "kind": "destination"
+ },
+ {
+  "city": "Rio de Janeiro",
+  "country": "Brazil",
+  "code": "BR",
+  "timeZone": "America/Sao_Paulo",
+  "kind": "destination"
+ },
+ {
+  "city": "Sao Paulo",
+  "country": "Brazil",
+  "code": "BR",
+  "timeZone": "America/Sao_Paulo",
+  "kind": "destination"
+ },
+ {
+  "city": "Salvador",
+  "country": "Brazil",
+  "code": "BR",
+  "timeZone": "America/Bahia",
+  "kind": "destination"
+ },
+ {
+  "city": "Cusco",
+  "country": "Peru",
+  "code": "PE",
+  "timeZone": "America/Lima",
+  "kind": "destination"
+ },
+ {
+  "city": "Mendoza",
+  "country": "Argentina",
+  "code": "AR",
+  "timeZone": "America/Argentina/Mendoza",
+  "kind": "destination"
+ },
+ {
+  "city": "Bariloche",
+  "country": "Argentina",
+  "code": "AR",
+  "timeZone": "America/Argentina/Salta",
+  "kind": "destination"
+ },
+ {
+  "city": "Cartagena",
+  "country": "Colombia",
+  "code": "CO",
+  "timeZone": "America/Bogota",
+  "kind": "destination"
+ },
+ {
+  "city": "Medellin",
+  "country": "Colombia",
+  "code": "CO",
+  "timeZone": "America/Bogota",
+  "kind": "destination"
+ },
+ {
+  "city": "Valparaiso",
+  "country": "Chile",
+  "code": "CL",
+  "timeZone": "America/Santiago",
+  "kind": "destination"
+ },
+ {
+  "city": "Galapagos",
+  "country": "Ecuador",
+  "code": "EC",
+  "timeZone": "Pacific/Galapagos",
+  "kind": "destination"
+ },
+ {
+  "city": "Kyoto",
+  "country": "Japan",
+  "code": "JP",
+  "timeZone": "Asia/Tokyo",
+  "kind": "destination"
+ },
+ {
+  "city": "Osaka",
+  "country": "Japan",
+  "code": "JP",
+  "timeZone": "Asia/Tokyo",
+  "kind": "destination"
+ },
+ {
+  "city": "Hokkaido",
+  "country": "Japan",
+  "code": "JP",
+  "timeZone": "Asia/Tokyo",
+  "kind": "destination"
+ },
+ {
+  "city": "Okinawa",
+  "country": "Japan",
+  "code": "JP",
+  "timeZone": "Asia/Tokyo",
+  "kind": "destination"
+ },
+ {
+  "city": "Busan",
+  "country": "South Korea",
+  "code": "KR",
+  "timeZone": "Asia/Seoul",
+  "kind": "destination"
+ },
+ {
+  "city": "Shanghai",
+  "country": "China",
+  "code": "CN",
+  "timeZone": "Asia/Shanghai",
+  "kind": "destination"
+ },
+ {
+  "city": "Hong Kong",
+  "country": "Hong Kong",
+  "code": "HK",
+  "timeZone": "Asia/Hong_Kong",
+  "kind": "destination"
+ },
+ {
+  "city": "Macau",
+  "country": "Macau",
+  "code": "MO",
+  "timeZone": "Asia/Macau",
+  "kind": "destination"
+ },
+ {
+  "city": "Phuket",
+  "country": "Thailand",
+  "code": "TH",
+  "timeZone": "Asia/Bangkok",
+  "kind": "destination"
+ },
+ {
+  "city": "Chiang Mai",
+  "country": "Thailand",
+  "code": "TH",
+  "timeZone": "Asia/Bangkok",
+  "kind": "destination"
+ },
+ {
+  "city": "Krabi",
+  "country": "Thailand",
+  "code": "TH",
+  "timeZone": "Asia/Bangkok",
+  "kind": "destination"
+ },
+ {
+  "city": "Koh Samui",
+  "country": "Thailand",
+  "code": "TH",
+  "timeZone": "Asia/Bangkok",
+  "kind": "destination"
+ },
+ {
+  "city": "Bali",
+  "country": "Indonesia",
+  "code": "ID",
+  "timeZone": "Asia/Makassar",
+  "kind": "destination"
+ },
+ {
+  "city": "Lombok",
+  "country": "Indonesia",
+  "code": "ID",
+  "timeZone": "Asia/Makassar",
+  "kind": "destination"
+ },
+ {
+  "city": "Yogyakarta",
+  "country": "Indonesia",
+  "code": "ID",
+  "timeZone": "Asia/Jakarta",
+  "kind": "destination"
+ },
+ {
+  "city": "Ho Chi Minh City",
+  "country": "Vietnam",
+  "code": "VN",
+  "timeZone": "Asia/Bangkok",
+  "kind": "destination"
+ },
+ {
+  "city": "Hoi An",
+  "country": "Vietnam",
+  "code": "VN",
+  "timeZone": "Asia/Bangkok",
+  "kind": "destination"
+ },
+ {
+  "city": "Ha Long",
+  "country": "Vietnam",
+  "code": "VN",
+  "timeZone": "Asia/Bangkok",
+  "kind": "destination"
+ },
+ {
+  "city": "Siem Reap",
+  "country": "Cambodia",
+  "code": "KH",
+  "timeZone": "Asia/Bangkok",
+  "kind": "destination"
+ },
+ {
+  "city": "Luang Prabang",
+  "country": "Laos",
+  "code": "LA",
+  "timeZone": "Asia/Bangkok",
+  "kind": "destination"
+ },
+ {
+  "city": "Penang",
+  "country": "Malaysia",
+  "code": "MY",
+  "timeZone": "Asia/Kuala_Lumpur",
+  "kind": "destination"
+ },
+ {
+  "city": "Langkawi",
+  "country": "Malaysia",
+  "code": "MY",
+  "timeZone": "Asia/Kuala_Lumpur",
+  "kind": "destination"
+ },
+ {
+  "city": "Palawan",
+  "country": "Philippines",
+  "code": "PH",
+  "timeZone": "Asia/Manila",
+  "kind": "destination"
+ },
+ {
+  "city": "Cebu",
+  "country": "Philippines",
+  "code": "PH",
+  "timeZone": "Asia/Manila",
+  "kind": "destination"
+ },
+ {
+  "city": "Boracay",
+  "country": "Philippines",
+  "code": "PH",
+  "timeZone": "Asia/Manila",
+  "kind": "destination"
+ },
+ {
+  "city": "Mumbai",
+  "country": "India",
+  "code": "IN",
+  "timeZone": "Asia/Kolkata",
+  "kind": "destination"
+ },
+ {
+  "city": "Goa",
+  "country": "India",
+  "code": "IN",
+  "timeZone": "Asia/Kolkata",
+  "kind": "destination"
+ },
+ {
+  "city": "Jaipur",
+  "country": "India",
+  "code": "IN",
+  "timeZone": "Asia/Kolkata",
+  "kind": "destination"
+ },
+ {
+  "city": "Agra",
+  "country": "India",
+  "code": "IN",
+  "timeZone": "Asia/Kolkata",
+  "kind": "destination"
+ },
+ {
+  "city": "Kerala",
+  "country": "India",
+  "code": "IN",
+  "timeZone": "Asia/Kolkata",
+  "kind": "destination"
+ },
+ {
+  "city": "Udaipur",
+  "country": "India",
+  "code": "IN",
+  "timeZone": "Asia/Kolkata",
+  "kind": "destination"
+ },
+ {
+  "city": "Galle",
+  "country": "Sri Lanka",
+  "code": "LK",
+  "timeZone": "Asia/Colombo",
+  "kind": "destination"
+ },
+ {
+  "city": "Kandy",
+  "country": "Sri Lanka",
+  "code": "LK",
+  "timeZone": "Asia/Colombo",
+  "kind": "destination"
+ },
+ {
+  "city": "Pokhara",
+  "country": "Nepal",
+  "code": "NP",
+  "timeZone": "Asia/Kathmandu",
+  "kind": "destination"
+ },
+ {
+  "city": "Dubai",
+  "country": "United Arab Emirates",
+  "code": "AE",
+  "timeZone": "Asia/Dubai",
+  "kind": "destination"
+ },
+ {
+  "city": "Petra",
+  "country": "Jordan",
+  "code": "JO",
+  "timeZone": "Asia/Amman",
+  "kind": "destination"
+ },
+ {
+  "city": "Aqaba",
+  "country": "Jordan",
+  "code": "JO",
+  "timeZone": "Asia/Amman",
+  "kind": "destination"
+ },
+ {
+  "city": "Jeddah",
+  "country": "Saudi Arabia",
+  "code": "SA",
+  "timeZone": "Asia/Riyadh",
+  "kind": "destination"
+ },
+ {
+  "city": "AlUla",
+  "country": "Saudi Arabia",
+  "code": "SA",
+  "timeZone": "Asia/Riyadh",
+  "kind": "destination"
+ },
+ {
+  "city": "Luxor",
+  "country": "Egypt",
+  "code": "EG",
+  "timeZone": "Africa/Cairo",
+  "kind": "destination"
+ },
+ {
+  "city": "Aswan",
+  "country": "Egypt",
+  "code": "EG",
+  "timeZone": "Africa/Cairo",
+  "kind": "destination"
+ },
+ {
+  "city": "Sharm El Sheikh",
+  "country": "Egypt",
+  "code": "EG",
+  "timeZone": "Africa/Cairo",
+  "kind": "destination"
+ },
+ {
+  "city": "Hurghada",
+  "country": "Egypt",
+  "code": "EG",
+  "timeZone": "Africa/Cairo",
+  "kind": "destination"
+ },
+ {
+  "city": "Alexandria",
+  "country": "Egypt",
+  "code": "EG",
+  "timeZone": "Africa/Cairo",
+  "kind": "destination"
+ },
+ {
+  "city": "Dahab",
+  "country": "Egypt",
+  "code": "EG",
+  "timeZone": "Africa/Cairo",
+  "kind": "destination"
+ },
+ {
+  "city": "Marrakech",
+  "country": "Morocco",
+  "code": "MA",
+  "timeZone": "Africa/Casablanca",
+  "kind": "destination"
+ },
+ {
+  "city": "Fes",
+  "country": "Morocco",
+  "code": "MA",
+  "timeZone": "Africa/Casablanca",
+  "kind": "destination"
+ },
+ {
+  "city": "Chefchaouen",
+  "country": "Morocco",
+  "code": "MA",
+  "timeZone": "Africa/Casablanca",
+  "kind": "destination"
+ },
+ {
+  "city": "Essaouira",
+  "country": "Morocco",
+  "code": "MA",
+  "timeZone": "Africa/Casablanca",
+  "kind": "destination"
+ },
+ {
+  "city": "Djerba",
+  "country": "Tunisia",
+  "code": "TN",
+  "timeZone": "Africa/Tunis",
+  "kind": "destination"
+ },
+ {
+  "city": "Cape Town",
+  "country": "South Africa",
+  "code": "ZA",
+  "timeZone": "Africa/Johannesburg",
+  "kind": "destination"
+ },
+ {
+  "city": "Johannesburg",
+  "country": "South Africa",
+  "code": "ZA",
+  "timeZone": "Africa/Johannesburg",
+  "kind": "destination"
+ },
+ {
+  "city": "Durban",
+  "country": "South Africa",
+  "code": "ZA",
+  "timeZone": "Africa/Johannesburg",
+  "kind": "destination"
+ },
+ {
+  "city": "Zanzibar",
+  "country": "Tanzania",
+  "code": "TZ",
+  "timeZone": "Africa/Dar_es_Salaam",
+  "kind": "destination"
+ },
+ {
+  "city": "Arusha",
+  "country": "Tanzania",
+  "code": "TZ",
+  "timeZone": "Africa/Dar_es_Salaam",
+  "kind": "destination"
+ },
+ {
+  "city": "Mombasa",
+  "country": "Kenya",
+  "code": "KE",
+  "timeZone": "Africa/Nairobi",
+  "kind": "destination"
+ },
+ {
+  "city": "Maasai Mara",
+  "country": "Kenya",
+  "code": "KE",
+  "timeZone": "Africa/Nairobi",
+  "kind": "destination"
+ },
+ {
+  "city": "Victoria Falls",
+  "country": "Zimbabwe",
+  "code": "ZW",
+  "timeZone": "Africa/Harare",
+  "kind": "destination"
+ },
+ {
+  "city": "Marrakesh",
+  "country": "Morocco",
+  "code": "MA",
+  "timeZone": "Africa/Casablanca",
+  "kind": "destination"
+ },
+ {
+  "city": "Sydney",
+  "country": "Australia",
+  "code": "AU",
+  "timeZone": "Australia/Sydney",
+  "kind": "destination"
+ },
+ {
+  "city": "Melbourne",
+  "country": "Australia",
+  "code": "AU",
+  "timeZone": "Australia/Melbourne",
+  "kind": "destination"
+ },
+ {
+  "city": "Brisbane",
+  "country": "Australia",
+  "code": "AU",
+  "timeZone": "Australia/Brisbane",
+  "kind": "destination"
+ },
+ {
+  "city": "Perth",
+  "country": "Australia",
+  "code": "AU",
+  "timeZone": "Australia/Perth",
+  "kind": "destination"
+ },
+ {
+  "city": "Cairns",
+  "country": "Australia",
+  "code": "AU",
+  "timeZone": "Australia/Brisbane",
+  "kind": "destination"
+ },
+ {
+  "city": "Gold Coast",
+  "country": "Australia",
+  "code": "AU",
+  "timeZone": "Australia/Brisbane",
+  "kind": "destination"
+ },
+ {
+  "city": "Auckland",
+  "country": "New Zealand",
+  "code": "NZ",
+  "timeZone": "Pacific/Auckland",
+  "kind": "destination"
+ },
+ {
+  "city": "Queenstown",
+  "country": "New Zealand",
+  "code": "NZ",
+  "timeZone": "Pacific/Auckland",
+  "kind": "destination"
+ },
+ {
+  "city": "Rotorua",
+  "country": "New Zealand",
+  "code": "NZ",
+  "timeZone": "Pacific/Auckland",
+  "kind": "destination"
+ },
+ {
+  "city": "Bora Bora",
+  "country": "French Polynesia",
+  "code": "PF",
+  "timeZone": "Pacific/Tahiti",
+  "kind": "destination"
+ },
+ {
+  "city": "Maldives",
+  "country": "Maldives",
+  "code": "MV",
+  "timeZone": "Indian/Maldives",
+  "kind": "destination"
+ },
+ {
+  "city": "Fiji",
+  "country": "Fiji",
+  "code": "FJ",
+  "timeZone": "Pacific/Fiji",
+  "kind": "destination"
+ },
+ {
+  "city": "Mauritius",
+  "country": "Mauritius",
+  "code": "MU",
+  "timeZone": "Indian/Mauritius",
+  "kind": "destination"
+ },
+ {
+  "city": "Seychelles",
+  "country": "Seychelles",
+  "code": "SC",
+  "timeZone": "Asia/Dubai",
+  "kind": "destination"
+ }
+]

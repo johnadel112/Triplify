@@ -603,7 +603,7 @@ function HotelDetailsContent({ hotelId, searchKey }: { hotelId: string; searchKe
   const signInNext = `/hotels/${encodeURIComponent(hotelId)}${searchKey ? `?${searchKey}` : ""}`;
 
   return (
-    <PageContainer>
+    <div className="dusk-theme hotels-page"><PageContainer>
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
@@ -833,7 +833,7 @@ function HotelDetailsContent({ hotelId, searchKey }: { hotelId: string; searchKe
           </div>
         </>
       )}
-    </PageContainer>
+    </PageContainer></div>
   );
 }
 
@@ -859,7 +859,7 @@ function HotelRouteContent() {
 
 export default function HotelDetailsPage() {
   return (
-    <Suspense fallback={<PageContainer><Skeleton /></PageContainer>}>
+    <Suspense fallback={<div className="dusk-theme hotels-page"><PageContainer><Skeleton /></PageContainer></div>}>
       <HotelRouteContent />
     </Suspense>
   );

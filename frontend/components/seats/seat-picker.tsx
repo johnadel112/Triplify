@@ -9,7 +9,7 @@ import { adviseWindow, recommendedSeats, sampleAt } from "@/lib/seats/advisor";
 import { seatPosition, type RouteInfo, type Seat, type SeatMap } from "@/lib/seats/types";
 
 // Three.js only loads when someone opens the preview, and never on the server.
-const CabinPreview3D = dynamic(() => import("./cabin-preview-3d"), {
+const CabinXray = dynamic(() => import("./cabin-xray"), {
   ssr: false,
   loading: () => <p className="cabin-loading" role="status">Loading the cabin preview…</p>,
 });
@@ -190,7 +190,7 @@ export function SeatPicker({
                     Pick in the cabin · 360°
                   </button>
                   <button type="button" aria-pressed={viewMode === "sun"} onClick={() => setViewMode("sun")}>
-                    Sunlight · 3D
+                    3D cabin · seat views
                   </button>
                 </div>
                 {viewMode === "photo" ? (
@@ -253,7 +253,14 @@ export function SeatPicker({
                   </figure>
                 ) : (
                   <div className="cabin-stage">
-                    <CabinPreview3D layout={map.layout} seats={map.seats} selected={selected} focusSeat={previewSeat} sun={sun} />
+                    <CabinXray
+                      layout={map.layout}
+                      seats={map.seats}
+                      selected={selected}
+                      recommended={recommended}
+                      focusSeat={previewSeat}
+                      sun={sun}
+                    />
                   </div>
                 )}
                 {previewSeat?.flags.noWindow && (

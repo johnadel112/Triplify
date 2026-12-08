@@ -32,8 +32,9 @@ interface PublicRoom {
   pricePerNight: number;
 }
 
-const escapedExactRegex = (value: string): RegExp =>
-  new RegExp(`^${value.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+/** Strength 1 compares base letters only, so case and accents are ignored. */
+const PLACE_COLLATION = { locale: 'en', strength: 1 } as const;
+const placeName = (value: string): string => value.trim().replace(/\s+/g, ' ');
 
 const decimal = (cents: number): number => cents / 100;
 
@@ -131,10 +132,12 @@ export class HotelDiscoveryService {
       throw new BadRequestException('Guest count must be at least the number of requested rooms');
     }
     const hotelFilter: Record<string, unknown> = { active: true, verified: true };
-    if (query.city?.trim()) hotelFilter.city = escapedExactRegex(query.city);
-    if (query.country?.trim()) hotelFilter.country = escapedExactRegex(query.country);
+    if (query.city?.trim()) hotelFilter.city = placeName(query.city);
+    if (query.country?.trim()) hotelFilter.country = placeName(query.country);
 
+    // Exact place names, ignoring case and accents ("bogota" finds "Bogotá").
     const hotels = await this.hotels.find(hotelFilter)
+      .collation(PLACE_COLLATION)
       .select('name description city country address starClass images amenities timeZone checkInTime checkOutTime cancellationTiers')
       .lean();
     const eligibleHotels = hotels.filter((hotel) =>

@@ -107,9 +107,9 @@ export function SiteHeader() {
             <HomeSectionLink section="flights" onFollow={closeMenu}>
               Flights
             </HomeSectionLink>
-            <HomeSectionLink section="hotels" onFollow={closeMenu}>
+            <Link href="/hotels" prefetch={false} onClick={closeMenu}>
               Hotels
-            </HomeSectionLink>
+            </Link>
           </div>
           <Link href="/blog" prefetch={false} onClick={closeMenu}>
             Community

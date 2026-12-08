@@ -30,7 +30,7 @@ const STOPS: {
 }[] = [
   { label: "Destinations", note: "Places worth the journey", icon: Compass, anim: "spin", section: "destinations" },
   { label: "Flights", note: "Every route starts here", icon: Plane, anim: "takeoff", section: "flights" },
-  { label: "Hotels", note: "Somewhere to land", icon: BedDouble, anim: "settle", section: "hotels" },
+  { label: "Hotels", note: "Somewhere to land", icon: BedDouble, anim: "settle", href: "/hotels" },
   { label: "Itineraries", note: "Trips shared by travellers", icon: Route, anim: "draw", href: "/itineraries" },
 ];
 
