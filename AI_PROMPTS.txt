@@ -473,3 +473,21 @@ and frontend lint failed with set-state-in-effect errors. The fixes were
 reviewed, then verified with lint, typecheck, unit tests, builds and a
 headless browser run of the public search, detail and clone flow.
 ================================================
+Date: 2026-12-08
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: FLT-11, FLT-12, FLT-15, FLT-17, FLT-19, FLT-21, FLT-22, FLT-23, GEN-05, GEN-06, ACC-10
+Prompt:
+My Milestone 2 part (Flights & Flight Booking): build one-way and round-trip search with airports, dates, cabin classes and passenger types; results with filtering, sorting and pricing; flight details with schedules, baggage rules and cancellation policies; passenger forms, baggage selection and booking summary; holds, booking creation and the hand-off to Divan's checkout, all through the real backend APIs.
+How the output was used:
+Built /flights (search form and results in local airport times, price range, sorting, 10 per page), /flights/[id] (schedule, cabins with seats and free baggage, extra-bag rules, refund tiers) and /flights/book (passenger forms with age and passport checks, extra bags within the airline maximum, the server-priced summary, the 10-minute hold, then /checkout?type=FLIGHT). Guests are sent to sign in and return to the same selection. The home search now links to /flights. Verified in the browser against the demo flights up to the checkout page, without paying; added unit tests for the search URL, validation and pricing.
+================================================
+Date: 2026-12-08
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: FLT-28 (optional bonus), GEN-06
+Prompt:
+Build a seat picker with a 3D "view from your seat" preview: mock A320 data for two flights, a window advisor that samples the great-circle route every 5 minutes with suncalc and says which side gets the sunset, an accessible keyboard seat map, a lazy-loaded React Three Fiber cabin with a camera that flies to the seat, a sky, sun and cloud view driven by a flight-progress slider, and a 2D-only fallback.
+How the output was used:
+Added a typed seat-map layer (mock provider for the demo, adapter for the backend's seat-map bonus API), the advisor (e.g. "Sit on the left (A): sunset over the Cyclades about 15 min before landing"), the accessible grid, and the 3D preview loaded only on demand, as a bottom sheet on phones, and replaced by 2D when WebGL is missing, the device is low-end or reduced motion is requested. The demo is at /flights/seats; after a hold, the booking flow uses the same picker with the airline's real seats. Airport coordinates were added because the reference dataset has none. Verified keyboard use, the no-window seat and the mobile layout in the browser; added unit tests for the route maths, advisor and seat maps.
+================================================
