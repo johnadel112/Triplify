@@ -1,61 +1,130 @@
-import Image from "next/image";
-import Link from "next/link";
+﻿import Image from "next/image";
 import { SearchEntry } from "@/components/search-entry";
+import { DestinationGallery } from "@/components/destination-gallery";
+import { HomeFilmHero } from "@/components/home-film-hero";
+import { HomeArrival } from "@/components/home-arrival";
+import { DuskSunlight } from "@/components/dusk-sunlight";
+import Link from "next/link";
+
 export default function HomePage() {
   return (
     <div className="home-page">
-      <section className="travel-hero">
-        <Image
-          src="/images/journey.jpg"
-          alt="Mountain peaks rising above a tranquil alpine landscape"
-          fill
-          priority
-          sizes="100vw"
-          className="hero-photo"
-        />
-        <div className="hero-shade" />
+      <HomeFilmHero />
+      {/* The film descends through the cloud and arrives over an island. */}
+      <HomeArrival>
         <div className="container hero-copy">
           <span className="eyebrow">THE ART OF GOING FURTHER</span>
-          <h1>
+          <h1 id="hero-title">
             Explore the world.
             <br />
             <em>Exceptionally.</em>
           </h1>
           <p>
-            Flights, stays and the moments in between.
-            <br />
-            Make room for your next journey.
+            Exceptional stays. Seamless journeys.
+            <br className="mobile-break" /> Extraordinary destinations.
+            <span>Discover a more considered way to travel.</span>
           </p>
-          <Link className="button button-light" href="/register">
-            Create your account
-          </Link>
+          <a className="button button-light" href="#destinations">
+            Explore destinations
+          </a>
         </div>
         <span className="photo-caption">
-          A change of scenery. A different perspective.
+          <span>THE ISLANDS</span>Tropical atoll
         </span>
-      </section>
-      <div className="container search-container">
-        <SearchEntry />
-      </div>
-      <section className="container editorial-section">
-        <div>
-          <span className="section-kicker">TRAVEL, CONSIDERED</span>
-          <h2>
-            Every journey begins
-            <br />
-            with a little possibility.
-          </h2>
+      </HomeArrival>
+      {/* Everything below the hero shares one continuous dusk background. */}
+      <div className="home-dusk">
+        <div className="container search-container" id="booking">
+          <SearchEntry />
         </div>
-        <div>
-          <p>
-            Somewhere unfamiliar. A familiar place, seen differently. Bring your
-            travel plans together with an account that keeps your details close.
+        <section
+          className="container destination-section"
+          id="destinations"
+          aria-labelledby="destinations-title"
+        >
+          <div className="discovery-heading">
+            <div>
+              <span className="section-kicker">THE INSPIRATION COLLECTION</span>
+              <h2 id="destinations-title">
+                Somewhere <em>extraordinary</em> awaits.
+              </h2>
+            </div>
+            <p>
+              Discover remarkable places, thoughtfully selected for your next
+              journey.
+            </p>
+          </div>
+          <DestinationGallery />
+          <p className="collection-note">
+            A collection of places to inspire you. Photography is not an offer
+            of bookable availability.
           </p>
-          <Link className="text-link" href="/account">
-            Your personal travel space
-          </Link>
-        </div>
-      </section>
+        </section>
+        {/* Full-bleed break between the collection and the next section. */}
+        <figure className="dusk-break">
+          <Image
+            src="/images/patagonia.jpg"
+            alt="The granite peaks of Torres del Paine, Patagonia, lit gold at sunrise"
+            fill
+            sizes="100vw"
+          />
+          <figcaption className="container">
+            Some places stay with you long after you leave.
+          </figcaption>
+        </figure>
+        <section
+          className="considered-section"
+          aria-labelledby="considered-title"
+        >
+          <div className="container considered-layout">
+            <div className="considered-photo">
+              <Image
+                src="/images/journey.jpg"
+                alt="A wide mountain valley and forests inviting a change of perspective"
+                fill
+                sizes="(max-width: 760px) 100vw, 50vw"
+              />
+            </div>
+            <div className="considered-copy">
+              <span className="section-kicker">A LITTLE MORE CONSIDERED</span>
+              <h2 id="considered-title">
+                Your journey.
+                <br />
+                <em>Your own way.</em>
+              </h2>
+              <p>
+                The best plans start with a little inspiration. Discover a place
+                that speaks to you, then make space for what comes next.
+              </p>
+              <div className="editorial-detail">
+                <h3>A personal place to begin</h3>
+                <p>
+                  Keep your traveler details, preferred currency and account
+                  security together. Ready whenever you are.
+                </p>
+              </div>
+              <Link href="/account" className="text-link">
+                Explore your account
+              </Link>
+            </div>
+          </div>
+        </section>
+        <section className="closing-section">
+          <div className="container">
+            <span className="section-kicker">WHERE NEXT?</span>
+            <h2>
+              Your next chapter
+              <br />
+              starts <em>somewhere.</em>
+            </h2>
+            <p>Find the journey that feels right for you.</p>
+            <a href="#destinations" className="button button-light">
+              Find your inspiration
+            </a>
+          </div>
+        </section>
+        <DuskSunlight />
+      </div>
     </div>
   );
 }

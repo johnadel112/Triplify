@@ -1,11 +1,9 @@
 "use client";
+import { HomeSectionLink } from "./home-section-link";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
-import {
-  NOTIFICATIONS_UPDATED_EVENT,
-  notificationsApi,
-} from "@/lib/bookings";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { NOTIFICATIONS_UPDATED_EVENT, notificationsApi } from "@/lib/bookings";
 import { useAuth } from "./auth-provider";
 import { Notice } from "./ui";
 
@@ -16,6 +14,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const menu = useRef<HTMLButtonElement>(null);
   const [unreadCount, setUnreadCount] = useState(0);
 
   const refreshUnreadCount = useCallback(async (signal?: AbortSignal) => {
@@ -52,38 +51,6 @@ export function SiteHeader() {
 
   const displayedUnreadCount = user ? unreadCount : 0;
 
-  const links = user
-    ? [
-        { href: "/", label: "Discover" },
-        { href: "/bookings", label: "My bookings" },
-        {
-          href: "/notifications",
-          label: "Notifications",
-          badge: displayedUnreadCount,
-        },
-        { href: "/blog", label: "Community" },
-        { href: "/account", label: "My account" },
-        ...(user.role === "ADMIN"
-          ? [{ href: "/admin", label: "Administration" }]
-          : []),
-        ...(["AIRLINE_MODERATOR", "HOTEL_MODERATOR"].includes(user.role)
-          ? [
-              {
-                href: "/dashboard",
-                label:
-                  user.role === "AIRLINE_MODERATOR"
-                    ? "Airline workspace"
-                    : "Hotel workspace",
-              },
-            ]
-          : []),
-      ]
-    : [
-        { href: "/", label: "Discover" },
-        { href: "/blog", label: "Community" },
-        { href: "/login", label: "Sign in" },
-      ];
-
   async function signOut() {
     if (busy) return;
     setBusy(true);
@@ -99,20 +66,26 @@ export function SiteHeader() {
       setBusy(false);
     }
   }
-
+  function closeMenu() {
+    setOpen(false);
+  }
   return (
     <header
       className="site-header"
       onKeyDown={(event) => {
-        if (event.key === "Escape") setOpen(false);
+        if (event.key === "Escape" && open) {
+          closeMenu();
+          menu.current?.focus();
+        }
       }}
     >
       <div className="nav-wrap">
         <Link className="brand" href="/" aria-label="Triplify home">
           TRIPLIFY
-          <span className="brand-rule" />
+          <span className="brand-rule" aria-hidden="true" />
         </Link>
         <button
+          ref={menu}
           className="menu-button"
           type="button"
           aria-expanded={open}
@@ -126,54 +99,93 @@ export function SiteHeader() {
           className={open ? "main-nav is-open" : "main-nav"}
           aria-label="Main navigation"
         >
-          {links.map((link) => {
-            const active =
-              pathname === link.href ||
-              (link.href !== "/" && pathname.startsWith(`${link.href}/`));
-            return (
-              <Link
-                aria-current={active ? "page" : undefined}
-                href={link.href}
-                key={link.href}
-                onClick={() => setOpen(false)}
-              >
-                {link.label}
-                {"badge" in link && typeof link.badge === "number" && link.badge > 0 && (
-                  <span
-                    className="nav-unread-pill"
-                    aria-label={`${link.badge} unread`}
+          <div className="nav-discover">
+            <HomeSectionLink section="destinations" onFollow={closeMenu}>
+              Discover
+            </HomeSectionLink>
+            <HomeSectionLink section="flights" onFollow={closeMenu}>
+              Flights
+            </HomeSectionLink>
+            <HomeSectionLink section="hotels" onFollow={closeMenu}>
+              Hotels
+            </HomeSectionLink>
+          </div>
+          <Link href="/blog" prefetch={false} onClick={closeMenu}>
+            Community
+          </Link>
+          <div className="nav-account">
+            {!loading && user ? (
+              <>
+                <Link href="/bookings" onClick={closeMenu}>
+                  My bookings
+                </Link>
+                <Link href="/notifications" onClick={closeMenu}>
+                  Notifications
+                  {displayedUnreadCount > 0 && (
+                    <span
+                      className="nav-unread-pill"
+                      aria-label={`${displayedUnreadCount} unread`}
+                    >
+                      {displayedUnreadCount > 99 ? "99+" : displayedUnreadCount}
+                    </span>
+                  )}
+                </Link>
+                <Link
+                  href="/account"
+                  aria-current={
+                    pathname.startsWith("/account") ? "page" : undefined
+                  }
+                  onClick={closeMenu}
+                >
+                  My account
+                </Link>
+                {user.role === "ADMIN" && (
+                  <Link
+                    href="/admin"
+                    aria-current={
+                      pathname.startsWith("/admin") ? "page" : undefined
+                    }
+                    onClick={closeMenu}
                   >
-                    {link.badge > 99 ? "99+" : link.badge}
-                  </span>
+                    Administration
+                  </Link>
                 )}
-              </Link>
-            );
-          })}
-          {links.map((link) => (
-            <Link
-              aria-current={pathname === link.href ? "page" : undefined}
-              href={link.href}
-              prefetch={link.href === "/blog" ? false : undefined}
-              key={link.href}
-              onClick={() => setOpen(false)}
-            >
-              {link.label}
-            </Link>
-          ))}
-          {!loading && user && (
-            <button className="nav-button" disabled={busy} onClick={signOut}>
-              {busy ? "Signing out…" : "Sign out"}
-            </button>
-          )}
-          {!loading && !user && (
-            <Link
-              className="button button-small"
-              href="/register"
-              onClick={() => setOpen(false)}
-            >
-              Join Triplify
-            </Link>
-          )}
+                {["AIRLINE_MODERATOR", "HOTEL_MODERATOR"].includes(
+                  user.role,
+                ) && (
+                  <Link href="/dashboard" onClick={closeMenu}>
+                    {user.role === "AIRLINE_MODERATOR"
+                      ? "Airline workspace"
+                      : "Hotel workspace"}
+                  </Link>
+                )}
+                <button
+                  className="nav-button"
+                  disabled={busy}
+                  onClick={signOut}
+                >
+                  {busy ? "Signing out…" : "Sign out"}
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  aria-current={pathname === "/login" ? "page" : undefined}
+                  onClick={closeMenu}
+                >
+                  Sign in
+                </Link>
+                <Link
+                  className="button button-small join-button"
+                  href="/register"
+                  onClick={closeMenu}
+                >
+                  Join Triplify
+                </Link>
+              </>
+            )}
+          </div>
         </nav>
       </div>
       <Notice error>{error}</Notice>

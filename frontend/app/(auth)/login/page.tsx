@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { FormField } from "@/components/form-field";
+import { AuthScene } from "@/components/auth-scene";
 import { useAuth } from "@/components/auth-provider";
 import { ApiError } from "@/lib/api";
 import { safeReturnPath } from "@/lib/redirects";
@@ -59,12 +60,24 @@ function LoginForm() {
   }
 
   return (
-    <AuthFrame
-      eyebrow="Welcome back"
-      title="Your next journey is waiting."
-      intro="Sign in to return to your bookings, saved plans and travel workspace."
+    <AuthScene
+      photo="/images/lake-como.jpg"
+      location="Lake Como, Italy"
+      eyebrow="WELCOME BACK"
+      title={
+        <>
+          The world <em>missed you.</em>
+        </>
+      }
+      intro="Wherever you’re headed next, we’re glad you’re here. Your plans are right where you left them."
+      note="Your account, securely connected."
     >
       <form className="auth-form" onSubmit={submit} noValidate>
+        <div className="auth-form-heading">
+          <span className="section-kicker">MY TRIPLIFY</span>
+          <h1>Welcome back.</h1>
+          <p>Sign in to your personal travel space.</p>
+        </div>
         {notice && <p className="form-notice success-notice">{notice}</p>}
         {errors.form && (
           <p className="form-notice error-notice" role="alert">
@@ -100,35 +113,7 @@ function LoginForm() {
           New here? <Link href="/register">Create your account</Link>
         </p>
       </form>
-    </AuthFrame>
-  );
-}
-
-function AuthFrame({
-  eyebrow,
-  title,
-  intro,
-  children,
-}: {
-  eyebrow: string;
-  title: string;
-  intro: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="auth-page">
-      <section className="auth-story">
-        <span className="eyebrow light">
-          <i /> {eyebrow}
-        </span>
-        <h1>{title}</h1>
-        <p>{intro}</p>
-      </section>
-      <section className="auth-panel">
-        {children}
-        <p className="secure-note">Your account, securely connected.</p>
-      </section>
-    </div>
+    </AuthScene>
   );
 }
 
