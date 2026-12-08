@@ -1,4 +1,5 @@
 import "server-only";
+import { backendUrl } from "./backend-url";
 import type { AuthorPage, Page, PostSummary, PublicPost } from "./blog";
 export class PublicBlogError extends Error {
   constructor(public status: number) {
@@ -10,11 +11,7 @@ export class PublicBlogError extends Error {
   }
 }
 export async function publicBlogRequest<T>(path: string): Promise<T> {
-  const base = (process.env.BACKEND_API_URL ?? "http://localhost:3000").replace(
-    /\/$/,
-    "",
-  );
-  const response = await fetch(`${base}/api${path}`, {
+  const response = await fetch(`${backendUrl()}/api${path}`, {
     cache: "no-store",
     signal: AbortSignal.timeout(20000),
     headers: { Accept: "application/json" },
