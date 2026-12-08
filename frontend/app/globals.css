@@ -4269,3 +4269,166 @@ body:has(.dusk-theme) {
 .home-page .arrival-plane {
   filter: var(--film-grade);
 }
+
+/* Itinerary budget summary (components/budget-summary.tsx) */
+.budget-summary {
+  display: grid;
+  /* minmax(0, …): the wide tables scroll inside their wrapper, not stretch the card */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 20px;
+}
+.budget-summary h3 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+.budget-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.budget-summary-total {
+  display: grid;
+  gap: 2px;
+}
+.budget-summary-total > span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft, var(--muted));
+}
+.budget-summary-total strong {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 650;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.budget-summary-total small,
+.budget-summary-rates {
+  color: var(--ink-soft, var(--muted));
+  font-size: 0.875rem;
+}
+.budget-summary-rates {
+  max-width: 40ch;
+  margin: 0;
+  text-align: right;
+}
+.budget-summary-stale {
+  display: block;
+  margin-top: 6px;
+  color: #f0b45c;
+  font-weight: 600;
+}
+.budget-summary-empty {
+  margin: 0;
+  color: var(--ink-soft, var(--muted));
+}
+
+/* One series of magnitudes: one hue, bars scaled to the largest part. */
+.budget-bars {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.budget-bars li {
+  display: grid;
+  grid-template-columns: minmax(110px, 9rem) 1fr minmax(120px, auto);
+  align-items: center;
+  gap: 14px;
+  padding: 8px 6px;
+  border-radius: 6px;
+}
+.budget-bars li:hover {
+  background: rgb(255 255 255 / 0.04);
+}
+.budget-bars-label {
+  font-size: 0.9rem;
+}
+.budget-bars-track {
+  height: 10px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.06);
+  overflow: hidden;
+}
+.budget-bars-fill {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: #d9a273;
+}
+.budget-bars-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+}
+.budget-bars-value small {
+  display: inline-block;
+  min-width: 3.2em;
+  color: var(--ink-soft, var(--muted));
+}
+
+.budget-table-wrap {
+  overflow-x: auto;
+}
+.budget-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.budget-table :is(th, td) {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+.budget-table :is(thead th:first-child, tbody th) {
+  text-align: left;
+}
+.budget-table tbody th {
+  background: none;
+}
+.budget-table thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft, var(--muted));
+}
+.budget-table tbody th {
+  font-weight: 600;
+}
+.budget-table tbody th small {
+  display: block;
+  font-weight: 400;
+  color: var(--ink-soft, var(--muted));
+}
+.budget-table .is-zero {
+  color: var(--ink-soft, var(--muted));
+}
+.budget-table-total {
+  font-weight: 650;
+}
+.budget-table tbody tr:hover {
+  background: rgb(255 255 255 / 0.03);
+}
+
+@media (max-width: 640px) {
+  .budget-summary-rates {
+    text-align: left;
+  }
+  .budget-bars li {
+    grid-template-columns: 1fr auto;
+  }
+  .budget-bars-track {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}

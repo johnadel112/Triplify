@@ -134,10 +134,43 @@ export interface ExchangeRateMeta {
   stale?: boolean;
 }
 
+/** Amounts per budget category, converted to the summary currency. */
+export interface BudgetCategoryTotals {
+  food: number;
+  accommodation: number;
+  inCityTransport: number;
+  activities: number;
+}
+
+export interface BudgetSummaryDay {
+  dayId: string;
+  dayNumber: number;
+  date: string;
+  cityCode: string;
+  cityName: string;
+  subtotals: BudgetCategoryTotals & { dayTotal: number };
+}
+
+export interface BudgetSummaryTransport {
+  id: string;
+  fromCity: string;
+  toCity: string;
+  transportType: string;
+  originalCost: number;
+  originalCurrency: string;
+  convertedCost: number;
+}
+
+/** GET /itineraries/:id/budget-summary (ITN-18/19). */
 export interface BudgetSummaryResponse {
-  targetCurrency?: string;
+  itineraryId: string;
+  targetCurrency: string;
+  categorySubtotals: BudgetCategoryTotals;
+  intercityTransportTotal: number;
+  transportCosts: BudgetSummaryTransport[];
+  days: BudgetSummaryDay[];
+  overallTotal: number;
   exchangeRates?: ExchangeRateMeta | null;
-  [key: string]: unknown;
 }
 
 export interface ItineraryHotelsResponse {
