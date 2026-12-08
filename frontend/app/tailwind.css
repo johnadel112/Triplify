@@ -1,0 +1,8 @@
+/*
+ * Tailwind v4 without its base reset (preflight). The site's own design lives
+ * in globals.css; preflight would restyle margins, headings, lists and buttons
+ * on every page. Only the theme tokens and utility classes are loaded.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);

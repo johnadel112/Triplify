@@ -7,6 +7,7 @@ const links = [
   ["/account/profile", "Profile settings"],
   ["/account/security", "Security settings"],
   ["/account/settings", "Account controls"],
+  ["/account/itineraries", "My itineraries"],
   ["/bookings", "My bookings"],
   ["/notifications", "Notifications"],
 ] as const;
@@ -19,17 +20,13 @@ export function AccountNav() {
       {accountLinks.map(([href, label]) => (
         <Link
           href={href}
-          className={(pathname === href || (href === "/account/blog" && pathname.startsWith("/account/blog/"))) ? "active" : ""}
+          className={(pathname === href || ((href === "/account/blog" || href === "/account/itineraries") && pathname.startsWith(`${href}/`))) ? "active" : ""}
           aria-current={pathname === href ? "page" : undefined}
           key={href}
         >
           {label}
         </Link>
       ))}
-      <div className="unavailable">
-        My itineraries
-        <span>Not available yet</span>
-      </div>
     </nav>
   );
 }

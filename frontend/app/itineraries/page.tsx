@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { FormField } from "@/components/form-field";
 import {
@@ -19,7 +19,7 @@ import {
 import { ApiError } from "@/lib/api";
 import {
   itinerariesApi,
-  type Itinerary,
+  type PublicItinerarySummary,
   type PublicItinerarySearchParams,
 } from "@/lib/itineraries";
 
@@ -35,60 +35,69 @@ export default function PublicItinerariesPage() {
   const [sortBy, setSortBy] =
     useState<NonNullable<PublicItinerarySearchParams["sortBy"]>>("newest");
   const [page, setPage] = useState(1);
+  // Filters are applied on submit, so typing does not fire a request per keystroke.
+  const [appliedFilters, setAppliedFilters] =
+    useState<PublicItinerarySearchParams>({ sortBy: "newest" });
 
-  const [items, setItems] = useState<Itinerary[]>([]);
+  const [items, setItems] = useState<PublicItinerarySummary[]>([]);
   const [pageCount, setPageCount] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [cloningId, setCloningId] = useState<string | null>(null);
 
-  const runSearch = useCallback(
-    async (targetPage: number, signal?: AbortSignal) => {
-      setLoading(true);
-      setError("");
-      try {
-        const res = await itinerariesApi.searchPublic(
-          {
-            q: q.trim() || undefined,
-            country: country.trim().toUpperCase() || undefined,
-            city: city.trim().toLowerCase() || undefined,
-            minDays: minDays.trim() ? Number(minDays) : undefined,
-            maxDays: maxDays.trim() ? Number(maxDays) : undefined,
-            sortBy,
-            page: targetPage,
-            limit: 10,
-          },
-          signal,
-        );
-        if (!signal?.aborted) {
+  // ITN-20: state is only set in the request's settle callbacks; handlers that
+  // start a new search set the loading state (react-hooks/set-state-in-effect).
+  useEffect(() => {
+    const controller = new AbortController();
+    itinerariesApi
+      .searchPublic(
+        { ...appliedFilters, page, limit: 10 },
+        controller.signal,
+      )
+      .then(
+        (res) => {
+          if (controller.signal.aborted) return;
           setItems(res.items ?? []);
           setPageCount(Math.max(1, res.pageCount ?? 1));
-        }
-      } catch (err) {
-        if (!signal?.aborted) {
+          setError("");
+          setLoading(false);
+        },
+        (err: unknown) => {
+          if (controller.signal.aborted) return;
           setError(
             err instanceof ApiError
               ? err.message
               : "Could not load public itineraries.",
           );
-        }
-      } finally {
-        if (!signal?.aborted) setLoading(false);
-      }
-    },
-    [q, country, city, minDays, maxDays, sortBy],
-  );
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void runSearch(page, controller.signal);
+          setLoading(false);
+        },
+      );
     return () => controller.abort();
-  }, [page, runSearch]);
+  }, [page, appliedFilters]);
+
+  function startLoading() {
+    setLoading(true);
+    setError("");
+  }
 
   function handleFilterSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    startLoading();
     setPage(1);
-    void runSearch(1);
+    setAppliedFilters({
+      q: q.trim() || undefined,
+      country: country.trim().toUpperCase() || undefined,
+      city: city.trim().toLowerCase() || undefined,
+      minDays: minDays.trim() ? Number(minDays) : undefined,
+      maxDays: maxDays.trim() ? Number(maxDays) : undefined,
+      sortBy,
+    });
+  }
+
+  function handlePageChange(nextPage: number) {
+    if (nextPage === page) return;
+    startLoading();
+    setPage(nextPage);
   }
 
   async function handleQuickClone(id: string) {
@@ -207,17 +216,17 @@ export default function PublicItinerariesPage() {
         <>
           <div className="stack">
             {items.map((item) => (
-              <article key={item._id} className="card">
+              <article key={item.id} className="card">
                 <div className="card-header">
                   <div>
                     <h2>
-                      <Link href={`/itineraries/${item._id}`}>
+                      <Link href={`/itineraries/${item.id}`}>
                         {item.title}
                       </Link>
                     </h2>
                     <p>
-                      Starts {item.startDate} · {item.days.length}{" "}
-                      {item.days.length === 1 ? "day" : "days"}
+                      Starts {item.startDate} · {item.totalDays}{" "}
+                      {item.totalDays === 1 ? "day" : "days"}
                       {item.countries.length > 0
                         ? ` · ${item.countries.join(", ")}`
                         : ""}
@@ -229,15 +238,15 @@ export default function PublicItinerariesPage() {
                 {item.description && <p>{item.description}</p>}
 
                 <div className="actions">
-                  <Link href={`/itineraries/${item._id}`} className="button">
+                  <Link href={`/itineraries/${item.id}`} className="button">
                     View itinerary
                   </Link>
                   <Button
                     type="button"
-                    disabled={cloningId === item._id}
-                    onClick={() => void handleQuickClone(item._id)}
+                    disabled={cloningId === item.id}
+                    onClick={() => void handleQuickClone(item.id)}
                   >
-                    {cloningId === item._id
+                    {cloningId === item.id
                       ? "Cloning..."
                       : user
                         ? "Clone to my trips"
@@ -252,7 +261,7 @@ export default function PublicItinerariesPage() {
             page={page}
             pageCount={pageCount}
             disabled={loading}
-            onChange={(nextPage) => setPage(nextPage)}
+            onChange={handlePageChange}
           />
         </>
       )}

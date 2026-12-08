@@ -103,6 +103,22 @@ export interface Itinerary {
   updatedAt: string;
 }
 
+/**
+ * ITN-20: shape of one GET /itineraries/public/search result. The backend
+ * returns a compact summary (`id`, `totalDays`), not the full document.
+ */
+export interface PublicItinerarySummary {
+  id: string;
+  title: string;
+  countries: string[];
+  startDate: string;
+  description?: string;
+  totalDays: number;
+  cityGroups: CityGroup[];
+  clonedFrom?: ClonedAttribution;
+  createdAt: string;
+}
+
 export interface PaginatedResponse<T> {
   items: T[];
   total: number;
@@ -258,7 +274,7 @@ function toQueryString(params: object): string {
 export const itinerariesApi = {
   // Public discovery & viewing
   searchPublic(params: PublicItinerarySearchParams = {}, signal?: AbortSignal) {
-    return apiRequest<PaginatedResponse<Itinerary>>(
+    return apiRequest<PaginatedResponse<PublicItinerarySummary>>(
       `/itineraries/public/search${toQueryString(params)}`,
       { signal },
     );

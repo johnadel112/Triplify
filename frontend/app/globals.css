@@ -1,12 +1,13 @@
-:root {
-  --charcoal: #15191d;
-  --navy: #102a43;
-  --ivory: #f7f7f5;
+﻿:root {
+  --charcoal: #161a1d;
+  --navy: #10283f;
+  --ivory: #f7f5f0;
   --white: #fff;
-  --champagne: #b99363;
+  --champagne: #d8c3a5;
   --ink: #172b4d;
-  --ink-soft: #64748b;
-  --line: #e2e8f0;
+  --ink-soft: #6b7280;
+  --line: #e2ded6;
+  --font-editorial: Georgia, "Times New Roman", serif;
   --success: #16805d;
   --danger: #c24141;
   --warning: #b7791f;
@@ -16,11 +17,22 @@
   --space-4: 2rem;
   --space-5: 3rem;
   --space-6: 4.5rem;
+  --space-7: calc(var(--space-6) * 2.5); /* 180px: between home sections */
   --radius: 8px;
   --forest: var(--navy);
 }
 * {
   box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+/* Lenis (components/smooth-scroll.tsx) does the easing when it runs. */
+html.lenis {
+  scroll-behavior: auto;
+}
+[id] {
+  scroll-margin-top: 24px;
 }
 body {
   margin: 0;
@@ -116,6 +128,10 @@ button {
   background: white;
   color: var(--ink);
   font-weight: 500;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
 }
 .button {
   display: inline-flex;
@@ -182,24 +198,25 @@ button {
   z-index: 20;
 }
 .nav-wrap {
-  width: min(1280px, calc(100% - 64px));
+  width: min(1180px, calc(100% - 64px));
   margin: auto;
-  min-height: 82px;
+  min-height: 76px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 48px;
 }
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 20px;
-  font-size: 1.1rem;
+  gap: 18px;
+  font-size: 1.05rem;
   font-weight: 600;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.2em;
+  flex-shrink: 0;
 }
 .brand-rule {
-  width: 35px;
+  width: 28px;
   height: 1px;
   background: var(--champagne);
 }
@@ -208,6 +225,27 @@ button {
   align-items: center;
   gap: 28px;
   font-size: 0.9rem;
+  flex: 1;
+  justify-content: space-between;
+}
+.nav-discover,
+.nav-account {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.nav-discover {
+  margin-inline: auto;
+}
+.main-nav a:not(.button) {
+  padding-block: 10px;
+  text-underline-offset: 7px;
+  text-decoration-color: transparent;
+  transition: color 180ms ease;
+}
+.main-nav a:hover,
+.nav-button:hover {
+  color: var(--champagne);
 }
 .main-nav a[aria-current="page"] {
   text-decoration: underline;
@@ -216,13 +254,18 @@ button {
 }
 .main-nav .button {
   background: transparent;
-  border-color: #71808d;
+  border-color: #a59b8b;
+}
+.main-nav .join-button:hover {
+  background: var(--champagne);
+  color: var(--charcoal);
+  border-color: var(--champagne);
 }
 .nav-button {
   background: transparent;
   color: white;
   border: 0;
-  padding: 5px;
+  padding: 10px 0;
 }
 .menu-button {
   display: none;
@@ -232,9 +275,8 @@ button {
 .site-footer {
   background: var(--charcoal);
   color: white;
-  padding: 48px max(32px, calc((100vw - 1180px) / 2));
-  display: grid;
-  gap: 16px;
+  padding: 58px 0 28px;
+  border-top: 1px solid #ffffff20;
 }
 .site-footer p {
   color: #bdc6ce;
@@ -242,8 +284,45 @@ button {
 }
 .site-footer nav {
   display: flex;
+  gap: 8px;
+  flex-direction: column;
+  align-items: start;
+}
+.footer-main {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 64px;
+  padding-bottom: 48px;
+}
+.footer-brand p {
+  margin-top: 18px;
+}
+.site-footer h2 {
+  font:
+    500 0.875rem/1.5 "Geist Variable",
+    sans-serif;
+  color: var(--champagne);
+  letter-spacing: 0.02em;
+  margin-bottom: 12px;
+}
+.site-footer nav a {
+  color: #c5c8cb;
+  font-size: 0.875rem;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+}
+.site-footer nav a:hover {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
   gap: 24px;
-  flex-wrap: wrap;
+  padding-top: 24px;
+  border-top: 1px solid #ffffff20;
 }
 .site-footer small {
   color: #bdc6ce;
@@ -251,7 +330,7 @@ button {
 }
 .travel-hero {
   position: relative;
-  min-height: 570px;
+  min-height: 470px;
   display: flex;
   align-items: center;
   background: var(--navy);
@@ -259,47 +338,63 @@ button {
 }
 .hero-photo {
   object-fit: cover;
-  object-position: center 45%;
+  object-position: center 62%;
 }
 .hero-shade {
   position: absolute;
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(8, 20, 28, 0.8),
-    rgba(8, 20, 28, 0.08)
+    rgba(8, 20, 28, 0.8) 0%,
+    rgba(8, 20, 28, 0.62) 33%,
+    rgba(8, 20, 28, 0.12) 68%,
+    transparent 100%
   );
 }
 .hero-copy {
   position: relative;
-  padding-block: 70px 110px;
+  padding-block: 48px 78px;
 }
 .hero-copy h1 {
   color: white;
-  font-size: clamp(2.6rem, 5vw, 4.4rem);
-  line-height: 1.12;
+  font-size: clamp(2.6rem, 5vw, 4.75rem);
+  line-height: 1.05;
   letter-spacing: -0.04em;
 }
 .hero-copy h1 em {
-  font-family: Georgia, serif;
+  font-family: var(--font-editorial);
   font-weight: 400;
   font-style: italic;
-  color: #e5d4bd;
+  color: var(--champagne);
 }
 .hero-copy p {
   color: #e5e9ec;
-  margin-block: 24px;
-  font-size: 1.1rem;
+  margin-block: 20px 24px;
+  font-size: 1rem;
+}
+.hero-copy p span {
+  display: block;
+  margin-top: 3px;
+}
+.mobile-break {
+  display: none;
 }
 .hero-copy .eyebrow {
-  color: #e5d4bd;
+  color: var(--champagne);
 }
 .photo-caption {
   position: absolute;
-  right: 32px;
-  bottom: 60px;
+  right: max(32px, calc((100vw - 1180px) / 2));
+  bottom: 62px;
   font-size: 0.875rem;
   color: white;
+  text-shadow: 0 1px 5px #000;
+}
+.photo-caption span {
+  display: block;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  margin-bottom: 4px;
 }
 .search-container {
   position: relative;
@@ -309,21 +404,32 @@ button {
   background: white;
   border: 1px solid var(--line);
   border-radius: 8px;
-  box-shadow: 0 8px 24px #102a430a;
+  box-shadow: 0 4px 20px #10283f06;
+}
+.search-panel-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-right: 28px;
+  border-bottom: 1px solid var(--line);
+}
+.search-kicker {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
 }
 .search-tabs {
   display: flex;
   gap: 24px;
   padding: 0 28px;
-  border-bottom: 1px solid var(--line);
 }
 .search-tabs button {
-  padding: 18px 8px;
+  padding: 15px 8px;
   border: 0;
   border-bottom: 2px solid transparent;
   border-radius: 0;
 }
-.search-tabs button[aria-pressed="true"] {
+.search-tabs button[aria-selected="true"] {
   border-bottom-color: var(--navy);
 }
 .search-body {
@@ -334,12 +440,13 @@ button {
   gap: 32px;
 }
 .search-body h2 {
-  font-size: 1.4rem;
+  font-size: 1.35rem;
   margin-bottom: 8px;
 }
 .search-body p {
   margin: 0;
-  max-width: 640px;
+  max-width: 630px;
+  font-size: 0.9375rem;
 }
 .search-body .button {
   flex-shrink: 0;
@@ -360,19 +467,52 @@ button {
   display: grid;
   grid-template-columns: 1fr 1fr;
   min-height: 690px;
-  background: white;
+  background: var(--ivory);
 }
 .auth-story {
-  padding: 70px max(32px, 8vw);
+  padding: 70px clamp(32px, 6vw, 96px);
   background: var(--navy);
   display: flex;
   flex-direction: column;
   justify-content: center;
   color: white;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
 }
-.auth-story h1 {
+.auth-story h2 {
   color: white;
   font-size: clamp(2.2rem, 4vw, 3.3rem);
+  max-width: 480px;
+}
+.auth-photo {
+  object-fit: cover;
+  object-position: 65% center;
+  z-index: -2;
+}
+.auth-photo-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #161a1dcc, #161a1d55);
+}
+.auth-location {
+  position: absolute;
+  bottom: 32px;
+  left: clamp(32px, 6vw, 96px);
+  font-size: 0.875rem;
+  color: #fff;
+}
+.auth-story-copy p {
+  max-width: 360px;
+}
+.auth-form-heading h1,
+.auth-form h1 {
+  font-size: clamp(2rem, 3vw, 2.6rem);
+  margin-bottom: 12px;
+}
+.auth-form-heading p {
+  margin-bottom: 4px;
 }
 .auth-story p {
   color: #c6d0d9;
@@ -770,6 +910,199 @@ dialog .actions {
   overflow-wrap: anywhere;
   font-size: 1.15rem;
 }
+.destination-section {
+  padding-block: 72px 80px;
+}
+.discovery-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 48px;
+  margin-bottom: 36px;
+}
+.discovery-heading h2,
+.considered-copy h2,
+.closing-section h2 {
+  font-size: clamp(2.25rem, 3.1vw, 3rem);
+  line-height: 1.15;
+  margin-bottom: 0;
+}
+.discovery-heading em,
+.considered-copy em,
+.closing-section em {
+  font-family: var(--font-editorial);
+  font-weight: 400;
+}
+.discovery-heading p {
+  max-width: 300px;
+  margin-bottom: 0;
+}
+/* Editorial grid (12 columns). Each card spans two grid rows (photo,
+   caption) through a subgrid, so captions in the same row share a track
+   and their baselines line up whatever the photo heights. */
+.destination-gallery {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 24px;
+}
+.destination {
+  display: grid;
+  grid-column: span 4;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+}
+.destination-0,
+.destination-1 {
+  padding-bottom: 104px; /* space before the three-up row */
+}
+.destination-0 {
+  grid-column: 1 / 8;
+}
+.destination-1 {
+  grid-column: 9 / 13;
+  padding-top: 140px; /* the intentional stagger */
+}
+.destination-image {
+  display: block;
+  width: 100%;
+  padding: 0;
+  position: relative;
+  overflow: hidden;
+  border: 0;
+  border-radius: 3px;
+  aspect-ratio: 3 / 2;
+  background: var(--line);
+}
+/* The feature fills its row: Kyoto's portrait plus the stagger set the
+   height, so both captions sit on one line. */
+.destination-0 .destination-image {
+  aspect-ratio: auto;
+  height: 100%;
+  min-height: 340px;
+}
+.destination-1 .destination-image {
+  aspect-ratio: 4 / 5;
+}
+.destination-image img {
+  object-fit: cover;
+  transition: transform 250ms ease;
+}
+.destination-image:hover img {
+  transform: scale(1.025);
+}
+.destination-caption {
+  position: relative;
+  z-index: 1;
+}
+.destination-caption h3 {
+  position: relative;
+  z-index: 1; /* above the photo it overlaps */
+  margin: -0.45em 0 0 0.04em; /* crosses the photo's bottom edge */
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+  text-shadow: 0 2px 16px rgb(20 15 12 / 0.55);
+}
+.destination-0 h3,
+.destination-1 h3 {
+  font-size: 2.75rem;
+}
+.destination-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 6px;
+}
+.destination-meta .section-kicker {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  margin: 0;
+}
+.destination-index {
+  margin-right: 1em;
+}
+.destination-meta button {
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+.destination-caption p {
+  font-size: 0.9375rem;
+  margin: 0;
+}
+.collection-note {
+  margin: 28px 0 0;
+  font-size: 0.8125rem;
+}
+.destination-dialog-photo {
+  position: relative;
+  height: 240px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+.destination-dialog-photo img {
+  object-fit: cover;
+}
+.photo-credit {
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  color: var(--ink-soft);
+}
+.considered-section {
+  padding-block: 72px;
+  background: #eeece5;
+  border-top: 1px solid var(--line);
+}
+.considered-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(36px, 7vw, 100px);
+  align-items: center;
+}
+.considered-photo {
+  position: relative;
+  min-height: 490px;
+}
+.considered-photo img {
+  object-fit: cover;
+  object-position: 55% center;
+}
+.considered-copy > p {
+  margin-block: 24px 28px;
+  max-width: 440px;
+}
+.editorial-detail {
+  border-top: 1px solid #cec9be;
+  padding-top: 24px;
+  margin-bottom: 24px;
+}
+.editorial-detail h3 {
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+}
+.editorial-detail p {
+  margin: 0;
+}
+.closing-section {
+  padding-block: 64px;
+  background: var(--charcoal);
+  color: white;
+  text-align: center;
+}
+.closing-section h2 {
+  color: white;
+}
+.closing-section em,
+.closing-section .section-kicker {
+  color: var(--champagne);
+}
+.closing-section p {
+  color: #c5c8cb;
+  margin: 22px 0 28px;
+}
 @media (max-width: 1000px) {
   .admin-layout {
     grid-template-columns: 190px minmax(0, 1fr);
@@ -787,8 +1120,62 @@ dialog .actions {
   .auth-story {
     padding: 50px 32px;
   }
+  .menu-button {
+    display: block;
+  }
   .main-nav {
-    gap: 16px;
+    display: none;
+    position: absolute;
+    top: 76px;
+    left: 0;
+    right: 0;
+    padding: 24px 32px;
+    background: var(--charcoal);
+    border-top: 1px solid #ffffff20;
+  }
+  .main-nav.is-open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+  .nav-discover,
+  .nav-account {
+    margin: 0;
+    align-items: stretch;
+    gap: 10px;
+    flex-direction: column;
+  }
+  .nav-account {
+    padding-top: 16px;
+    border-top: 1px solid #ffffff20;
+  }
+  .main-nav a,
+  .nav-button {
+    min-height: 44px;
+    text-align: left;
+  }
+  .nav-account .button {
+    align-self: start;
+  }
+  .discovery-heading {
+    gap: 24px;
+  }
+  .discovery-heading p {
+    max-width: 240px;
+  }
+  .destination-0 h3,
+  .destination-1 h3 {
+    font-size: 2.25rem;
+  }
+  .footer-main {
+    gap: 32px;
+  }
+  .search-body h2 {
+    font-size: 1.25rem;
+  }
+  .search-body p {
+    max-width: 500px;
   }
 }
 @media (max-width: 760px) {
@@ -817,13 +1204,40 @@ dialog .actions {
     display: flex;
   }
   .travel-hero {
-    min-height: 500px;
+    min-height: 480px;
   }
   .hero-copy {
-    padding-block: 64px 100px;
+    padding-block: 40px 96px;
   }
   .photo-caption {
+    display: block;
+    bottom: 50px;
+    right: 18px;
+    font-size: 0.8125rem;
+  }
+  .photo-caption span {
     display: none;
+  }
+  .hero-copy h1 {
+    font-size: clamp(2.5rem, 7.7vw, 3.6rem);
+  }
+  .hero-copy p {
+    font-size: 0.9375rem;
+    max-width: 340px;
+  }
+  .hero-copy p span {
+    margin-top: 10px;
+  }
+  .mobile-break {
+    display: block;
+  }
+  .hero-shade {
+    background: linear-gradient(
+      90deg,
+      #08141cda 0%,
+      #08141c8c 55%,
+      #08141c22 100%
+    );
   }
   .search-body {
     flex-direction: column;
@@ -832,6 +1246,65 @@ dialog .actions {
   }
   .search-tabs {
     padding-inline: 22px;
+  }
+  .search-panel-top {
+    padding-right: 0;
+  }
+  .search-kicker {
+    display: none;
+  }
+  .search-body {
+    gap: 20px;
+  }
+  .search-body .button {
+    width: 100%;
+  }
+  .destination-section {
+    padding-block: 48px;
+  }
+  .discovery-heading {
+    display: block;
+    margin-bottom: 28px;
+  }
+  .discovery-heading p {
+    max-width: 420px;
+    margin-top: 18px;
+  }
+  /* One column, no stagger. */
+  .destination-gallery {
+    grid-template-columns: 1fr;
+    row-gap: 48px;
+  }
+  .destination,
+  .destination-0,
+  .destination-1 {
+    display: block;
+    grid-column: auto;
+    grid-row: auto;
+    padding: 0;
+  }
+  .destination-0 .destination-image {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+  .destination-caption h3,
+  .destination-0 h3,
+  .destination-1 h3 {
+    font-size: 2rem;
+  }
+  .considered-section {
+    padding-block: 40px 48px;
+  }
+  .considered-layout {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .considered-photo {
+    min-height: 320px;
+  }
+  .closing-section {
+    padding-block: 52px;
   }
   .editorial-section {
     grid-template-columns: 1fr;
@@ -842,16 +1315,10 @@ dialog .actions {
     grid-template-columns: 1fr;
   }
   .auth-story {
-    padding: 40px 24px;
-  }
-  .auth-story h1 {
-    font-size: 2.2rem;
-  }
-  .auth-story p {
-    margin-bottom: 0;
+    display: none;
   }
   .auth-panel {
-    padding: 40px 24px;
+    padding: 44px 24px;
   }
   .account-layout {
     grid-template-columns: 1fr;
@@ -892,7 +1359,22 @@ dialog .actions {
     padding: 32px 18px;
   }
   .site-footer {
-    padding: 40px 24px;
+    padding: 40px 0 24px;
+  }
+  .footer-main {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 24px;
+    padding-bottom: 32px;
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+  .footer-bottom {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .site-footer nav a {
+    min-height: 40px;
   }
   .table-wrap {
     border-radius: 6px;
@@ -1381,3 +1863,1678 @@ dialog .actions {
 .hotel-moderator-reply p { margin: .35rem 0 0; }
 @media(max-width: 900px) { .hotel-detail-layout { grid-template-columns: 1fr; } .hotel-review-panel { order: 2; } }
 @media(max-width: 620px) { .hotel-detail-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hotel-detail-gallery img { height: 150px; } .hotel-stay-form { grid-template-columns: 1fr; } .hotel-room-heading { flex-direction: column; } .hotel-room-rate { text-align: left; } .hotel-child-age { grid-template-columns: 1fr 1fr; } .hotel-child-age label { grid-column: 1 / -1; } }
+/* Film hero (components/ui/cabin-to-sky-film-hero.tsx): its type sets its own
+   colours over the film, so the site-wide h1/h2/p colours above must not
+   override them. :where keeps this weaker than the component's own rules. */
+.ctsf :where(h1, h2, p) {
+  color: inherit;
+}
+
+
+/* ——— Film → island arrival (home page) ———
+   The film ends by letting go of the screen's edges and becoming an inset
+   picture on the page. The arrival (components/home-arrival.tsx) is pulled
+   up over the film's last screen so its frame — same insets, same ground,
+   same still — takes over exactly as the film settles, then descends
+   through the cloud onto an island, full bleed throughout. */
+.home-page .ctsf {
+  --air-paper: #ffe9c6; /* the page's golden-hour top */
+}
+.arrival {
+  position: relative;
+  z-index: 1;
+  height: 330lvh;
+  margin-top: -100lvh; /* over the film's final, settled screen */
+}
+.arrival-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100lvh;
+  overflow: hidden;
+  background: #1a1410; /* behind the stage: the dusk below the hero */
+  visibility: hidden; /* shown by the script once it takes over from the film */
+}
+.arrival-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #dde1e4; /* the film's cloud grey, until the still decodes */
+  color: white;
+}
+.arrival-plane {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+/* Blurred once into a canvas by the script, then only moved and faded. */
+.arrival-plane--soft {
+  opacity: 0;
+}
+.arrival-wash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  /* Golden hour inside the cloud: a low sun glowing through. */
+  background: radial-gradient(
+    ellipse at 50% 58%,
+    #fff1c9 0%,
+    #ffd089 28%,
+    #f7a35c 62%,
+    #e2774f 100%
+  );
+  pointer-events: none;
+}
+.arrival-lake {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+.arrival-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-position: center 45%; /* the atoll sits just above the middle */
+}
+/* The film's dusk grade over the lake, fading off as it warms up. */
+.arrival-dusk {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(246 150 82 / 0.62) 0%,
+    rgb(255 196 112 / 0.5) 55%,
+    rgb(232 128 86 / 0.55) 100%
+  );
+  pointer-events: none;
+}
+/* The cloud base: solid cloud above a long feathered lower edge. The
+   script slides it up and off the screen, so the island shows from the
+   bottom of the frame upwards. One static gradient: moving it never
+   repaints. */
+.arrival-base {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 200%;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    #e98a52 0%,
+    #f6ae66 22%,
+    #ffcd85 46%,
+    rgb(255 205 133 / 0.9) 52%,
+    rgb(255 196 120 / 0.55) 60%,
+    rgb(252 180 110 / 0.18) 68%,
+    rgb(252 180 110 / 0) 76%
+  );
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+/* Cloud the camera falls through: the film's own cloud bank, softened. */
+.arrival-cloud {
+  position: absolute;
+  left: -20%;
+  top: 0;
+  width: 140%;
+  height: 80%;
+  opacity: 0;
+  /* Painted once into a small canvas by the script (paintCloud). */
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.arrival-cloud--near {
+  /* Mirrored by the script; closer, so larger. The gradients are soft
+     enough on their own: no blur filter, which would be repainted. */
+  transform-origin: 50% 50%;
+}
+/* Altitude title, set like the film's labels. */
+.arrival-hud {
+  position: absolute;
+  left: max(32px, calc((100% - 1180px) / 2));
+  bottom: clamp(64px, 10vh, 92px);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  font-family: "Hanken Grotesk", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 520;
+  line-height: 1;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+  text-shadow: 0 0 1px rgb(16 24 34 / 0.12), 0 1px 3px rgb(16 24 34 / 0.1),
+    0 6px 34px rgb(16 24 34 / 0.2);
+  transition: color 600ms ease;
+  pointer-events: none;
+}
+.arrival-hud-rule {
+  width: 36px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+.arrival-copy {
+  position: absolute;
+  inset: 76px 0 0; /* full screen, below the header */
+  display: flex;
+  align-items: center;
+  visibility: hidden;
+}
+.arrival-copy .hero-copy > * {
+  will-change: transform, opacity; /* moved and faded by the script */
+}
+.arrival-copy .photo-caption {
+  right: max(32px, calc((100% - 1180px) / 2));
+  bottom: clamp(64px, 10vh, 92px);
+}
+/* The search box overlaps the bottom of the full-screen picture: it sits
+   in .home-dusk, which is stacked above the arrival. */
+@media (max-width: 640px), (max-aspect-ratio: 4/5) {
+  .arrival {
+    height: 290lvh;
+  }
+}
+/* Reduced motion: the film is two held frames, so the arrival is a plain,
+   static island hero (the video's poster frame) in the same frame. */
+@media (prefers-reduced-motion: reduce) {
+  .arrival {
+    height: auto;
+    margin-top: 0;
+  }
+  .arrival-stage {
+    position: relative;
+    height: 100svh;
+    min-height: 540px;
+    visibility: visible;
+  }
+  .arrival-frame {
+    clip-path: none;
+  }
+  .arrival-plane,
+  .arrival-wash,
+  .arrival-cloud,
+  .arrival-base,
+  .arrival-dusk,
+  .arrival-hud {
+    display: none;
+  }
+  .arrival-lake,
+  .arrival-copy {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+/* Site header on the home page (set by components/home-arrival.tsx): it
+   stays at the top, slides away while the film plays and comes back when
+   the film ends, its gradient following the scene below it. */
+html[data-hero] .site-header {
+  position: sticky;
+  top: 0;
+  background: linear-gradient(
+    100deg,
+    var(--hdr-a, var(--charcoal)) 0%,
+    var(--hdr-b, var(--charcoal)) 100%
+  );
+  transition: transform 520ms cubic-bezier(0.22, 0.8, 0.24, 1),
+    box-shadow 520ms ease;
+}
+html[data-hero="shown"] .site-header {
+  box-shadow: 0 10px 30px rgb(8 16 24 / 0.18);
+}
+html[data-hero="hidden"] .site-header {
+  transform: translateY(-100%);
+}
+html[data-hero] [id] {
+  scroll-margin-top: 100px; /* in-page links land below the header */
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-hero] .site-header {
+    transition: none;
+  }
+}
+
+/* ——— Below the hero: dusk ———
+   One continuous background on .home-dusk (app/page.tsx) behind every
+   section, so there are no seams between them. Colours are variables so
+   dialogs opened from here (white panels) can put the originals back. */
+.home-dusk {
+  --dusk-head: #f4e9dc;
+  --dusk-body: rgb(244 233 220 / 0.6);
+  --dusk-accent: #d9a273;
+  --dusk-line: rgb(255 255 255 / 0.1);
+  --ink-soft: var(--dusk-body);
+  position: relative;
+  z-index: 2; /* above the arrival, which the search card overlaps */
+  display: flow-root; /* the search card's negative margin stays its own */
+  color: var(--dusk-body);
+  background:
+    radial-gradient(ellipse 70% 45% at 75% 0%, rgb(255 170 110 / 0.22), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 10% 60%, rgb(230 120 80 / 0.1), transparent 70%),
+    linear-gradient(180deg, #1a1410, #221812 50%, #140f0c);
+}
+.home-dusk h2,
+.home-dusk h3,
+.home-dusk em {
+  color: var(--dusk-head);
+}
+.home-dusk p {
+  color: var(--dusk-body);
+}
+.home-dusk .section-kicker,
+.home-dusk .search-kicker {
+  color: var(--dusk-accent);
+}
+.home-dusk .link-button,
+.home-dusk .text-link {
+  color: var(--dusk-accent);
+  text-decoration-color: var(--dusk-accent);
+}
+.home-dusk :focus-visible {
+  outline-color: var(--dusk-accent);
+}
+/* Sections lose their own backgrounds and dividers. */
+.home-dusk .considered-section,
+.home-dusk .closing-section {
+  background: transparent;
+  border-top: 0;
+}
+.home-dusk .editorial-detail {
+  border-top-color: var(--dusk-line);
+}
+/* The search card: frosted glass. */
+.home-dusk .search-entry {
+  /* Frosted glass. Its top overlaps the hero video, so a dusk tint there
+     keeps the tabs and label readable over bright water. */
+  background:
+    linear-gradient(180deg, rgb(26 20 16 / 0.62) 0, rgb(26 20 16 / 0.62) 58px, rgb(26 20 16 / 0) 110px),
+    rgb(255 255 255 / 0.06);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--dusk-line);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+}
+.home-dusk .search-panel-top {
+  border-bottom-color: var(--dusk-line);
+}
+.home-dusk .search-tabs button {
+  background: transparent;
+  color: var(--dusk-body);
+}
+.home-dusk .search-tabs button[aria-selected="true"] {
+  color: var(--dusk-head);
+  border-bottom-color: var(--dusk-accent);
+}
+/* Dark buttons flip to cream with dark type (light ones match them). */
+.home-dusk .button,
+.home-dusk .button-light {
+  background: var(--dusk-head);
+  border-color: var(--dusk-head);
+  color: #1a1410;
+}
+.home-dusk .button:hover,
+.home-dusk .button-light:hover {
+  background: #fff6ea;
+  border-color: #fff6ea;
+}
+/* Dialogs opened from here keep the site's light panel colours. */
+.home-dusk dialog {
+  --dusk-head: var(--charcoal);
+  --dusk-body: #6b7280;
+  --dusk-accent: var(--ink);
+  --dusk-line: var(--line);
+  --ink-soft: #6b7280;
+  color: var(--ink);
+}
+.home-dusk dialog .button {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: white;
+}
+.home-dusk dialog .button-light {
+  background: white;
+  border-color: white;
+  color: var(--charcoal);
+}
+/* The footer continues the dusk on the home page, with no seam. */
+html[data-hero] .site-footer {
+  background: #140f0c;
+  border-top-color: rgb(255 255 255 / 0.08);
+}
+
+/* ——— Sunlight on the dusk (components/dusk-sunlight.tsx) ———
+   A warm glow drifts after the cursor, clipped to .home-dusk (never over
+   the hero). The glow is painted once and moved by transform; the layer
+   screens it onto the page beneath. Cards catch the light on hover. Only
+   for a fine pointer that can hover, and not under reduced motion. */
+.dusk-sunlight,
+.dusk-plane-layer {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .dusk-sunlight {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity 700ms ease;
+  }
+  .dusk-sunlight[data-lit] {
+    opacity: 1;
+  }
+  .dusk-sunlight-glow {
+    position: absolute;
+    left: -600px;
+    top: -600px;
+    width: 1200px;
+    height: 1200px;
+    background: radial-gradient(
+      600px circle at 50% 50%,
+      rgb(255 190 130 / 0.09),
+      rgb(255 150 90 / 0.035) 40%,
+      transparent 70%
+    );
+    will-change: transform;
+  }
+  /* The aircraft: above the cards (it flies over them), clipped like the
+     glow, fading in and out with it. */
+  .dusk-plane-layer {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 500ms ease;
+  }
+  .dusk-plane-layer[data-lit] {
+    opacity: 1;
+  }
+  .dusk-plane {
+    position: absolute;
+    left: -13px;
+    top: -13px;
+    width: 26px;
+    height: 26px;
+    will-change: transform;
+  }
+  .dusk-plane svg {
+    display: block;
+    filter: drop-shadow(0 3px 4px rgb(10 6 4 / 0.55))
+      drop-shadow(0 0 10px rgb(255 190 130 / 0.25));
+  }
+  .home-dusk .search-entry {
+    position: relative;
+  }
+  .home-dusk :is(.destination-image, .considered-photo, .search-entry)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      360px circle at var(--mx, 50%) var(--my, 50%),
+      rgb(255 205 160 / 0.12),
+      rgb(255 170 110 / 0.05) 45%,
+      transparent 70%
+    );
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity 400ms ease;
+  }
+  .home-dusk [data-sunlit]::after {
+    opacity: 1;
+  }
+  .home-dusk :is(.destination-image, .considered-photo) img {
+    transition:
+      transform 250ms ease,
+      filter 400ms ease;
+  }
+  .home-dusk :is(.destination-image, .considered-photo):hover img {
+    filter: brightness(1.05);
+  }
+}
+
+/* ——— Home layout below the hero ——— */
+.home-dusk .destination-section,
+.home-dusk .considered-section,
+.home-dusk .closing-section {
+  padding-block: var(--space-7);
+}
+/* The island film ends on a hard edge: fade it into the dusk instead. The
+   glow matches the dusk background's own top glow, so there's no seam. */
+.home-dusk::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: clamp(180px, 28vh, 300px);
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 1600px at 75% 100%, rgb(255 170 110 / 0.22), transparent 70%),
+    #1a1410;
+  -webkit-mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.22) 38%, rgb(0 0 0 / 0.66) 72%, #000);
+  mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.22) 38%, rgb(0 0 0 / 0.66) 72%, #000);
+}
+/* Full-bleed break between the collection and the next section. */
+.dusk-break {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: 100vh; /* longer, so the fades have room */
+  height: 100svh;
+  min-height: 560px;
+  /* The faded ends overlap the sections' spacing instead of adding to it. */
+  margin: calc(var(--space-7) * -0.5) 0;
+  overflow: hidden;
+}
+/* The photo dissolves into the page at both ends: it is masked to
+   transparent (eased, over a long run), so the dusk background itself shows
+   through and there is no colour to match and no edge. The shade that
+   keeps the line legible is masked the same way. */
+.dusk-break img,
+.dusk-break::before {
+  -webkit-mask-image: var(--break-fade);
+  mask-image: var(--break-fade);
+}
+.dusk-break {
+  --break-fade: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgb(0 0 0 / 0.08) 5%,
+    rgb(0 0 0 / 0.3) 11%,
+    rgb(0 0 0 / 0.62) 17%,
+    rgb(0 0 0 / 0.88) 23%,
+    #000 30%,
+    #000 58%,
+    rgb(0 0 0 / 0.9) 67%,
+    rgb(0 0 0 / 0.68) 76%,
+    rgb(0 0 0 / 0.4) 85%,
+    rgb(0 0 0 / 0.15) 93%,
+    transparent 100%
+  );
+}
+.dusk-break img {
+  object-fit: cover;
+  object-position: center 40%;
+}
+.dusk-break::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgb(20 15 12 / 0) 40%,
+    rgb(20 15 12 / 0.45) 72%,
+    rgb(20 15 12 / 0.6) 100%
+  );
+}
+.dusk-break figcaption {
+  position: relative;
+  z-index: 2;
+  margin-block: 0;
+  padding-bottom: clamp(96px, 22vh, 220px);
+  font-family: "Instrument Serif", var(--font-editorial);
+  font-style: italic;
+  font-size: clamp(2.25rem, 5.4vw, 5rem);
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  color: #f4e9dc;
+  text-wrap: balance;
+  text-shadow: 0 2px 24px rgb(20 15 12 / 0.45);
+}
+@media (max-width: 760px) {
+  :root {
+    --space-7: calc(var(--space-6) * 1.5); /* 108px */
+  }
+  .dusk-break {
+    height: 86svh;
+  }
+}
+
+/* ——— Sign in and Join: a full-page blurred photograph ———
+   (components/auth-scene.tsx). The blur is static, so it costs nothing
+   after the first paint; the photo is scaled up a little so the blur's
+   soft edges stay off screen. */
+.auth-scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: max(690px, calc(100svh - 72px));
+  background: #161a1d;
+}
+.auth-scene-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.auth-scene-backdrop img {
+  object-fit: cover;
+  filter: blur(14px) saturate(1.1);
+  transform: scale(1.08);
+}
+.auth-scene-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(14 17 20 / 0.66),
+    rgb(14 17 20 / 0.34) 58%,
+    rgb(14 17 20 / 0.42)
+  );
+}
+.auth-scene-message {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 70px clamp(32px, 6vw, 96px);
+  color: white;
+}
+.auth-scene-message .eyebrow {
+  color: #dfc8a9;
+}
+.auth-scene-message h2 {
+  color: white;
+  font-size: clamp(2.5rem, 4.6vw, 4rem);
+  line-height: 1.05;
+  max-width: 520px;
+  margin-bottom: 20px;
+}
+.auth-scene-message em {
+  font-family: var(--font-editorial);
+  font-weight: 400;
+  color: #f4e2c8;
+}
+.auth-scene-message p {
+  max-width: 400px;
+  margin: 0;
+  font-size: 1.0625rem;
+  color: rgb(255 255 255 / 0.86);
+}
+.auth-scene .auth-panel {
+  padding: 56px clamp(24px, 5vw, 72px);
+}
+/* The card: dark frosted glass in the home page's dusk palette, so it
+   stands clear of the blurred photograph. Text cream, accents amber. */
+.auth-scene-card {
+  --card-head: #f4e9dc;
+  --card-body: rgb(244 233 220 / 0.74);
+  --card-accent: #e3b083;
+  --card-line: rgb(255 255 255 / 0.16);
+  width: min(500px, 100%);
+  margin: auto;
+  padding: 44px clamp(24px, 4vw, 48px) 32px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 14px;
+  color: var(--card-body);
+  background: rgb(22 17 14 / 0.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+  box-shadow: 0 30px 80px rgb(8 6 4 / 0.45);
+}
+.auth-scene-card h1 {
+  color: var(--card-head);
+}
+.auth-scene-card p,
+.auth-scene-card .field-hint,
+.auth-scene-card .check-field {
+  color: var(--card-body);
+}
+.auth-scene-card .section-kicker {
+  color: var(--card-accent);
+}
+.auth-scene-card .field-label {
+  color: var(--card-head);
+}
+.auth-scene-card .field input {
+  color: var(--card-head);
+  background: rgb(255 255 255 / 0.06);
+  border-color: var(--card-line);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+.auth-scene-card .field input::placeholder {
+  color: rgb(244 233 220 / 0.5);
+}
+.auth-scene-card .field input:hover {
+  border-color: rgb(255 255 255 / 0.28);
+}
+.auth-scene-card .field input:focus {
+  border-color: var(--card-accent);
+  background: rgb(255 255 255 / 0.09);
+}
+.auth-scene-card :focus-visible {
+  outline: 2px solid var(--card-accent);
+  outline-offset: 2px;
+}
+/* Browser autofill paints its own pale blue: keep it in the card's colours. */
+.auth-scene-card .field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--card-head);
+  -webkit-box-shadow: 0 0 0 1000px #2a221c inset;
+  caret-color: var(--card-head);
+}
+.auth-scene-card .field input[aria-invalid="true"] {
+  border-color: #f08a7e;
+}
+.auth-scene-card .field-error {
+  color: #ffb1a6;
+}
+.auth-scene-card .password-toggle {
+  color: var(--card-head);
+  background: transparent;
+}
+.auth-scene-card .password-toggle:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+.auth-scene-card .check-field input {
+  accent-color: var(--card-accent);
+}
+.auth-scene-card .form-foot a {
+  color: var(--card-accent);
+}
+.auth-scene-card .error-notice {
+  color: #ffd2cb;
+  background: rgb(194 65 65 / 0.22);
+}
+.auth-scene-card .success-notice {
+  color: #c7efd9;
+  background: rgb(22 128 93 / 0.24);
+}
+.auth-scene-card .warning-notice {
+  color: #ffe2b3;
+  background: rgb(183 121 31 / 0.24);
+}
+.auth-scene-card .button {
+  color: #1a1410;
+  background: #f4e9dc;
+  border-color: #f4e9dc;
+}
+.auth-scene-card .button:hover:not(:disabled) {
+  background: #fff6ea;
+  border-color: #fff6ea;
+}
+.auth-scene .auth-location {
+  color: rgb(255 255 255 / 0.8);
+}
+@media (max-width: 760px) {
+  .auth-scene-message {
+    padding: 48px 24px 8px;
+  }
+  .auth-scene-message h2 {
+    font-size: 2.4rem;
+  }
+  .auth-scene .auth-panel {
+    padding: 24px 16px 48px;
+  }
+  .auth-scene .auth-location {
+    display: none;
+  }
+}
+/* Sign in, Join and the dusk-themed account pages: header and footer in
+   the dusk browns (the same
+   as the home page's header at rest), not the site's charcoal. */
+body:has(:is(.auth-scene, .dusk-theme)) .site-header {
+  background: linear-gradient(100deg, #1a1410 0%, #2a1c14 100%);
+}
+body:has(:is(.auth-scene, .dusk-theme)) .site-footer {
+  background: #140f0c;
+  border-top-color: rgb(255 255 255 / 0.08);
+}
+
+/* ——— Dusk theme: My account, My bookings, Notifications ———
+   The palette used below the home page hero, for the signed-in pages.
+   Their wrapper is .dusk-theme (app/account/layout.tsx, app/bookings,
+   app/notifications). Most of the site's rules colour through the tokens
+   in :root, so redefining those here does most of the work; the rules
+   below cover what is coloured directly (white panels, navy buttons and
+   the light status colours). */
+body:has(.dusk-theme) {
+  background:
+    radial-gradient(ellipse 70% 45% at 75% 0%, rgb(255 170 110 / 0.16), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 10% 70%, rgb(230 120 80 / 0.08), transparent 70%),
+    linear-gradient(180deg, #1a1410, #221812 50%, #140f0c);
+  background-color: #1a1410;
+}
+.dusk-theme {
+  --charcoal: #f4e9dc; /* headings */
+  --ink: #f4e9dc;
+  --ink-soft: rgb(244 233 220 / 0.66);
+  --navy: #f4e9dc;
+  --champagne: #d9a273;
+  --line: rgb(255 255 255 / 0.1);
+  --white: rgb(255 255 255 / 0.05); /* panels: frosted, not white */
+  --ivory: rgb(255 255 255 / 0.035);
+  --danger: #f08a7e;
+  --success: #7fd1a8;
+  --warning: #f0c070;
+  color-scheme: dark; /* native controls, date pickers, scrollbars */
+  color: var(--ink);
+}
+.dusk-theme .section-kicker,
+.dusk-theme .eyebrow {
+  color: var(--champagne);
+}
+.dusk-theme :is(.text-link, .link-button) {
+  color: var(--champagne);
+}
+.dusk-theme :focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 2px;
+}
+/* Panels */
+.dusk-theme :is(.card-panel, .profile-summary, .empty-state, .skeleton,
+  .blog-filters, .blog-card, .tab-btn) {
+  background: rgb(255 255 255 / 0.05);
+  border-color: var(--line);
+}
+.dusk-theme :is(.card-panel, .profile-summary, .empty-state, .blog-card) {
+  box-shadow: 0 10px 30px rgb(8 6 4 / 0.22);
+}
+.dusk-theme .account-nav a.active {
+  background: rgb(255 255 255 / 0.06);
+}
+.dusk-theme th {
+  background: rgb(255 255 255 / 0.06);
+}
+.dusk-theme .danger-zone {
+  background: rgb(194 65 65 / 0.08);
+  border-color: rgb(240 138 126 / 0.35);
+}
+/* Buttons: plain buttons are glass; primary ones cream with dark text */
+.dusk-theme button {
+  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.16);
+  color: var(--ink);
+}
+.dusk-theme :is(.link-button, .password-toggle) {
+  background: transparent;
+}
+.dusk-theme .button,
+.dusk-theme .tab-btn--active {
+  background: #f4e9dc;
+  border-color: #f4e9dc;
+  color: #1a1410;
+}
+.dusk-theme .button:hover:not(:disabled) {
+  background: #fff6ea;
+  border-color: #fff6ea;
+}
+.dusk-theme .button-light {
+  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.22);
+  color: var(--ink);
+}
+.dusk-theme .button-light:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.12);
+  border-color: rgb(255 255 255 / 0.3);
+}
+.dusk-theme .danger-button {
+  background: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.dusk-theme .danger-solid {
+  background: #b4473d;
+  border-color: #b4473d;
+  color: #fff;
+}
+.dusk-theme .danger-solid:hover:not(:disabled) {
+  background: #c5554a;
+}
+/* Fields */
+.dusk-theme :is(.field input, select, textarea) {
+  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.16);
+  color: var(--ink);
+}
+.dusk-theme :is(.field input, textarea)::placeholder {
+  color: rgb(244 233 220 / 0.45);
+}
+.dusk-theme :is(.field input, select, textarea):focus {
+  border-color: var(--champagne);
+}
+.dusk-theme .field input:disabled {
+  background: rgb(255 255 255 / 0.03);
+  color: var(--ink-soft);
+}
+.dusk-theme select option {
+  background: #221812;
+  color: var(--ink);
+}
+.dusk-theme .field input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  -webkit-box-shadow: 0 0 0 1000px #2a221c inset;
+}
+.dusk-theme .field-error {
+  color: #ffb1a6;
+}
+.dusk-theme .check-field input {
+  accent-color: var(--champagne);
+}
+/* Notices and status pills: the same meanings, in dark tints */
+.dusk-theme .error-notice {
+  color: #ffd2cb;
+  background: rgb(194 65 65 / 0.2);
+}
+.dusk-theme .success-notice {
+  color: #c7efd9;
+  background: rgb(22 128 93 / 0.22);
+}
+.dusk-theme .warning-notice {
+  color: #ffe2b3;
+  background: rgb(183 121 31 / 0.22);
+}
+.dusk-theme .status-pill,
+.dusk-theme .badge,
+.dusk-theme .blog-tags a {
+  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.14);
+  color: var(--ink);
+}
+.dusk-theme .status-pill--success {
+  background: rgb(22 128 93 / 0.2);
+  border-color: rgb(127 209 168 / 0.35);
+  color: #a8e6c6;
+}
+.dusk-theme .status-pill--warning {
+  background: rgb(183 121 31 / 0.2);
+  border-color: rgb(240 192 112 / 0.35);
+  color: #f5d39a;
+}
+.dusk-theme .status-pill--danger {
+  background: rgb(194 65 65 / 0.2);
+  border-color: rgb(240 138 126 / 0.35);
+  color: #ffb9ae;
+}
+.dusk-theme .status-pill--info {
+  background: rgb(120 170 220 / 0.16);
+  border-color: rgb(150 190 230 / 0.32);
+  color: #c6dcf2;
+}
+.dusk-theme .status-pill--muted {
+  background: rgb(255 255 255 / 0.05);
+  border-color: rgb(255 255 255 / 0.12);
+  color: rgb(244 233 220 / 0.72);
+}
+.dusk-theme .hold-banner {
+  background: rgb(183 121 31 / 0.16);
+  border-color: rgb(240 192 112 / 0.35);
+  color: #f5d39a;
+}
+.dusk-theme .hold-banner--expired {
+  background: rgb(194 65 65 / 0.16);
+  border-color: rgb(240 138 126 / 0.35);
+  color: #ffb9ae;
+}
+.dusk-theme .notif-card--unread {
+  border-left-color: var(--champagne);
+}
+/* Dialogs opened from these pages stay light, as on the home page. */
+.dusk-theme dialog {
+  --charcoal: #161a1d;
+  --ink: #172b4d;
+  --ink-soft: #6b7280;
+  --navy: #10283f;
+  --champagne: #d8c3a5;
+  --line: #e2ded6;
+  --white: #fff;
+  --ivory: #f7f5f0;
+  --danger: #c24141;
+  --success: #16805d;
+  --warning: #b7791f;
+  color-scheme: light;
+  color: var(--ink);
+}
+.dusk-theme dialog button {
+  background: white;
+  border-color: var(--line);
+  color: var(--ink);
+}
+.dusk-theme dialog .button {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: white;
+}
+.dusk-theme dialog .button:hover:not(:disabled) {
+  background: #23425d;
+  border-color: #23425d;
+}
+.dusk-theme dialog .button-light {
+  background: white;
+  border-color: var(--line);
+  color: var(--charcoal);
+}
+.dusk-theme dialog :is(.field input, select, textarea) {
+  background: white;
+  border-color: #bbc6d0;
+  color: var(--ink);
+}
+.dusk-theme dialog :is(.section-kicker, .text-link, .link-button) {
+  color: var(--ink-soft);
+}
+.dusk-theme dialog .danger-solid {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: white;
+}
+
+/* ——— Flights & seat picker (FLT-11..FLT-28) ———
+   Search, results, details and booking pages, plus the seat map, window
+   advisor and 3D cabin preview. All of it sits inside .dusk-theme. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.flights-page {
+  min-height: 70vh;
+}
+.flights-page h1 {
+  margin-bottom: var(--space-1);
+}
+.flights-lede {
+  color: var(--ink-soft);
+  margin-bottom: var(--space-3);
+}
+.flights-page .card-panel {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 14px;
+}
+/* Search form */
+.flight-search {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.flight-trip-type {
+  display: flex;
+  gap: var(--space-2);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.flight-trip-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.flight-trip-option:has(input:checked) {
+  border-color: var(--champagne);
+  color: var(--champagne);
+}
+.flight-trip-option input {
+  accent-color: var(--champagne);
+}
+.flight-search-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-items: start;
+}
+.flight-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: end;
+}
+.flight-swap {
+  height: 44px;
+  width: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--champagne);
+  font-size: 1.1rem;
+  cursor: pointer;
+  margin-bottom: 4px;
+}
+.flight-passengers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.flight-passengers legend {
+  color: var(--champagne);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.flight-counter {
+  display: grid;
+  gap: 6px;
+}
+.flight-counter label {
+  display: grid;
+}
+.flight-counter-controls {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+  width: max-content;
+}
+.flight-counter-controls button {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.flight-counter-controls button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.flight-counter-controls input {
+  width: 44px;
+  text-align: center;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.flight-counter-controls input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+/* Results */
+.flight-results {
+  display: grid;
+  gap: var(--space-3);
+}
+.flight-results-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  align-items: flex-end;
+}
+.flight-results-head p {
+  color: var(--ink-soft);
+}
+.flight-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+.flight-filters .field {
+  width: 140px;
+}
+.flight-filters > .button {
+  margin-bottom: 4px;
+}
+.flight-filters-error {
+  flex-basis: 100%;
+}
+.flight-list {
+  display: grid;
+  gap: 12px;
+}
+.flight-list h3 {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.flight-count {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.flight-card {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 170px 220px;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.flight-card.is-selected {
+  border-color: var(--champagne);
+  box-shadow: 0 0 0 1px var(--champagne) inset;
+}
+.flight-card-airline {
+  display: grid;
+}
+.flight-card-airline span,
+.flight-card-bags {
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.flight-card-bags {
+  display: grid;
+  gap: 2px;
+}
+.flight-card-times {
+  display: grid;
+  grid-template-columns: auto minmax(60px, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+.flight-card-times > div:not(.flight-card-line) {
+  display: grid;
+}
+.flight-card-times time {
+  font-weight: 600;
+}
+.flight-code {
+  color: var(--champagne);
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+}
+.flight-card-line {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+.flight-card-track {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--champagne), transparent);
+}
+.flight-day-offset {
+  color: var(--champagne);
+  margin-left: 3px;
+}
+.flight-card-price {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  text-align: right;
+}
+.flight-card-price strong {
+  font-size: 1.25rem;
+}
+.flight-card-price > span {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+.flight-card-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 4px;
+}
+.flight-selection-bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 20;
+  margin-top: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 14px 20px;
+  border: 1px solid var(--champagne);
+  border-radius: 14px;
+  background: rgb(26 20 16 / 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.flight-selection-bar > div {
+  display: grid;
+}
+.flight-selection-bar span {
+  color: var(--ink-soft);
+}
+/* Details */
+.flight-schedule-grid {
+  display: grid;
+  grid-template-columns: 1fr minmax(80px, 0.6fr) 1fr;
+  gap: var(--space-2);
+  align-items: center;
+  margin-block: var(--space-2);
+}
+.flight-endpoint {
+  display: grid;
+  gap: 4px;
+}
+.flight-endpoint strong {
+  font-size: 1.2rem;
+}
+.flight-policy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.flight-policy-list {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.1em;
+}
+.flights-page tr[aria-current="true"] th {
+  color: var(--champagne);
+}
+/* Booking */
+.booking-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  list-style: none;
+  padding: 0;
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--ink-soft);
+}
+.booking-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.booking-steps li > span {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+.booking-steps li.is-current {
+  color: var(--ink);
+}
+.booking-steps li.is-current > span {
+  border-color: var(--champagne);
+  background: var(--champagne);
+  color: #1a1410;
+}
+.flight-book-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--space-3);
+  align-items: start;
+}
+.flight-book-main {
+  display: grid;
+  gap: var(--space-2);
+}
+.flight-book-aside {
+  position: sticky;
+  top: 96px;
+  display: grid;
+  gap: 12px;
+}
+.aside-leg {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.aside-leg span {
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.aside-prices {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.aside-prices > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.aside-prices dd {
+  margin: 0;
+}
+.aside-total {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+.aside-total dd {
+  color: var(--champagne);
+}
+.passenger-card {
+  border: 1px solid var(--line);
+  padding: var(--space-3);
+  margin: 0 0 var(--space-2);
+}
+.passenger-card legend {
+  padding: 0 8px;
+  color: var(--champagne);
+  font-weight: 600;
+}
+.passenger-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px var(--space-2);
+}
+.booking-summary h3 {
+  margin-top: var(--space-2);
+  color: var(--champagne);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.booking-summary ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 1.1em;
+}
+.summary-total {
+  margin-top: var(--space-2);
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.summary-total strong {
+  color: var(--champagne);
+  font-size: 1.2rem;
+}
+/* Seat picker */
+.seat-picker {
+  display: grid;
+  gap: 12px;
+}
+.seat-advisor {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 16px;
+  border: 1px solid rgb(217 162 115 / 0.45);
+  border-radius: 12px;
+  background: rgb(217 162 115 / 0.1);
+  color: var(--ink);
+}
+.seat-advisor-icon {
+  color: var(--champagne);
+  font-size: 1.2rem;
+}
+.seat-picker-status {
+  color: var(--ink-soft);
+}
+.seat-picker-body {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+.seat-grid-wrap {
+  display: grid;
+  gap: 12px;
+}
+.seat-grid {
+  display: grid;
+  gap: 4px;
+  max-height: 560px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 40px 40px 14px 14px; /* a rounded nose at the top */
+  background: rgb(255 255 255 / 0.03);
+}
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.seat-rownum,
+.seat-colhead {
+  width: 30px;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+.seat-colhead {
+  color: var(--champagne);
+}
+.seat-cell {
+  display: inline-flex;
+}
+.seat-cell.before-aisle,
+.seat-colhead.before-aisle {
+  margin-right: 22px;
+}
+.seat-gap {
+  width: 30px;
+  height: 30px;
+}
+.seat {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px 7px 4px 4px;
+  border: 1px solid var(--line);
+  font-size: 0.72rem;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.seat.is-available {
+  background: rgb(120 170 220 / 0.18);
+  border-color: rgb(150 190 230 / 0.4);
+}
+.seat.is-available:hover {
+  border-color: var(--champagne);
+}
+.seat.is-taken {
+  background: rgb(255 255 255 / 0.04);
+  color: rgb(244 233 220 / 0.3);
+  cursor: not-allowed;
+  background-image: linear-gradient(135deg, transparent 45%, rgb(255 255 255 / 0.18) 46%, rgb(255 255 255 / 0.18) 54%, transparent 55%);
+}
+.seat.is-selected {
+  background: var(--champagne);
+  border-color: var(--champagne);
+  color: #1a1410;
+  font-weight: 700;
+}
+.seat.is-legroom {
+  border-bottom-width: 3px;
+}
+.seat.is-nowindow {
+  border-left-style: dashed;
+  border-right-style: dashed;
+}
+.seat.is-recommended:not(.is-selected) {
+  box-shadow: 0 0 0 1px rgb(255 176 102 / 0.7);
+}
+.seat-badge {
+  position: absolute;
+  top: -8px;
+  right: -7px;
+  font-size: 0.7rem;
+  color: #ffb066;
+  line-height: 1;
+}
+.seat:focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 2px;
+}
+.seat-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 6px 18px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.seat-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.seat-legend .seat {
+  width: 18px;
+  height: 18px;
+  cursor: default;
+}
+.seat-preview-side {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.cabin-panel {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgb(20 16 13 / 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.cabin-panel-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+.cabin-stage {
+  position: relative;
+  height: 380px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #120e0b;
+}
+.cabin-canvas {
+  width: 100%;
+  height: 100%;
+}
+.cabin-loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--ink-soft);
+}
+.cabin-slider input[type="range"] {
+  width: 100%;
+  accent-color: var(--champagne);
+}
+.cabin-slider-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+.seat-flight-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: var(--space-3);
+}
+.seat-flight-tab {
+  display: grid;
+  gap: 2px;
+  cursor: pointer;
+}
+.seat-flight-tab input {
+  position: absolute;
+  opacity: 0;
+}
+.seat-flight-tab.is-selected {
+  border-color: var(--champagne);
+}
+.seat-flight-tab:has(input:focus-visible) {
+  outline: 2px solid var(--champagne);
+  outline-offset: 2px;
+}
+.seat-picked {
+  margin-top: var(--space-2);
+}
+@media (max-width: 1000px) {
+  .flight-search-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .flight-route {
+    grid-column: 1 / -1;
+  }
+  .flight-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .flight-card-times {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .flight-book-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flight-book-aside {
+    position: static;
+  }
+  .seat-picker-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .flight-search-grid,
+  .passenger-grid,
+  .flight-policy-grid,
+  .flight-schedule-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flight-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flight-card-times {
+    grid-row: auto;
+  }
+  .flight-card-price {
+    justify-items: start;
+    text-align: left;
+  }
+  .seat-grid {
+    max-height: none;
+  }
+  /* The 3D preview opens as a bottom sheet on phones. */
+  .seat-picker-body.with-preview .seat-preview-side {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    padding: 10px;
+    border-radius: 18px 18px 0 0;
+    background: rgb(20 16 13 / 0.94);
+    box-shadow: 0 -12px 40px rgb(0 0 0 / 0.45);
+  }
+  .seat-picker-body.with-preview .cabin-stage {
+    height: 38vh;
+  }
+}

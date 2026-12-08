@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ProtectedRoute } from "@/components/protected-route";
 import {
   Badge,
@@ -29,36 +29,46 @@ export default function MyItinerariesPage() {
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState("");
 
-  const loadItineraries = useCallback(
-    async (targetPage: number, signal?: AbortSignal) => {
-      setLoading(true);
-      setError("");
-      try {
-        const res = await itinerariesApi.listMine(targetPage, signal);
-        if (!signal?.aborted) {
-          setItems(res.items ?? []);
-          setPageCount(Math.max(1, res.pageCount ?? 1));
-        }
-      } catch (err) {
-        if (!signal?.aborted) {
-          setError(
-            err instanceof ApiError
-              ? err.message
-              : "Could not load your itineraries.",
-          );
-        }
-      } finally {
-        if (!signal?.aborted) setLoading(false);
-      }
-    },
-    [],
-  );
+  // Bumped to refetch the current page, e.g. after a delete.
+  const [revision, setRevision] = useState(0);
 
+  // ITN-03: state is only set in the request's settle callbacks; handlers that
+  // start a new load set the loading state (react-hooks/set-state-in-effect).
   useEffect(() => {
     const controller = new AbortController();
-    void loadItineraries(page, controller.signal);
+    itinerariesApi.listMine(page, controller.signal).then(
+      (res) => {
+        if (controller.signal.aborted) return;
+        const lastPage = Math.max(1, res.pageCount ?? 1);
+        if (page > lastPage) {
+          // The current page emptied (e.g. its last itinerary was deleted).
+          setPage(lastPage);
+          return;
+        }
+        setItems(res.items ?? []);
+        setPageCount(lastPage);
+        setError("");
+        setLoading(false);
+      },
+      (err: unknown) => {
+        if (controller.signal.aborted) return;
+        setError(
+          err instanceof ApiError
+            ? err.message
+            : "Could not load your itineraries.",
+        );
+        setLoading(false);
+      },
+    );
     return () => controller.abort();
-  }, [page, loadItineraries]);
+  }, [page, revision]);
+
+  function handlePageChange(nextPage: number) {
+    if (nextPage === page) return;
+    setLoading(true);
+    setError("");
+    setPage(nextPage);
+  }
 
   async function handleConfirmDelete() {
     if (!deletingId || deleteBusy) return;
@@ -68,7 +78,7 @@ export default function MyItinerariesPage() {
       await itinerariesApi.delete(deletingId);
       setDeletingId(null);
       setToast("Itinerary deleted.");
-      await loadItineraries(page);
+      setRevision((value) => value + 1);
     } catch (err) {
       setDeleteError(
         err instanceof ApiError ? err.message : "Failed to delete itinerary.",
@@ -182,7 +192,7 @@ export default function MyItinerariesPage() {
               page={page}
               pageCount={pageCount}
               disabled={loading}
-              onChange={(nextPage) => setPage(nextPage)}
+              onChange={handlePageChange}
             />
           </>
         )}

@@ -483,16 +483,18 @@ function MyBookingsContent() {
 
 export default function MyBookingsPage() {
   return (
-    <ProtectedRoute>
-      <Suspense
-        fallback={
-          <div className="container page-space">
-            <Skeleton />
-          </div>
-        }
-      >
-        <MyBookingsContent />
-      </Suspense>
-    </ProtectedRoute>
+    <div className="dusk-theme">
+      <ProtectedRoute>
+        <Suspense
+          fallback={
+            <div className="container page-space">
+              <Skeleton />
+            </div>
+          }
+        >
+          <MyBookingsContent />
+        </Suspense>
+      </ProtectedRoute>
+    </div>
   );
 }
