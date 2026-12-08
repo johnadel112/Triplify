@@ -3263,6 +3263,20 @@ body:has(.dusk-theme) {
   color: var(--ink-soft);
   margin-bottom: var(--space-3);
 }
+.hotels-page {
+  min-height: 70vh;
+}
+.dusk-theme .hotel-stars {
+  color: var(--champagne);
+}
+.dusk-theme .filters {
+  background: rgb(255 255 255 / 0.05);
+  border-color: var(--line);
+  border-radius: 14px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.hotels-page .card-panel,
 .flights-page .card-panel {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);

@@ -27,14 +27,12 @@ export function SearchEntry({
   flightContent?: ReactNode;
   hotelContent?: ReactNode;
 }) {
-  const [mode, setMode] = useState<"flights" | "hotels">("flights");
-  const href = mode === "flights" ? flightHref : hotelHref ?? "/hotels";
   const mode = useSyncExternalStore(
     subscribe,
     getMode,
     () => "flights" as const,
   );
-  const href = mode === "flights" ? flightHref : hotelHref;
+  const href = mode === "flights" ? flightHref : hotelHref ?? "/hotels";
   const content = mode === "flights" ? flightContent : hotelContent;
   return (
     <section className="search-entry" aria-label="Plan your journey">

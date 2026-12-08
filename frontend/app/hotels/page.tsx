@@ -271,7 +271,7 @@ function HotelsSearchResults({ searchKey }: { searchKey: string }) {
   };
 
   return (
-    <PageContainer>
+    <div className="dusk-theme hotels-page"><PageContainer>
       <Breadcrumbs
         items={[{ label: "Home", href: "/" }, { label: "Hotels" }]}
       />
@@ -537,7 +537,7 @@ function HotelsSearchResults({ searchKey }: { searchKey: string }) {
           )}
         </section>
       )}
-    </PageContainer>
+    </PageContainer></div>
   );
 }
 
@@ -545,9 +545,9 @@ export default function HotelsPage() {
   return (
     <Suspense
       fallback={
-        <PageContainer>
+        <div className="dusk-theme hotels-page"><PageContainer>
           <Skeleton />
-        </PageContainer>
+        </PageContainer></div>
       }
     >
       <HotelsSearchContent />
