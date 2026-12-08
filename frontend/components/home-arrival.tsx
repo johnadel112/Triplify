@@ -4,7 +4,7 @@ import { useLenis } from "lenis/react";
 import { useEffect, useRef, type ReactNode } from "react";
 
 /*
- * The arrival: the cabin-to-sky film continues into a descent onto an island.
+ * The arrival: the cabin-to-sky film continues into a descent to the coast.
  *
  * The film ends, full bleed, with the aircraft in a wide sky. This section
  * is pulled up over the film's last screen (see .arrival in globals.css).
@@ -17,9 +17,9 @@ import { useEffect, useRef, type ReactNode } from "react";
  *   2  cloud      cloud layers rush up past the camera, the frame whites
  *                 out (the film's own language from the cabin window)
  *   3  break      the cloud parts from the centre with a warm burst of
- *                 light; an aerial of a tropical atoll comes through in the
+ *                 light; an aerial of a coast at sunset comes through in the
  *                 film's dusk grade and warms into its own colours
- *   4  arrival    the camera levels out over the island and the hero
+ *   4  arrival    the camera levels out over the coast and the hero
  *                 copy rises into place, line by line
  * An altitude title in the film's label style counts the descent down from
  * 38,000 ft to sea level.
@@ -40,11 +40,14 @@ const FILM_END_SCALE = 1;
 const FILM_END_FOCUS = 0.53;
 
 const CRUISE_FT = 38000;
-/* A slow aerial orbit of an atoll (Hiurich G. on Pexels, Pexels licence:
-   pexels.com/video/13330454), encoded forward then
-   reversed so it loops without a cut. 1600 px, 30 fps, no audio, 4 MB. */
-const ISLAND_VIDEO = "/videos/island.mp4";
-const ISLAND_POSTER = "/images/island-poster.jpg";
+/* A slow drone drift over a misty headland at sunset (Pexels video 8379207,
+   Pexels licence). Mirrored, so the dark headland sits behind the headline
+   and the sun on the right; graded in the file to match the dusk palette
+   (saturation 0.8, brightness 0.85, contrast 1.05), so the browser does no
+   filtering per frame; encoded forward then reversed so it loops without a
+   cut. 1600 px, 25 fps, no audio, 5.6 MB. */
+const ISLAND_VIDEO = "/videos/sunset.mp4";
+const ISLAND_POSTER = "/images/sunset-poster.jpg";
 
 const clamp = (v: number, lo = 0, hi = 1) => (v < lo ? lo : v > hi ? hi : v);
 const smooth = (u: number) => u * u * (3 - 2 * u);
@@ -108,13 +111,13 @@ function put(el: HTMLElement, prop: string, value: string) {
 }
 
 /* The header's gradient along the arrival (0..1): the cabin's warm taupe,
-   warm cloud, the ocean below, then the dusk of the page below the hero. Dark enough
+   warm cloud, the sunset coast below, then the dusk of the page below the hero. Dark enough
    throughout for its white type. */
 const HEADER_KEYS: [number, string, string][] = [
   [0, "#241c18", "#5e4a3e"], // espresso to taupe, the cabin's warm leather
   [0.4, "#4a2414", "#9a4a22"],
-  [0.62, "#0b2733", "#0f4c57"],
-  [0.85, "#0c2330", "#123f4a"],
+  [0.62, "#2e1c12", "#6e4424"], // the coast at sunset
+  [0.85, "#24170f", "#4e3420"],
   [1, "#1a1410", "#2a1c14"], // the dusk background below the hero
 ];
 const hex = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
@@ -346,7 +349,7 @@ export function HomeArrival({ children }: { children: ReactNode }) {
       /* ——— altitude title, in the film's label style ——— */
       const descent = range(p, 0.06, 0.88);
       const feet = Math.round((CRUISE_FT * (1 - descent)) / 50) * 50;
-      const label = p > 0.8 ? "Island arrival" : "Descending";
+      const label = p > 0.8 ? "Coastal arrival" : "Descending";
       const value = feet <= 0 ? "Sea level" : `${feet.toLocaleString("en-US")} ft`;
       if (hudLabel.textContent !== label) hudLabel.textContent = label;
       if (hudValue.textContent !== value) hudValue.textContent = value;
@@ -419,6 +422,10 @@ export function HomeArrival({ children }: { children: ReactNode }) {
               preload="metadata"
               aria-hidden="true"
             />
+            {/* The warm grade: tint, vignette and a fade into the page. */}
+            <div className="arrival-grade-tint" aria-hidden="true" />
+            <div className="arrival-grade-vignette" aria-hidden="true" />
+            <div className="arrival-grade-fade" aria-hidden="true" />
             <div className="hero-shade" />
             <div className="arrival-dusk" ref={duskRef} aria-hidden="true" />
           </div>
