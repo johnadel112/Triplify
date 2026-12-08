@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { FormField } from "@/components/form-field";
 import {
@@ -30,38 +30,31 @@ export default function PublicItineraryDetailPage() {
   const [cloneStartDate, setCloneStartDate] = useState("");
   const [cloning, setCloning] = useState(false);
 
-  const loadPublic = useCallback(
-    async (signal?: AbortSignal) => {
-      if (!itineraryId) return;
-      setLoading(true);
-      setError("");
-      try {
-        const doc = await itinerariesApi.getPublicById(itineraryId, signal);
-        if (!signal?.aborted) {
-          setItinerary(doc);
-          setCloneTitle(`${doc.title} (Copy)`.slice(0, 100));
-          setCloneStartDate(doc.startDate);
-        }
-      } catch (err) {
-        if (!signal?.aborted) {
-          setError(
-            err instanceof ApiError
-              ? err.message
-              : "Could not load public itinerary.",
-          );
-        }
-      } finally {
-        if (!signal?.aborted) setLoading(false);
-      }
-    },
-    [itineraryId],
-  );
-
+  // ITN-21: loading starts true; state is only set in the request's settle
+  // callbacks (react-hooks/set-state-in-effect).
   useEffect(() => {
+    if (!itineraryId) return;
     const controller = new AbortController();
-    void loadPublic(controller.signal);
+    itinerariesApi.getPublicById(itineraryId, controller.signal).then(
+      (doc) => {
+        if (controller.signal.aborted) return;
+        setItinerary(doc);
+        setCloneTitle(`${doc.title} (Copy)`.slice(0, 100));
+        setCloneStartDate(doc.startDate);
+        setLoading(false);
+      },
+      (err: unknown) => {
+        if (controller.signal.aborted) return;
+        setError(
+          err instanceof ApiError
+            ? err.message
+            : "Could not load public itinerary.",
+        );
+        setLoading(false);
+      },
+    );
     return () => controller.abort();
-  }, [loadPublic]);
+  }, [itineraryId]);
 
   async function handleClone(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
