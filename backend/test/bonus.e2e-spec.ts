@@ -153,7 +153,7 @@ describe('Bonus APIs on disposable MongoDB; SMTP delivery captured locally', () 
     process.env.FRONTEND_URL = 'http://localhost:5173';
     process.env.COOKIE_SECURE = 'false';
     process.env.MAIL_MODE = 'disabled';
-    const { AppModule } = await import('../src/app.module');
+    const { AppModule } = await import('../src/app.module.js');
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(MailTransport)
       .useValue(transport)
