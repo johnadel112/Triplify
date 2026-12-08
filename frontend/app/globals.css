@@ -2757,3 +2757,706 @@ body:has(.dusk-theme) {
   border-color: var(--danger);
   color: white;
 }
+
+/* ——— Flights & seat picker (FLT-11..FLT-28) ———
+   Search, results, details and booking pages, plus the seat map, window
+   advisor and 3D cabin preview. All of it sits inside .dusk-theme. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.flights-page {
+  min-height: 70vh;
+}
+.flights-page h1 {
+  margin-bottom: var(--space-1);
+}
+.flights-lede {
+  color: var(--ink-soft);
+  margin-bottom: var(--space-3);
+}
+.flights-page .card-panel {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 14px;
+}
+/* Search form */
+.flight-search {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.flight-trip-type {
+  display: flex;
+  gap: var(--space-2);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.flight-trip-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.flight-trip-option:has(input:checked) {
+  border-color: var(--champagne);
+  color: var(--champagne);
+}
+.flight-trip-option input {
+  accent-color: var(--champagne);
+}
+.flight-search-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-items: start;
+}
+.flight-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: end;
+}
+.flight-swap {
+  height: 44px;
+  width: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--champagne);
+  font-size: 1.1rem;
+  cursor: pointer;
+  margin-bottom: 4px;
+}
+.flight-passengers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.flight-passengers legend {
+  color: var(--champagne);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.flight-counter {
+  display: grid;
+  gap: 6px;
+}
+.flight-counter label {
+  display: grid;
+}
+.flight-counter-controls {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+  width: max-content;
+}
+.flight-counter-controls button {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.flight-counter-controls button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.flight-counter-controls input {
+  width: 44px;
+  text-align: center;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.flight-counter-controls input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+/* Results */
+.flight-results {
+  display: grid;
+  gap: var(--space-3);
+}
+.flight-results-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  align-items: flex-end;
+}
+.flight-results-head p {
+  color: var(--ink-soft);
+}
+.flight-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+.flight-filters .field {
+  width: 140px;
+}
+.flight-filters > .button {
+  margin-bottom: 4px;
+}
+.flight-filters-error {
+  flex-basis: 100%;
+}
+.flight-list {
+  display: grid;
+  gap: 12px;
+}
+.flight-list h3 {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.flight-count {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.flight-card {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 170px 220px;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.flight-card.is-selected {
+  border-color: var(--champagne);
+  box-shadow: 0 0 0 1px var(--champagne) inset;
+}
+.flight-card-airline {
+  display: grid;
+}
+.flight-card-airline span,
+.flight-card-bags {
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.flight-card-bags {
+  display: grid;
+  gap: 2px;
+}
+.flight-card-times {
+  display: grid;
+  grid-template-columns: auto minmax(60px, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+.flight-card-times > div:not(.flight-card-line) {
+  display: grid;
+}
+.flight-card-times time {
+  font-weight: 600;
+}
+.flight-code {
+  color: var(--champagne);
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+}
+.flight-card-line {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+.flight-card-track {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--champagne), transparent);
+}
+.flight-day-offset {
+  color: var(--champagne);
+  margin-left: 3px;
+}
+.flight-card-price {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+  text-align: right;
+}
+.flight-card-price strong {
+  font-size: 1.25rem;
+}
+.flight-card-price > span {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+.flight-card-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 4px;
+}
+.flight-selection-bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 20;
+  margin-top: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 14px 20px;
+  border: 1px solid var(--champagne);
+  border-radius: 14px;
+  background: rgb(26 20 16 / 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.flight-selection-bar > div {
+  display: grid;
+}
+.flight-selection-bar span {
+  color: var(--ink-soft);
+}
+/* Details */
+.flight-schedule-grid {
+  display: grid;
+  grid-template-columns: 1fr minmax(80px, 0.6fr) 1fr;
+  gap: var(--space-2);
+  align-items: center;
+  margin-block: var(--space-2);
+}
+.flight-endpoint {
+  display: grid;
+  gap: 4px;
+}
+.flight-endpoint strong {
+  font-size: 1.2rem;
+}
+.flight-policy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.flight-policy-list {
+  display: grid;
+  gap: 8px;
+  padding-left: 1.1em;
+}
+.flights-page tr[aria-current="true"] th {
+  color: var(--champagne);
+}
+/* Booking */
+.booking-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  list-style: none;
+  padding: 0;
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--ink-soft);
+}
+.booking-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.booking-steps li > span {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  font-size: 0.8rem;
+}
+.booking-steps li.is-current {
+  color: var(--ink);
+}
+.booking-steps li.is-current > span {
+  border-color: var(--champagne);
+  background: var(--champagne);
+  color: #1a1410;
+}
+.flight-book-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--space-3);
+  align-items: start;
+}
+.flight-book-main {
+  display: grid;
+  gap: var(--space-2);
+}
+.flight-book-aside {
+  position: sticky;
+  top: 96px;
+  display: grid;
+  gap: 12px;
+}
+.aside-leg {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.aside-leg span {
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.aside-prices {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.aside-prices > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.aside-prices dd {
+  margin: 0;
+}
+.aside-total {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+.aside-total dd {
+  color: var(--champagne);
+}
+.passenger-card {
+  border: 1px solid var(--line);
+  padding: var(--space-3);
+  margin: 0 0 var(--space-2);
+}
+.passenger-card legend {
+  padding: 0 8px;
+  color: var(--champagne);
+  font-weight: 600;
+}
+.passenger-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px var(--space-2);
+}
+.booking-summary h3 {
+  margin-top: var(--space-2);
+  color: var(--champagne);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.booking-summary ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 1.1em;
+}
+.summary-total {
+  margin-top: var(--space-2);
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.summary-total strong {
+  color: var(--champagne);
+  font-size: 1.2rem;
+}
+/* Seat picker */
+.seat-picker {
+  display: grid;
+  gap: 12px;
+}
+.seat-advisor {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 16px;
+  border: 1px solid rgb(217 162 115 / 0.45);
+  border-radius: 12px;
+  background: rgb(217 162 115 / 0.1);
+  color: var(--ink);
+}
+.seat-advisor-icon {
+  color: var(--champagne);
+  font-size: 1.2rem;
+}
+.seat-picker-status {
+  color: var(--ink-soft);
+}
+.seat-picker-body {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+.seat-grid-wrap {
+  display: grid;
+  gap: 12px;
+}
+.seat-grid {
+  display: grid;
+  gap: 4px;
+  max-height: 560px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 40px 40px 14px 14px; /* a rounded nose at the top */
+  background: rgb(255 255 255 / 0.03);
+}
+.seat-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.seat-rownum,
+.seat-colhead {
+  width: 30px;
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+.seat-colhead {
+  color: var(--champagne);
+}
+.seat-cell {
+  display: inline-flex;
+}
+.seat-cell.before-aisle,
+.seat-colhead.before-aisle {
+  margin-right: 22px;
+}
+.seat-gap {
+  width: 30px;
+  height: 30px;
+}
+.seat {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px 7px 4px 4px;
+  border: 1px solid var(--line);
+  font-size: 0.72rem;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.seat.is-available {
+  background: rgb(120 170 220 / 0.18);
+  border-color: rgb(150 190 230 / 0.4);
+}
+.seat.is-available:hover {
+  border-color: var(--champagne);
+}
+.seat.is-taken {
+  background: rgb(255 255 255 / 0.04);
+  color: rgb(244 233 220 / 0.3);
+  cursor: not-allowed;
+  background-image: linear-gradient(135deg, transparent 45%, rgb(255 255 255 / 0.18) 46%, rgb(255 255 255 / 0.18) 54%, transparent 55%);
+}
+.seat.is-selected {
+  background: var(--champagne);
+  border-color: var(--champagne);
+  color: #1a1410;
+  font-weight: 700;
+}
+.seat.is-legroom {
+  border-bottom-width: 3px;
+}
+.seat.is-nowindow {
+  border-left-style: dashed;
+  border-right-style: dashed;
+}
+.seat.is-recommended:not(.is-selected) {
+  box-shadow: 0 0 0 1px rgb(255 176 102 / 0.7);
+}
+.seat-badge {
+  position: absolute;
+  top: -8px;
+  right: -7px;
+  font-size: 0.7rem;
+  color: #ffb066;
+  line-height: 1;
+}
+.seat:focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 2px;
+}
+.seat-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  gap: 6px 18px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.seat-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.seat-legend .seat {
+  width: 18px;
+  height: 18px;
+  cursor: default;
+}
+.seat-preview-side {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.cabin-panel {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgb(20 16 13 / 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.cabin-panel-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+.cabin-stage {
+  position: relative;
+  height: 380px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #120e0b;
+}
+.cabin-canvas {
+  width: 100%;
+  height: 100%;
+}
+.cabin-loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--ink-soft);
+}
+.cabin-slider input[type="range"] {
+  width: 100%;
+  accent-color: var(--champagne);
+}
+.cabin-slider-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+.seat-flight-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: var(--space-3);
+}
+.seat-flight-tab {
+  display: grid;
+  gap: 2px;
+  cursor: pointer;
+}
+.seat-flight-tab input {
+  position: absolute;
+  opacity: 0;
+}
+.seat-flight-tab.is-selected {
+  border-color: var(--champagne);
+}
+.seat-flight-tab:has(input:focus-visible) {
+  outline: 2px solid var(--champagne);
+  outline-offset: 2px;
+}
+.seat-picked {
+  margin-top: var(--space-2);
+}
+@media (max-width: 1000px) {
+  .flight-search-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .flight-route {
+    grid-column: 1 / -1;
+  }
+  .flight-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .flight-card-times {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .flight-book-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flight-book-aside {
+    position: static;
+  }
+  .seat-picker-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .flight-search-grid,
+  .passenger-grid,
+  .flight-policy-grid,
+  .flight-schedule-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flight-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flight-card-times {
+    grid-row: auto;
+  }
+  .flight-card-price {
+    justify-items: start;
+    text-align: left;
+  }
+  .seat-grid {
+    max-height: none;
+  }
+  /* The 3D preview opens as a bottom sheet on phones. */
+  .seat-picker-body.with-preview .seat-preview-side {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    padding: 10px;
+    border-radius: 18px 18px 0 0;
+    background: rgb(20 16 13 / 0.94);
+    box-shadow: 0 -12px 40px rgb(0 0 0 / 0.45);
+  }
+  .seat-picker-body.with-preview .cabin-stage {
+    height: 38vh;
+  }
+}
