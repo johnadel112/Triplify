@@ -23,11 +23,15 @@ The platform brings together essential travel services in one place, allowing us
 
 | Layer | Technology |
 |---|---|
-| Frontend | React |
-| Backend | NestJS |
-| Database | MongoDB Atlas |
-| Language | TypeScript / JavaScript |
-| API | RESTful APIs |
+| Frontend | Next.js 16 (App Router) with React 19 and TypeScript; three.js / React Three Fiber for the home-page scene |
+| Backend | NestJS 11 with TypeScript |
+| Database | MongoDB Atlas through Mongoose (replica set, for transactions) |
+| Payments | Stripe Checkout and webhooks (test mode) |
+| Email | Resend over HTTPS (SMTP for local development) |
+| Files and PDFs | Cloudinary image storage; PDFKit for itinerary and e-ticket PDFs |
+| API | REST under `/api`, documented with Swagger |
+| Testing | Jest and Supertest (backend), Vitest and Playwright (frontend) |
+| Hosting | Vercel (frontend) and Railway (backend) |
 | Version Control | Git & GitHub |
 
 ## Project Objectives
@@ -67,9 +71,11 @@ Triplify is developed collaboratively by a team of seven members:
 
 Our vision is to make travel planning more accessible, organized, and enjoyable by combining travel discovery, booking, and itinerary management into one integrated digital platform.
 
-## Milestone 2 frontend
+## Frontend setup
 
-John's Next.js App Router frontend is in `frontend/`. It includes the public travel shell, cookie authentication, profile/security settings, role-aware route guards, and administrator account, provider, booking, report and audit interfaces. It reuses the preserved frontend foundation. Backend contracts and known limitations are documented in [the frontend implementation handoff](docs/FRONTEND_MILESTONE_2.md).
+The Next.js App Router frontend is in `frontend/`. Conventions for contributors are in
+[frontend/AGENTS.md](frontend/AGENTS.md), and the rendering mode of each page is
+explained in [docs/RENDERING.md](docs/RENDERING.md).
 
 ```powershell
 cd frontend
@@ -85,12 +91,12 @@ npm.cmd run lint
 npm.cmd run typecheck
 npm.cmd test
 npm.cmd run build
-# Build backend first; browser tests create a disposable database and start both servers.
+# Build the backend first; browser tests create a disposable database and start both servers.
 npx.cmd playwright install chromium
 npm.cmd run test:e2e
 ```
 
-Browser tests require free ports 3000/3001 and installed backend dependencies/build output. They never use the project database. Demonstration screenshots are written to ignored `frontend/test-results/demo-*.png`. Search, booking, itinerary, notification and moderator operations remain assigned to their feature owners; unavailable entry points are explicitly marked.
+Browser tests need free ports 3000 and 3001, the backend's dependencies and its build output (`backend/dist`). They run against the production build, so run `npm.cmd run build` after frontend changes. They never touch the project database. Screenshots are written to the ignored `frontend/test-results/` folder.
 
 ## Backend setup
 
@@ -107,14 +113,18 @@ npm.cmd test -- --runInBand
 npm.cmd run test:e2e -- --runInBand
 ```
 
-Development Swagger is served at `http://localhost:3000/api/docs`, with JSON at `/api/docs-json`. See [backend setup](backend/README.md), [API contract](backend/docs/API.md), [integration workflow](docs/INTEGRATION_WORKFLOW.md), and [finalization status](docs/FINALIZATION_STATUS.md).
+Development Swagger is served at `http://localhost:3000/api/docs`, with JSON at `/api/docs-json`. See [backend setup](backend/README.md), [API contract](backend/docs/API.md), and [deployment guide](backend/docs/DEPLOYMENT.md).
 
 MongoDB Atlas is supported through `MONGODB_URI`; booking, payment, provider and account consistency flows require transactions and therefore a replica set. Atlas credentials are not stored in this repository. The frontend integrates through NestJS only.
+
+## Further documentation
+
+- [Rendering strategy](docs/RENDERING.md)
+- [Itineraries](docs/ITINERARIES.md)
+- [Frontend bonus features](docs/FRONTEND_BONUS_FEATURES.md)
+- [Backend bonus features](backend/docs/BONUS.md)
+- [Integration workflow](docs/INTEGRATION_WORKFLOW.md)
 
 ---
 
 **Triplify — Your Journey, Simplified.**
-
-### Blog & Community frontend
-
-See [Blog & Community Milestone 2 handoff](docs/BLOG_COMMUNITY_MILESTONE_2.md) for routes, backend contracts, workbook traceability, rendering decisions, verification results and outstanding integration gaps. The supplied archive implementation requires the full frontend/backend test suite before submission.
