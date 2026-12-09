@@ -541,7 +541,7 @@ function HotelsSearchResults({ searchKey }: { searchKey: string }) {
   );
 }
 
-export default function HotelsPage() {
+export function HotelSearch() {
   return (
     <Suspense
       fallback={

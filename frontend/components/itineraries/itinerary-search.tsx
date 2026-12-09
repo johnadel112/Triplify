@@ -23,7 +23,7 @@ import {
   type PublicItinerarySearchParams,
 } from "@/lib/itineraries";
 
-export default function PublicItinerariesPage() {
+export function ItinerarySearch() {
   const { user } = useAuth();
   const router = useRouter();
 

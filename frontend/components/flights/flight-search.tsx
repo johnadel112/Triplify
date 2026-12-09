@@ -20,7 +20,6 @@ import {
   type SortBy,
 } from "@/lib/flights";
 
-export const dynamic = "force-dynamic";
 
 type Result = { key: string; data?: FlightSearchResponse; error?: string };
 
@@ -299,7 +298,7 @@ function ResultFilters({
   );
 }
 
-export default function FlightsPage() {
+export function FlightSearch() {
   return (
     <Suspense fallback={<Skeleton />}>
       <FlightSearchContent />
