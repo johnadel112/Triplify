@@ -109,3 +109,33 @@ test("Part A 4: travelers can report a hotel review and a public itinerary", asy
   await page.getByRole("button", { name: "Submit report" }).click();
   await expect(page.getByText("You have already reported this item.")).toBeVisible();
 });
+
+test("new and changed pages fit a 375px screen", async ({ page }) => {
+  test.setTimeout(120_000);
+  await login(page, "checkout-traveler@example.test", "/bookings");
+  await page.getByRole("link", { name: "View details" }).first().click();
+  await page.waitForURL(/\/bookings\/flight\//);
+  const booking = page.url();
+  const trip = await page.evaluate(async () => {
+    const res = await fetch("/api/itineraries/public/search?q=Frankfurt");
+    const body = await res.json();
+    const item = (body.items ?? []).find((i: { title: string }) => i.title === "Bonus public Frankfurt weekend");
+    return String(item._id ?? item.id);
+  });
+  const pages = [
+    booking,
+    `/itineraries/${trip}`,
+    "/itineraries",
+    "/flights?origin=CAI&destination=FRA&date=2027-06-10&adults=1&infants=1",
+    "/hotels?city=Cairo&checkInDate=2027-03-10&checkOutDate=2027-03-13&guests=2&rooms=1",
+    "/account/itineraries",
+  ];
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const url of pages) {
+    await page.goto(url);
+    await page.waitForLoadState("networkidle");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `${url} scrolls sideways at 375px`).toBeLessThanOrEqual(0);
+    await page.screenshot({ path: test.info().outputPath(`375-${pages.indexOf(url)}.png`), fullPage: false });
+  }
+});
