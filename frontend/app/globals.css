@@ -4885,3 +4885,10 @@ dialog.wide-dialog {
 @media (forced-colors: active) {
   .bar-fill { background: CanvasText; }
 }
+
+/* FLT-12(b): fares by passenger type */
+.fare-lines { display: grid; gap: 4px; margin: 6px 0 10px; font-size: 0.9rem; }
+.fare-lines-caption { font-size: 0.8rem; color: var(--ink-soft); }
+.fare-lines ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.fare-lines li { display: flex; justify-content: space-between; gap: 12px; }
+.fare-lines li strong { font-variant-numeric: tabular-nums; white-space: nowrap; }

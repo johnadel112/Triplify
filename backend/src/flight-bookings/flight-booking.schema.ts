@@ -1,3 +1,4 @@
+import type { FareBreakdown } from './passenger-rules';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Schema as MongoSchema, Types } from 'mongoose';
 
@@ -31,6 +32,15 @@ export class BookingLeg {
   @Prop({ type: Number, required: true }) farePerSeat!: number;
   @Prop({ type: Number, required: true }) baggageCost!: number;
   @Prop({ type: Number, required: true }) legTotal!: number;
+  /** FLT-12(b): fares by passenger type at booking time; absent on older bookings, where infants flew free. */
+  @Prop({
+    type: {
+      adults: Number, children: Number, infants: Number,
+      adultFare: Number, childFare: Number, infantFare: Number, fareTotal: Number,
+      _id: false,
+    },
+  })
+  fareBreakdown?: FareBreakdown;
 }
 const BookingLegSchema = SchemaFactory.createForClass(BookingLeg);
 

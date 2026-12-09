@@ -1,3 +1,4 @@
+import { fareBreakdown } from '../flight-bookings/passenger-rules';
 import {
   BadRequestException,
   ConflictException,
@@ -212,7 +213,11 @@ export class FlightExtrasService {
           Math.round(
             (bagKg * next.extraBaggagePricePerKg + extraBags * (bagRule?.extraBagPrice ?? 0)) * 100,
           ) / 100;
-        const total = Math.round((cabin.price * booking.seatCount + baggageCost) * 100) / 100;
+        // FLT-12(b): infants pay 10% of the fare. Bookings made before that rule (no
+        // fare breakdown) priced infants at zero, so they are compared the same way.
+        const fares = old.fareBreakdown ? fareBreakdown(cabin.price, booking.passengers) : undefined;
+        const fareTotal = fares ? fares.fareTotal : cabin.price * booking.seatCount;
+        const total = Math.round((fareTotal + baggageCost) * 100) / 100;
         if (Math.round(total * 100) !== Math.round(old.legTotal * 100))
           throw new ConflictException(
             'Replacement must have the same fare; different fares require a new booking',
@@ -244,6 +249,7 @@ export class FlightExtrasService {
           arrivalTime: next.arrivalTimeUtc,
           farePerSeat: cabin.price,
           baggageCost,
+          ...(fares ? { fareBreakdown: fares } : {}),
           legTotal: total,
           selectedSeats: [],
         });

@@ -501,6 +501,51 @@ describe('Flights API validation (FLT-01, FLT-03, FLT-04, FLT-05, FLT-11)', () =
         legs: [{ cabinClass: 'economy', freeBags: 1, maxBagWeightKg: 23 }],
       });
     });
+
+    it('FLT-12(b): infants pay 10%, need an adult each, and types must match ages on departure', async () => {
+      const mod = await moderator();
+      const created = await post('/flights', mod.cookies).send(validFlight()).expect(201);
+      const departure = new Date(created.body.departureTimeUtc as string);
+      const service = app.get(FlightBookingsService);
+      const traveler = await users.create({
+        name: 'Traveler',
+        email: `${new Types.ObjectId().toString()}@example.com`,
+        passwordHash,
+        role: UserRole.USER,
+      });
+      // Dates of birth relative to the departure: a year old, five, and thirty.
+      const born = (years: number) => {
+        const d = new Date(departure);
+        d.setUTCFullYear(d.getUTCFullYear() - years);
+        d.setUTCDate(d.getUTCDate() - 1);
+        return d.toISOString().slice(0, 10);
+      };
+      const person = (type: 'adult' | 'child' | 'infant', dateOfBirth: string, firstName = 'P') => ({
+        firstName, lastName: 'Test', dateOfBirth, passportNumber: 'X1234', type,
+      });
+      const draft = (passengers: ReturnType<typeof person>[]) =>
+        service.createDraft(traveler.id as string, {
+          legs: [{ flightId: created.body._id as string, cabinClass: 'economy' }],
+          passengers,
+        });
+
+      const family = await draft([person('adult', born(30)), person('child', born(5)), person('infant', born(1))]);
+      expect(family.seatCount).toBe(2);
+      expect(family.legs[0].fareBreakdown).toEqual({
+        adults: 1, children: 1, infants: 1, adultFare: 320, childFare: 320, infantFare: 32, fareTotal: 672,
+      });
+      expect(family.totalPrice).toBe(672);
+
+      await expect(draft([person('child', born(5))])).rejects.toThrow('at least one adult');
+      await expect(
+        draft([person('adult', born(30)), person('infant', born(1)), person('infant', born(1))]),
+      ).rejects.toThrow('own adult');
+      await expect(draft([person('adult', born(30)), person('child', born(1), 'Mona')])).rejects.toThrow(
+        'Mona Test will be an infant',
+      );
+      // Turns 12 the day before departure: an adult, not a child.
+      await expect(draft([person('adult', born(30)), person('child', born(12))])).rejects.toThrow('adult');
+    });
   });
 
   describe('Audit gaps: FLT-05 edit rules, FLT-30 Departed, GEN-01 schedule change, FLT-15 filters, FLT-01 code and logo, ITN-26', () => {

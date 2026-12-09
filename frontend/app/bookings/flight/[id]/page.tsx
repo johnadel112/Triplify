@@ -1,5 +1,6 @@
 "use client";
 
+import { FareLines } from "@/components/flights/fare-lines";
 import { AirportTime } from "@/components/flights/airport-time";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -301,6 +302,14 @@ function FlightBookingDetailContent() {
               <dt>Base flight fare ({booking.seatCount} seat(s))</dt>
               <dd>{formatMoney(breakdown.baseFareTotal, breakdown.currency)}</dd>
             </div>
+            {breakdown.legs.map((leg) => (
+              <FareLines
+                key={`${leg.flightNumber}-${leg.route}`}
+                caption={`${leg.flightNumber} · ${leg.route}`}
+                lines={leg.fareLines}
+                currency={breakdown.currency}
+              />
+            ))}
             <div className="price-row">
               <dt>Extra baggage fees</dt>
               <dd>

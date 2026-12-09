@@ -66,6 +66,33 @@ describe("booking price & cancellation helpers", () => {
     expect(breakdown.currency).toBe("USD");
   });
 
+  it("uses the stored per-type fares, with infants at 10% (FLT-12b)", () => {
+    const withInfant = {
+      ...sampleFlight,
+      passengers: [
+        { ...sampleFlight.passengers[0], type: "adult" as const },
+        { ...sampleFlight.passengers[0], type: "infant" as const },
+      ],
+      seatCount: 1,
+      legs: [
+        {
+          ...sampleFlight.legs[0],
+          farePerSeat: 300,
+          baggageCost: 0,
+          legTotal: 330,
+          fareBreakdown: { adults: 1, children: 0, infants: 1, adultFare: 300, childFare: 300, infantFare: 30, fareTotal: 330 },
+        },
+      ],
+      totalPrice: 330,
+    };
+    const breakdown = computeFlightPriceBreakdown(withInfant);
+    expect(breakdown.legs[0].fareLines).toEqual([
+      { type: "adult", count: 1, fare: 300, total: 300 },
+      { type: "infant", count: 1, fare: 30, total: 30 },
+    ]);
+    expect(breakdown.baseFareTotal).toBe(330);
+  });
+
   it("estimates flight cancellation tiers accurately", () => {
     const depMs = new Date(sampleFlight.firstDeparture).getTime();
 

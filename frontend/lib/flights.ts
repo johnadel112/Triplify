@@ -284,9 +284,32 @@ export function validatePassengers(
   return errors;
 }
 
+/** FLT-12(b): infants (under 2, on a lap) pay this share of the cabin fare. */
+export const INFANT_FARE_SHARE = 0.1;
+
+export interface FareLine {
+  type: PassengerType;
+  count: number;
+  /** Per passenger, per leg. */
+  fare: number;
+  total: number;
+}
+
+/** One leg's fares by passenger type; adults and children pay the seat price. */
+export function fareLines(seatPrice: number, passengers: Pick<PassengerInput, "type">[]): FareLine[] {
+  const round = (n: number) => Math.round(n * 100) / 100;
+  return (["adult", "child", "infant"] as const)
+    .map((type) => {
+      const count = passengers.filter((p) => p.type === type).length;
+      const fare = type === "infant" ? round(seatPrice * INFANT_FARE_SHARE) : seatPrice;
+      return { type, count, fare, total: round(fare * count) };
+    })
+    .filter((line) => line.count > 0);
+}
+
 /**
- * The server's pricing (FLT-21), for an estimate before the booking is created:
- * each seated passenger pays the cabin fare on every leg (infants travel free on a lap)
+ * The server's pricing (FLT-12(b), FLT-21), for an estimate before the booking is
+ * created: adults and children pay the cabin fare on every leg, infants 10% of it,
  * and extra bags are charged per bag on every leg. The server's summary is the final word.
  */
 export function estimateTotal(
@@ -297,10 +320,14 @@ export function estimateTotal(
   const seated = passengers.filter((p) => p.type !== "infant").length;
   const bags = passengers.reduce((sum, p) => sum + p.extraBags, 0);
   const round = (n: number) => Math.round(n * 100) / 100;
-  const perLeg = legs.map((leg) => ({
-    fare: round(leg.price * seated),
-    baggage: round(bags * (extraBagPrice ?? 0)),
-  }));
+  const perLeg = legs.map((leg) => {
+    const lines = fareLines(leg.price, passengers);
+    return {
+      lines,
+      fare: round(lines.reduce((sum, l) => sum + l.total, 0)),
+      baggage: round(bags * (extraBagPrice ?? 0)),
+    };
+  });
   return {
     seated,
     bags,
