@@ -1,5 +1,6 @@
 "use client";
 
+import { FavouriteButton } from "@/components/favourite-button";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -631,6 +632,7 @@ function HotelDetailsContent({ hotelId, searchKey }: { hotelId: string; searchKe
               <span className="section-kicker">{hotel.city}, {hotel.country}</span>
               <h1>{hotel.name}</h1>
               <p>{hotel.address}</p>
+              <FavouriteButton type="HOTEL" targetId={hotelId} title={hotel.name} />
             </div>
             <p className="hotel-stars" aria-label={`${hotel.starClass} out of 5 stars`}>
               {"★".repeat(Math.max(0, Math.min(5, hotel.starClass)))}

@@ -14,7 +14,10 @@ const links = [
 export function AccountNav() {
   const pathname = usePathname();
   const { user } = useAuth();
-  const accountLinks = user?.role === "USER" ? [...links, ["/account/blog", "My posts"] as const] : links;
+  const accountLinks =
+    user?.role === "USER"
+      ? [...links, ["/account/favourites", "Favourites"] as const, ["/account/blog", "My posts"] as const]
+      : links;
   return (
     <nav className="account-nav" aria-label="Account settings">
       {accountLinks.map(([href, label]) => (

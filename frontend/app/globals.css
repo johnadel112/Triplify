@@ -4779,3 +4779,36 @@ dialog.wide-dialog {
   justify-items: start;
 }
 .blog-itinerary-card h2 { margin: 0; font-size: 1.25rem; }
+
+/* Favourites: heart toggle and saved list */
+.favourite-wrap { display: inline-flex; flex-direction: column; gap: 4px; }
+.favourite-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.favourite-button:hover { border-color: var(--danger); }
+.favourite-button.is-saved { color: var(--danger); border-color: var(--danger); }
+.favourite-button:disabled { cursor: progress; opacity: 0.7; }
+.favourite-button:focus-visible { outline: 2px solid var(--danger); outline-offset: 2px; }
+.favourite-list { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 10px; }
+.favourite-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 8px);
+}
+.favourite-list li > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.favourite-list li.is-unavailable { opacity: 0.75; }

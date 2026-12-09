@@ -1,5 +1,6 @@
 "use client";
 
+import { FavouriteButton } from "@/components/favourite-button";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
@@ -97,6 +98,7 @@ function FlightDetailsContent() {
                 </p>
               </div>
               <div className="actions">
+                <FavouriteButton type="FLIGHT" targetId={id} title={`Flight ${flight.flightNumber}`} />
                 <Link href={backHref} className="button button-light">
                   Back to results
                 </Link>

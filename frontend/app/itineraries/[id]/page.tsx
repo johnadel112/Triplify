@@ -1,5 +1,6 @@
 "use client";
 
+import { FavouriteButton } from "@/components/favourite-button";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
@@ -112,7 +113,10 @@ export default function PublicItineraryDetailPage() {
                     : ""}
                 </p>
               </div>
-              <Badge>Public</Badge>
+              <div className="card-header-actions">
+                <Badge>Public</Badge>
+                <FavouriteButton type="ITINERARY" targetId={itinerary._id} title={itinerary.title} />
+              </div>
             </div>
 
             {itinerary.description && <p>{itinerary.description}</p>}

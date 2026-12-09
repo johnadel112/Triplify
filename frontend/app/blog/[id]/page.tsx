@@ -4,6 +4,7 @@ import { publicBlog, PublicBlogError } from "@/lib/blog-server";
 import { Media, Tags, dateLabel } from "@/components/blog/public";
 import { PostInteractions } from "@/components/blog/interactions";
 import { ItineraryCard } from "@/components/blog/itinerary-link";
+import { FavouriteButton } from "@/components/favourite-button";
 import { PageContainer } from "@/components/ui";
 export const dynamic = "force-dynamic";
 async function getPost(id: string) {
@@ -50,6 +51,7 @@ export default async function PostPage({
           · {dateLabel(post.publishedAt)}
         </p>
         <h1>{post.title}</h1>
+        <FavouriteButton type="BLOG_POST" targetId={post.id} title={post.title} />
         <Tags tags={post.tags} />
         <Media images={post.images} />
         <div className="blog-body">{post.body}</div>
