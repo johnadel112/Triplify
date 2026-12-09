@@ -41,6 +41,8 @@ export type PublicPost = PostSummary & {
 };
 export type OwnedPost = PublicPost & {
   status: PostStatus;
+  /** True when a moderator hid the post (GEN-10): it is no longer public. */
+  hidden?: boolean;
 };
 export type Comment = {
   id: string;

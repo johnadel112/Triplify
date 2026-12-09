@@ -238,6 +238,9 @@ describe('Bonus APIs on disposable MongoDB; SMTP delivery captured locally', () 
       expect(served.headers['cache-control']).toBe('private, no-store');
       expect(served.body).toEqual(png);
       await model<BlogPost>(BlogPost.name).updateOne({ _id: post.body.id }, { hidden: true });
+      // The author's own list says the post was hidden instead of showing it as live.
+      const mine = await get('/blog/posts/mine?page=1').expect(200);
+      expect(mine.body.items.find((p: { id: string }) => p.id === post.body.id)).toMatchObject({ status: 'PUBLISHED', hidden: true });
       provider.mockClear();
       await get(url, []).expect(404);
       expect(provider).not.toHaveBeenCalled();

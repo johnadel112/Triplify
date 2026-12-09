@@ -40,6 +40,7 @@ type Row = {
   tags: string[];
   images: PostImage[];
   status: BlogPostStatus;
+  hidden?: boolean;
   publishedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -126,7 +127,8 @@ export class BlogPostsService {
             ? author.name : 'Deleted user',
           joinedAt: author?.createdAt ?? null,
         },
-        ...(includeStatus ? { status: post.status } : {}),
+        // Author-only view: say when a moderator hid the post so it is not shown as live.
+        ...(includeStatus ? { status: post.status, hidden: post.hidden === true } : {}),
         likeCount: likeCount.get(post._id.toString()) ?? 0,
         commentCount: commentCount.get(post._id.toString()) ?? 0,
         createdAt: post.createdAt,

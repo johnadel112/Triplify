@@ -549,3 +549,20 @@ holds waiting for payment were missing from My bookings (now listed under
 Upcoming like hotel holds, expired holds under Cancelled & expired) with a
 new e2e test. All suites pass after the fixes.
 ================================================
+Date: 2026-12-09
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: BLG (community blog), GEN-09, GEN-10, HTL-05, HTL-06, testing
+Prompt:
+Make sure the project is submit ready before the pull request: check there
+are no conflicts with main and test the blog, hotels and flights fully.
+How the output was used:
+Confirmed the branch has all of main's work. Tested by hand on an isolated
+test database: writing, publishing, liking, commenting, reporting, hiding
+and deleting blog posts; hotel search, room booking, availability blocking,
+the moderator's reservations list and room price changes. Fixed: hidden
+posts were still shown to their author as Published with a dead public link
+(now "Hidden by a moderator", with a backend test); "1 likes"/"1 comments"
+wording; the room edit form silently replaced a room's existing type with
+the first listed type when saving any change. All suites pass.
+================================================
