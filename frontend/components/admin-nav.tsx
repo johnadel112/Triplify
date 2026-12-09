@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 export const adminLinks = [
   ["/admin", "Operations"],
+  ["/admin/analytics", "Analytics"],
   ["/admin/accounts", "User accounts"],
   ["/admin/moderators", "Moderators"],
   ["/admin/providers", "Providers"],

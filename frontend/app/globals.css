@@ -4812,3 +4812,76 @@ dialog.wide-dialog {
 }
 .favourite-list li > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .favourite-list li.is-unavailable { opacity: 0.75; }
+
+/* Admin analytics: stat tiles and single-series bar lists */
+.analytics {
+  --viz-series-1: #257de0;
+  --viz-track: #eef0f3;
+  display: grid;
+  gap: 20px;
+}
+.analytics-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.stat-tile {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 8px);
+  padding: 16px 18px;
+}
+.stat-tile dt { font-size: 0.85rem; color: var(--ink-soft); }
+.stat-tile dd { margin: 4px 0 0; font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.analytics-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.analytics-panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 8px);
+  padding: 18px 20px;
+}
+.analytics-panel h2 { margin: 0 0 4px; font-size: 1.1rem; }
+.analytics-panel .muted-copy { margin: 0 0 12px; }
+.bar-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.bar-list li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(90px, 9rem) 1fr 3.5em;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  border-radius: 4px;
+}
+.bar-list li:hover, .bar-list li:focus-visible { background: var(--viz-track); outline: none; }
+.bar-list li:focus-visible { box-shadow: 0 0 0 2px var(--viz-series-1); }
+.bar-label { font-size: 0.9rem; }
+.bar-track { height: 14px; display: block; }
+.bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--viz-series-1);
+  border-radius: 0 4px 4px 0;
+}
+.bar-value { text-align: right; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+.bar-list li[data-tooltip]:hover::after,
+.bar-list li[data-tooltip]:focus-visible::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #191919;
+  color: #efefef;
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+.analytics .numeric { text-align: right; font-variant-numeric: tabular-nums; }
+@media (forced-colors: active) {
+  .bar-fill { background: CanvasText; }
+}
