@@ -39,6 +39,47 @@ describe('Payment provider failures and server pricing', () => {
     expect(save).toHaveBeenCalledTimes(1);
   });
 
+  describe('getPayment reconciles a pending payment with Stripe (no webhook needed)', () => {
+    function setup(intent: object) {
+      const _id = new Types.ObjectId();
+      const payment = {
+        _id, id: _id.toHexString(), bookingId, bookingType: BookingType.FLIGHT, userId: new Types.ObjectId(userId),
+        amount: 123.45, currency: 'USD', status: PaymentStatus.PENDING, stripePaymentIntentId: 'pi_poll', retryCount: 0,
+      };
+      const stored = { ...payment };
+      const updateOne = jest.fn().mockImplementation(async (_f, update: { $set: object }) => { Object.assign(stored, update.$set); return { modifiedCount: 1 }; });
+      const paymentModel = {
+        findById: jest.fn().mockImplementation(async () => ({ ...stored })),
+        findOne: jest.fn().mockImplementation(async () => ({ ...stored })),
+        updateOne,
+        findOneAndUpdate: jest.fn(),
+      };
+      const confirmPayment = jest.fn().mockResolvedValue({ confirmed: true });
+      const service = new PaymentsService(
+        paymentModel as unknown as Model<Payment>, {} as Model<PolicyAcceptance>, config,
+        { createNotification: notify } as unknown as NotificationsService, {} as BookingPaymentSource,
+        { confirmPayment } as unknown as FlightBookingsService,
+      );
+      const retrieve = jest.fn().mockResolvedValue({ id: 'pi_poll', amount_received: 12345, currency: 'usd', latest_charge: 'ch_1', metadata: { bookingId, bookingType: 'FLIGHT', userId }, ...intent });
+      Object.assign(service, { stripe: { paymentIntents: { retrieve } } });
+      return { service, paymentModel, confirmPayment, retrieve };
+    }
+
+    it('records a payment Stripe reports as succeeded and confirms the flight booking', async () => {
+      const { service, confirmPayment, retrieve } = setup({ status: 'succeeded' });
+      await expect(service.getPayment(new Types.ObjectId().toString(), userId)).resolves.toMatchObject({ status: PaymentStatus.SUCCEEDED, transactionId: 'ch_1' });
+      expect(retrieve).toHaveBeenCalledWith('pi_poll');
+      expect(confirmPayment).toHaveBeenCalledWith(bookingId, expect.any(String));
+    });
+
+    it('does not fail a retried payment from a stale decline still on the intent', async () => {
+      const { service, paymentModel } = setup({ status: 'requires_payment_method', last_payment_error: { message: 'Your card was declined.' } });
+      await expect(service.getPayment(new Types.ObjectId().toString(), userId)).resolves.toMatchObject({ status: PaymentStatus.PENDING });
+      expect(paymentModel.updateOne).not.toHaveBeenCalled();
+      expect(paymentModel.findOneAndUpdate).not.toHaveBeenCalled();
+    });
+  });
+
   it.each(['error', 'pending', 'failed', 'stale'])('does not claim refund success for provider result/job %s', async (status) => {
     const payment = { id: 'payment', amount: 100, currency: 'USD', userId: new Types.ObjectId(userId), stripePaymentIntentId: 'pi_test', status: PaymentStatus.SUCCEEDED, save: jest.fn() };
     const findOne = jest.fn().mockResolvedValue(payment);

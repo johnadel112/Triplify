@@ -59,10 +59,11 @@ function StripePaymentForm({
   const stripe = useStripe();
   const elements = useElements();
   const [submitting, setSubmitting] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!stripe || !elements || submitting || disabled) return;
+    if (!stripe || !elements || submitting || disabled || loadFailed) return;
     setSubmitting(true);
     onStripeError("");
     const result = await stripe.confirmPayment({
@@ -84,12 +85,21 @@ function StripePaymentForm({
 
   return (
     <form className="checkout-stripe-form" onSubmit={handleSubmit}>
-      <PaymentElement />
+      <PaymentElement
+        onLoadError={({ error }) => {
+          // E.g. an invalid or revoked publishable key: say so instead of
+          // leaving an empty form with a Pay button that can never succeed.
+          setLoadFailed(true);
+          onStripeError(
+            `The payment form could not load${error.message ? `: ${error.message.replace(/\.?$/, ".")}` : "."} No money was taken.`,
+          );
+        }}
+      />
       <div className="actions">
         <button
           type="submit"
           className="button"
-          disabled={!stripe || !elements || submitting || disabled}
+          disabled={!stripe || !elements || submitting || disabled || loadFailed}
         >
           {submitting ? "Processing payment…" : `Pay ${amountLabel}`}
         </button>

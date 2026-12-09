@@ -174,6 +174,25 @@ export class PaymentsService {
       throw new ForbiddenException('Resource access denied');
     }
 
+    // Do not depend on the webhook alone: while a payment is pending, ask Stripe
+    // directly, so checkout still completes when a webhook is late, lost or not
+    // configured for this deployment.
+    if (payment.status === PaymentStatus.PENDING && payment.stripePaymentIntentId &&
+      this.configService.get<string>('STRIPE_SECRET_KEY')) {
+      try {
+        // Only success is taken from polling: after a decline Stripe keeps the old
+        // error on the intent, which would fail a payment the user is retrying.
+        const intent = await this.stripe.paymentIntents.retrieve(payment.stripePaymentIntentId);
+        if (intent.status === 'succeeded') {
+          await this.recordSuccess(intent);
+          const refreshed = await this.paymentModel.findById(payment._id);
+          if (refreshed) Object.assign(payment, { status: refreshed.status, transactionId: refreshed.transactionId });
+        }
+      } catch {
+        // Stripe unreachable: report the stored status; the next poll or the webhook reconciles.
+      }
+    }
+
     return {
       id: payment.id,
       bookingId: payment.bookingId,
@@ -210,54 +229,64 @@ export class PaymentsService {
     }
 
     if (event.type === 'payment_intent.succeeded') {
-      const intent = event.data.object as Stripe.PaymentIntent;
-      const payment = await this.paymentModel.findOne({
-        stripePaymentIntentId: intent.id,
-      });
-
-      if (payment) {
-        if (intent.status !== 'succeeded' || intent.amount_received !== Math.round(payment.amount * 100) ||
-          intent.currency !== payment.currency.toLowerCase() || intent.metadata?.bookingId !== payment.bookingId ||
-          intent.metadata?.bookingType !== payment.bookingType || intent.metadata?.userId !== payment.userId.toString()) {
-          throw new BadRequestException('Stripe payment does not match the booking payment record');
-        }
-        await this.paymentModel.updateOne(
-          { _id: payment._id, status: { $in: [PaymentStatus.PENDING, PaymentStatus.FAILED] } },
-          { $set: { status: PaymentStatus.SUCCEEDED, transactionId: typeof intent.latest_charge === 'string' ? intent.latest_charge : intent.id } },
-        );
-        // Reconcile on replay too: a process may have stopped after persisting payment success.
-        const current = await this.paymentModel.findById(payment._id);
-        if (current?.status === PaymentStatus.SUCCEEDED && current.bookingType === BookingType.FLIGHT) {
-          const result = await this.flightBookings.confirmPayment(current.bookingId, current.id as string);
-          if (!result.confirmed) {
-            await this.paymentModel.updateOne({ _id: current._id, status: PaymentStatus.SUCCEEDED }, { $set: { errorMessage: `REFUND_REQUIRED:${result.reason}` } });
-          }
-        }
-        // Each booking service owns its confirmation notification; payment success alone is not confirmation.
-      }
+      await this.recordSuccess(event.data.object as Stripe.PaymentIntent);
     } else if (event.type === 'payment_intent.payment_failed') {
-      const intent = event.data.object as Stripe.PaymentIntent;
-      const payment = await this.paymentModel.findOneAndUpdate({
-        stripePaymentIntentId: intent.id,
-        status: PaymentStatus.PENDING,
-      }, { $set: { status: PaymentStatus.FAILED, errorMessage: intent.last_payment_error?.message || 'Payment failed' } }, { new: true });
-
-      if (payment) {
-        // GEN-01: Notify user of payment failure
-        await this.notificationsService.createNotification({
-          userId: payment.userId,
-          title: 'Payment Failed',
-          message: `Your payment of ${payment.amount} ${payment.currency} could not be processed. You can retry before the hold expires.`,
-          type: NotificationType.GENERAL,
-          metadata: {
-            bookingId: payment.bookingId,
-            paymentId: payment.id,
-          },
-        });
-      }
+      await this.recordFailure(event.data.object as Stripe.PaymentIntent);
     }
 
     return { received: true };
+  }
+
+  /**
+   * Records a succeeded PaymentIntent, verified against the payment record, then
+   * confirms a flight booking. Idempotent: the webhook and getPayment both call it.
+   */
+  private async recordSuccess(intent: Stripe.PaymentIntent) {
+    const payment = await this.paymentModel.findOne({
+      stripePaymentIntentId: intent.id,
+    });
+
+    if (payment) {
+      if (intent.status !== 'succeeded' || intent.amount_received !== Math.round(payment.amount * 100) ||
+        intent.currency !== payment.currency.toLowerCase() || intent.metadata?.bookingId !== payment.bookingId ||
+        intent.metadata?.bookingType !== payment.bookingType || intent.metadata?.userId !== payment.userId.toString()) {
+        throw new BadRequestException('Stripe payment does not match the booking payment record');
+      }
+      await this.paymentModel.updateOne(
+        { _id: payment._id, status: { $in: [PaymentStatus.PENDING, PaymentStatus.FAILED] } },
+        { $set: { status: PaymentStatus.SUCCEEDED, transactionId: typeof intent.latest_charge === 'string' ? intent.latest_charge : intent.id } },
+      );
+      // Reconcile on replay too: a process may have stopped after persisting payment success.
+      const current = await this.paymentModel.findById(payment._id);
+      if (current?.status === PaymentStatus.SUCCEEDED && current.bookingType === BookingType.FLIGHT) {
+        const result = await this.flightBookings.confirmPayment(current.bookingId, current.id as string);
+        if (!result.confirmed) {
+          await this.paymentModel.updateOne({ _id: current._id, status: PaymentStatus.SUCCEEDED }, { $set: { errorMessage: `REFUND_REQUIRED:${result.reason}` } });
+        }
+      }
+      // Each booking service owns its confirmation notification; payment success alone is not confirmation.
+    }
+  }
+
+  private async recordFailure(intent: Stripe.PaymentIntent) {
+    const payment = await this.paymentModel.findOneAndUpdate({
+      stripePaymentIntentId: intent.id,
+      status: PaymentStatus.PENDING,
+    }, { $set: { status: PaymentStatus.FAILED, errorMessage: intent.last_payment_error?.message || 'Payment failed' } }, { new: true });
+
+    if (payment) {
+      // GEN-01: Notify user of payment failure
+      await this.notificationsService.createNotification({
+        userId: payment.userId,
+        title: 'Payment Failed',
+        message: `Your payment of ${payment.amount} ${payment.currency} could not be processed. You can retry before the hold expires.`,
+        type: NotificationType.GENERAL,
+        metadata: {
+          bookingId: payment.bookingId,
+          paymentId: payment.id,
+        },
+      });
+    }
   }
 }
 
