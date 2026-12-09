@@ -259,6 +259,32 @@ describe('Booking integration: account deactivation and admin bookings (ACC-12, 
     expect(await app.get<Model<Notification>>(getModelToken(Notification.name)).countDocuments({ 'metadata.bookingId': String(draft._id), type: 'BOOKING_CONFIRMED' })).toBe(1);
   });
 
+  it('FLT-23: the e-ticket downloads as a PDF for the owner of a confirmed booking only', async () => {
+    const { traveler, draft, intent } = await pendingPaidFlight();
+    const pdfPath = `/api/flight-bookings/${draft._id}/e-ticket.pdf`;
+    const get = (cookies: string[]) =>
+      request(server()).get(pdfPath).set('Cookie', cookies).buffer(true)
+        .parse((res, done) => {
+          const chunks: Buffer[] = [];
+          res.on('data', (c: Buffer) => chunks.push(c));
+          res.on('end', () => done(null, Buffer.concat(chunks)));
+        });
+
+    // Held but unpaid: no ticket yet.
+    expect((await get(traveler.cookies)).status).toBe(409);
+    await webhook('payment_intent.succeeded', intent).expect(201);
+
+    const ok = await get(traveler.cookies);
+    expect(ok.status).toBe(200);
+    expect(ok.headers['content-type']).toBe('application/pdf');
+    expect(ok.headers['content-disposition']).toBe(`attachment; filename="e-ticket-${draft.reference}.pdf"`);
+    expect((ok.body as Buffer).subarray(0, 5).toString()).toBe('%PDF-');
+
+    const stranger = await account();
+    expect((await get(stranger.cookies)).status).toBe(404);
+    expect((await request(server()).get(pdfPath)).status).toBe(401);
+  });
+
   it('PAY-01: rejects signed events with incorrect amount or owner metadata', async () => {
     const { draft, payment, intent } = await pendingPaidFlight();
     await webhook('payment_intent.succeeded', { ...intent, amount_received: 1 }).expect(400);

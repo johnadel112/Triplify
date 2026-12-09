@@ -1,3 +1,4 @@
+import { renderETicketPdf } from './e-ticket-pdf';
 import { countTypes, fareBreakdown, passengerProblem } from './passenger-rules';
 import {
   BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, Logger,
@@ -568,21 +569,34 @@ export class FlightBookingsService {
       passengers: b.passengers.map((p) => ({
         name: `${p.firstName} ${p.lastName}`, type: p.type, extraBaggageKg: p.extraBaggageKg, extraBags: p.extraBags ?? 0,
       })),
-      legs: b.legs.map((l) => ({
-        flightNumber: l.flightNumber,
-        cabinClass: l.cabinClass,
-        selectedSeats: l.selectedSeats ?? [],
-        from: l.departureAirport,
-        to: l.arrivalAirport,
-        departureUtc: l.departureTime,
-        arrivalUtc: l.arrivalTime,
-        departureLocal: localTime(l.departureTime, zone.get(l.departureAirport)), // airport IANA zone
-        arrivalLocal: localTime(l.arrivalTime, zone.get(l.arrivalAirport)),
-      })),
+      legs: b.legs.map((l, i) => {
+        const allowance = b.baggagePolicy?.legs?.[i];
+        return {
+          flightNumber: l.flightNumber,
+          cabinClass: l.cabinClass,
+          selectedSeats: l.selectedSeats ?? [],
+          from: l.departureAirport,
+          to: l.arrivalAirport,
+          departureUtc: l.departureTime,
+          arrivalUtc: l.arrivalTime,
+          departureLocal: localTime(l.departureTime, zone.get(l.departureAirport)), // airport IANA zone
+          arrivalLocal: localTime(l.arrivalTime, zone.get(l.arrivalAirport)),
+          departureTimeZone: zone.get(l.departureAirport) ?? null,
+          arrivalTimeZone: zone.get(l.arrivalAirport) ?? null,
+          freeBags: allowance?.freeBags ?? null,
+          maxBagWeightKg: allowance?.maxBagWeightKg ?? null,
+        };
+      }),
       totalPaid: b.totalPrice,
       currency: b.currency,
       issuedAt: b.confirmedAt,
     };
+  }
+
+  /** FLT-23: the same e-ticket as a PDF document. */
+  async eTicketPdf(userId: string, id: string) {
+    const ticket = await this.eTicket(userId, id);
+    return { reference: ticket.reference, pdf: await renderETicketPdf(ticket) };
   }
 
   // ---------- FLT-26 ----------

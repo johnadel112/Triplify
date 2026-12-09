@@ -1,4 +1,4 @@
-import { apiRequest, jsonBody } from "./api";
+import { apiBlob, apiRequest, jsonBody } from "./api";
 import type { Page } from "./admin";
 
 export type BookingType = "FLIGHT" | "HOTEL";
@@ -656,6 +656,9 @@ export const bookingsApi = {
 
   getFlightETicket: (id: string, signal?: AbortSignal) =>
     apiRequest<FlightETicket>(`/flight-bookings/${id}/e-ticket`, { signal }),
+
+  /** FLT-23: the e-ticket as a PDF; owner only, confirmed bookings only. */
+  getFlightETicketPdf: (id: string) => apiBlob(`/flight-bookings/${encodeURIComponent(id)}/e-ticket.pdf`),
 
   cancelFlight: (id: string) =>
     apiRequest<FlightCancelResponse>(`/flight-bookings/${id}/cancel`, {
