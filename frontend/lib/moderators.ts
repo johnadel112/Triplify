@@ -59,6 +59,8 @@ export interface Flight {
   cancellationTiers?: FlightCancellationTier[];
   status: "SCHEDULED" | "CANCELLED";
   hasConfirmedBookings?: boolean;
+  /** FLT-28: published seat labels per cabin (GET /flights/:id). */
+  seatMaps?: Record<string, string[]>;
 }
 
 export interface FlightBookingPassenger {

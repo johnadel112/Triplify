@@ -11,6 +11,7 @@ import {
 } from "@/lib/moderators";
 import { ApiError } from "@/lib/api";
 import { FormField } from "@/components/form-field";
+import { SeatMapEditor } from "@/components/seat-map-editor";
 import {
   Badge,
   ConfirmDialog,
@@ -277,6 +278,17 @@ export default function FlightDetailsPage({
               </button>
             </div>
           </form>
+        </div>
+
+        {/* FLT-28: seat maps */}
+        <div style={{ padding: "24px", background: "white", borderRadius: "8px", border: "1px solid var(--line)" }}>
+          <SeatMapEditor
+            flight={flight}
+            hasBookings={Boolean(flight.hasConfirmedBookings || (bookingsData?.total ?? 0) > 0)}
+            onSaved={(cabin, seats) =>
+              setFlight((f) => (f ? { ...f, seatMaps: { ...f.seatMaps, [cabin]: seats } } : f))
+            }
+          />
         </div>
 
         {/* Flight Bookings & Passenger Manifest */}
