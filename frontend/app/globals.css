@@ -4764,3 +4764,18 @@ dialog.wide-dialog {
   .attached-booking-actions { justify-content: flex-start; }
   .pdf-download { justify-items: start; }
 }
+
+/* BLG-13: itinerary linked to a story */
+.blog-itinerary-link > p { margin: 0 0 0.5rem; }
+.blog-itinerary-card {
+  margin-top: 1.5rem;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-left: 4px solid #9a7644;
+  border-radius: var(--radius, 8px);
+  background: var(--ivory);
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.blog-itinerary-card h2 { margin: 0; font-size: 1.25rem; }

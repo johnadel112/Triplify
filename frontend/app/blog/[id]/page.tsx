@@ -3,6 +3,7 @@ import Link from "next/link";
 import { publicBlog, PublicBlogError } from "@/lib/blog-server";
 import { Media, Tags, dateLabel } from "@/components/blog/public";
 import { PostInteractions } from "@/components/blog/interactions";
+import { ItineraryCard } from "@/components/blog/itinerary-link";
 import { PageContainer } from "@/components/ui";
 export const dynamic = "force-dynamic";
 async function getPost(id: string) {
@@ -52,6 +53,7 @@ export default async function PostPage({
         <Tags tags={post.tags} />
         <Media images={post.images} />
         <div className="blog-body">{post.body}</div>
+        {post.itinerary && <ItineraryCard itinerary={post.itinerary} />}
       </article>
       <PostInteractions key={post.id} post={post} />
     </PageContainer>

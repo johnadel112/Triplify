@@ -23,6 +23,7 @@ import {
 import { ApiError } from "@/lib/api";
 import { FormField } from "@/components/form-field";
 import { ConfirmDialog, Notice, Skeleton } from "@/components/ui";
+import { BlogItineraryLink } from "@/components/blog/itinerary-link";
 function SavedImagePreview({
   postId,
   image,
@@ -473,6 +474,12 @@ export function BlogEditor({ initial }: { initial?: OwnedPost }) {
           )}
         </div>
       </form>
+      {post && (
+        <BlogItineraryLink
+          post={post}
+          onChange={(itinerary) => setPost((p) => (p ? { ...p, itinerary } : p))}
+        />
+      )}
       {pendingImage && (
         <ConfirmDialog
           title="Remove saved image?"
