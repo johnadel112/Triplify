@@ -209,16 +209,29 @@ button {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 18px;
+  gap: 12px;
   font-size: 1.05rem;
   font-weight: 600;
   letter-spacing: 0.2em;
   flex-shrink: 0;
 }
-.brand-rule {
-  width: 28px;
-  height: 1px;
-  background: var(--champagne);
+/* The mark (components/brand-mark.tsx): on hover the aircraft edges
+   forward along its climb. */
+.brand-mark {
+  flex-shrink: 0;
+  overflow: visible;
+}
+.brand-mark-plane {
+  transition: transform 420ms cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.brand:hover .brand-mark-plane,
+.brand:focus-visible .brand-mark-plane {
+  transform: translate(1.6px, -1.5px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-mark-plane {
+    transition: none;
+  }
 }
 .main-nav {
   display: flex;
@@ -272,61 +285,387 @@ button {
   background: transparent;
   color: white;
 }
+/* ——— Footer (components/site-footer.tsx) ———
+   A lead line with a call to action; the Discover links as stops on a flight
+   path, where a small plane glides to the stop under the pointer or focus
+   (pure CSS, :has()); account links as icon chips; back to top. Every icon
+   has a small motion of its own on hover/focus, none under reduced motion. */
 .site-footer {
+  --foot-accent: #e3b083;
+  --foot-head: #f4e9dc;
+  --foot-body: rgb(244 233 220 / 0.62);
+  --foot-line: rgb(255 255 255 / 0.1);
   background: var(--charcoal);
-  color: white;
-  padding: 58px 0 28px;
-  border-top: 1px solid #ffffff20;
+  color: var(--foot-head);
+  padding: 72px 0 28px;
+  border-top: 1px solid var(--foot-line);
 }
 .site-footer p {
-  color: #bdc6ce;
+  color: var(--foot-body);
   margin: 0;
 }
-.site-footer nav {
+.site-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+.footer-lead {
   display: flex;
-  gap: 8px;
-  flex-direction: column;
-  align-items: start;
+  align-items: end;
+  justify-content: space-between;
+  gap: 32px;
+  padding-bottom: 56px;
 }
-.footer-main {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 64px;
-  padding-bottom: 48px;
-}
-.footer-brand p {
-  margin-top: 18px;
-}
-.site-footer h2 {
-  font:
-    500 0.875rem/1.5 "Geist Variable",
-    sans-serif;
-  color: var(--champagne);
-  letter-spacing: 0.02em;
+.site-footer .footer-kicker {
+  color: var(--foot-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   margin-bottom: 12px;
 }
-.site-footer nav a {
-  color: #c5c8cb;
-  font-size: 0.875rem;
-  min-height: 36px;
+.footer-title {
+  font-family: "Instrument Serif", var(--font-editorial);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3.6vw, 3rem);
+  line-height: 1.08;
+  color: var(--foot-head);
+  max-width: 17ch;
+  margin: 0;
+}
+.footer-cta {
   display: inline-flex;
   align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  color: #1a1410;
+  font-weight: 500;
+  white-space: nowrap;
+  background: linear-gradient(135deg, #ecbd8c, #d08c5a);
+  box-shadow: 0 8px 24px rgb(208 140 90 / 0.2);
+  transition:
+    filter 180ms ease,
+    box-shadow 180ms ease;
 }
-.site-footer nav a:hover {
-  color: white;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+.footer-cta svg {
+  transition: transform 220ms ease;
+}
+a:is(:hover, :focus-visible) > .footer-cta {
+  filter: brightness(1.08);
+  box-shadow: 0 10px 32px rgb(236 189 140 / 0.36);
+}
+a:is(:hover, :focus-visible) > .footer-cta svg {
+  transform: translate(3px, -3px);
+}
+
+/* The route: a dashed line across the stops, the plane riding it. */
+.footer-route {
+  position: relative;
+  padding: 26px 0 8px;
+  border-top: 1px solid var(--foot-line);
+}
+.footer-route-line {
+  position: absolute;
+  top: 26px;
+  left: 12.5%;
+  right: 12.5%;
+  border-top: 1.5px dashed rgb(227 176 131 / 0.35);
+}
+.footer-route-plane {
+  position: absolute;
+  top: 26px;
+  left: 12.5%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--charcoal);
+  color: var(--foot-accent);
+  transform: translate(-50%, -50%) rotate(45deg);
+  transition: left 650ms cubic-bezier(0.65, 0, 0.35, 1);
+  pointer-events: none;
+}
+html[data-hero] .footer-route-plane,
+body:has(:is(.auth-scene, .dusk-theme)) .footer-route-plane {
+  background: #140f0c;
+}
+.footer-route:has(.footer-stop:nth-child(2) a:is(:hover, :focus-visible)) .footer-route-plane {
+  left: 37.5%;
+}
+.footer-route:has(.footer-stop:nth-child(3) a:is(:hover, :focus-visible)) .footer-route-plane {
+  left: 62.5%;
+}
+.footer-route:has(.footer-stop:nth-child(4) a:is(:hover, :focus-visible)) .footer-route-plane {
+  left: 87.5%;
+}
+.footer-route ol {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.footer-stop a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 34px 12px 22px;
+  border-radius: 16px;
+  transition: background-color 200ms ease;
+}
+.footer-stop a:hover {
+  background: rgb(255 255 255 / 0.035);
+}
+.footer-stop-icon,
+.footer-chip-icon {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--foot-accent);
+  border: 1px solid rgb(227 176 131 / 0.3);
+  background: rgb(227 176 131 / 0.06);
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+}
+.footer-stop-icon {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 10px;
+}
+.footer-stop a:is(:hover, :focus-visible) .footer-stop-icon {
+  color: #1a1410;
+  border-color: transparent;
+  background: linear-gradient(135deg, #ecbd8c, #d08c5a);
+  box-shadow: 0 0 0 6px rgb(227 176 131 / 0.1), 0 10px 28px rgb(208 140 90 / 0.3);
+}
+.footer-stop-label {
+  font-weight: 500;
+  color: var(--foot-head);
+}
+.footer-stop-note {
+  font-size: 0.8rem;
+  color: var(--foot-body);
+}
+
+.footer-main {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  align-items: start;
+  gap: 48px;
+  padding: 40px 0;
+  border-top: 1px solid var(--foot-line);
+}
+.footer-brand p {
+  margin-top: 14px;
+}
+.site-footer h2:not(.footer-title) {
+  font:
+    500 0.75rem/1.5 "Geist Variable",
+    sans-serif;
+  color: var(--foot-accent);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0 0 14px;
+}
+.footer-account ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.footer-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 4px 16px 4px 4px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  color: var(--foot-head);
+  border: 1px solid var(--foot-line);
+  background: rgb(255 255 255 / 0.03);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+.footer-chip-icon {
+  width: 32px;
+  height: 32px;
+}
+.footer-chip:is(:hover, :focus-visible) {
+  border-color: rgb(227 176 131 / 0.45);
+  background: rgb(227 176 131 / 0.08);
+}
+.footer-chip:is(:hover, :focus-visible) .footer-chip-icon {
+  color: #1a1410;
+  border-color: transparent;
+  background: var(--foot-accent);
+}
+.footer-top {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--foot-body);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.footer-top-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  color: var(--foot-accent);
+  border: 1px solid rgb(227 176 131 / 0.35);
+  overflow: hidden;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.footer-top:is(:hover, :focus-visible) {
+  color: var(--foot-head);
+}
+.footer-top:is(:hover, :focus-visible) .footer-top-icon {
+  color: #1a1410;
+  background: var(--foot-accent);
+}
+.footer-top:is(:hover, :focus-visible) .footer-top-icon svg {
+  animation: foot-launch 700ms ease;
 }
 .footer-bottom {
   display: flex;
   justify-content: space-between;
   gap: 24px;
   padding-top: 24px;
-  border-top: 1px solid #ffffff20;
+  border-top: 1px solid var(--foot-line);
 }
 .site-footer small {
-  color: #bdc6ce;
+  color: var(--foot-body);
   font-size: 0.8rem;
+}
+
+/* Icon motions, played once on hover or keyboard focus. */
+a:is(:hover, :focus-visible) [data-anim="spin"] svg {
+  animation: foot-spin 900ms cubic-bezier(0.5, 0, 0.2, 1);
+}
+a:is(:hover, :focus-visible) [data-anim="takeoff"] svg {
+  animation: foot-takeoff 800ms ease;
+}
+a:is(:hover, :focus-visible) [data-anim="settle"] svg {
+  animation: foot-settle 700ms ease;
+}
+[data-anim="draw"] svg * {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 0;
+}
+a:is(:hover, :focus-visible) [data-anim="draw"] svg * {
+  animation: foot-draw 900ms ease;
+}
+a:is(:hover, :focus-visible) [data-anim="bob"] svg {
+  animation: foot-bob 600ms ease;
+}
+a:is(:hover, :focus-visible) [data-anim="tilt"] svg {
+  animation: foot-tilt 600ms ease;
+}
+a:is(:hover, :focus-visible) [data-anim="ring"] svg {
+  transform-origin: 50% 10%;
+  animation: foot-ring 800ms ease;
+}
+a:is(:hover, :focus-visible) [data-anim="pulse"] svg {
+  animation: foot-pulse 700ms ease;
+}
+a:is(:hover, :focus-visible) [data-anim="nudge"] svg {
+  animation: foot-nudge 600ms ease;
+}
+@keyframes foot-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes foot-takeoff {
+  45% {
+    transform: translate(16px, -16px);
+    opacity: 0;
+  }
+  46% {
+    transform: translate(-16px, 16px);
+    opacity: 0;
+  }
+}
+@keyframes foot-settle {
+  30% {
+    transform: translateY(-5px);
+  }
+  60% {
+    transform: translateY(1px) scaleY(0.94);
+  }
+}
+@keyframes foot-draw {
+  from {
+    stroke-dashoffset: 60;
+  }
+}
+@keyframes foot-bob {
+  40% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes foot-tilt {
+  40% {
+    transform: rotate(-14deg) scale(1.05);
+  }
+}
+@keyframes foot-ring {
+  20% {
+    transform: rotate(16deg);
+  }
+  40% {
+    transform: rotate(-12deg);
+  }
+  60% {
+    transform: rotate(7deg);
+  }
+  80% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes foot-pulse {
+  40% {
+    transform: scale(1.18);
+  }
+}
+@keyframes foot-nudge {
+  40% {
+    transform: translateX(3px);
+  }
+}
+@keyframes foot-launch {
+  45% {
+    transform: translateY(-30px);
+  }
+  46% {
+    transform: translateY(30px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-footer *,
+  .site-footer svg * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 .travel-hero {
   position: relative;
@@ -1169,7 +1508,12 @@ dialog .actions {
     font-size: 2.25rem;
   }
   .footer-main {
+    grid-template-columns: 1fr auto;
     gap: 32px;
+  }
+  .footer-account {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
   .search-body h2 {
     font-size: 1.25rem;
@@ -1359,22 +1703,34 @@ dialog .actions {
     padding: 32px 18px;
   }
   .site-footer {
-    padding: 40px 0 24px;
+    padding: 48px 0 24px;
+  }
+  .footer-lead {
+    flex-direction: column;
+    align-items: start;
+    padding-bottom: 36px;
+  }
+  /* No room for the flight path: the stops become a 2 × 2 grid. */
+  .footer-route-line,
+  .footer-route-plane {
+    display: none;
+  }
+  .footer-route {
+    padding-top: 16px;
+  }
+  .footer-route ol {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+  .footer-stop a {
+    padding: 18px 8px;
   }
   .footer-main {
-    grid-template-columns: 1fr 1fr;
-    gap: 32px 24px;
-    padding-bottom: 32px;
-  }
-  .footer-brand {
-    grid-column: 1 / -1;
+    padding: 32px 0;
   }
   .footer-bottom {
     flex-direction: column;
     gap: 12px;
-  }
-  .site-footer nav a {
-    min-height: 40px;
   }
   .table-wrap {
     border-radius: 6px;
@@ -1785,6 +2141,84 @@ dialog .actions {
 .blog-card legend { padding: 0 .5rem; font-weight: 600; }
 @media(max-width: 680px) { .blog-filters { grid-template-columns: 1fr; align-items: stretch; } .blog-media { grid-template-columns: 1fr; } .blog-image-row { align-items: flex-start; flex-direction: column; } }
 
+/* Hotel search: uses the shared Triplify palette and form/card primitives. */
+.hotel-search-heading { margin-bottom: 1.5rem; }
+.hotel-search-heading p { margin-bottom: 0; }
+.hotel-search-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; }
+.hotel-search-destination { display: contents; }
+.hotel-search-form .field { min-width: 0; }
+.hotel-sort-field { display: grid; gap: 8px; }
+.hotel-search-form > .button { justify-self: start; }
+.hotel-results { margin-top: 2rem; }
+.hotel-results-count { color: var(--ink-soft); }
+.hotel-results-list { display: grid; gap: 1rem; }
+.hotel-result-card { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr) minmax(190px, 230px); gap: 1.25rem; align-items: start; overflow: hidden; }
+.hotel-result-image-link { display: block; }
+.hotel-result-image { display: block; width: 100%; height: 190px; object-fit: cover; border-radius: 6px; background: var(--ivory); }
+.hotel-result-image--empty { display: grid; place-items: center; color: var(--ink-soft); border: 1px solid var(--line); }
+.hotel-result-main { min-width: 0; }
+.hotel-result-title-row { display: flex; justify-content: space-between; align-items: start; gap: .75rem; }
+.hotel-result-title-row h2 { margin: .35rem 0; font-size: 1.35rem; }
+.hotel-result-address, .hotel-review-summary { color: var(--ink-soft); font-size: .9rem; margin-bottom: .5rem; }
+.hotel-result-description { margin-bottom: .75rem; }
+.hotel-stars { color: #9a7644; letter-spacing: .08em; white-space: nowrap; }
+.hotel-suggested-rooms { border-top: 1px solid var(--line); padding-top: .75rem; }
+.hotel-suggested-rooms h3 { font-size: 1rem; margin-bottom: .5rem; }
+.hotel-suggested-room { display: flex; justify-content: space-between; gap: .75rem; padding: .5rem 0; border-top: 1px solid var(--line); font-size: .9rem; }
+.hotel-suggested-room > div { display: grid; gap: .15rem; }
+.hotel-suggested-room > div span { color: var(--ink-soft); }
+.hotel-result-pricing { display: grid; gap: .75rem; padding: .9rem; background: var(--ivory); border-radius: 6px; }
+.hotel-result-pricing > div { display: grid; gap: .2rem; }
+.hotel-result-pricing > div span { color: var(--ink-soft); font-size: .82rem; }
+.hotel-result-pricing strong { color: var(--navy); }
+.hotel-result-pricing .hotel-stay-total { border-top: 1px solid var(--line); padding-top: .7rem; }
+.hotel-results-error { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.hotel-results-error .form-notice { margin: 0; }
+@media(max-width: 900px) { .hotel-search-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hotel-result-card { grid-template-columns: 200px minmax(0, 1fr); } .hotel-result-pricing { grid-column: 2; } }
+@media(max-width: 620px) { .hotel-search-form { grid-template-columns: 1fr; } .hotel-result-card { grid-template-columns: 1fr; } .hotel-result-image { height: 210px; } .hotel-result-pricing { grid-column: auto; } .hotel-suggested-room { align-items: start; flex-direction: column; } }
+
+.hotel-detail-heading { margin: 1.5rem 0; }
+.hotel-detail-heading h1 { margin: .25rem 0; }
+.hotel-detail-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-bottom: 1.25rem; }
+.hotel-detail-gallery img { width: 100%; height: 220px; object-fit: cover; border-radius: var(--radius); background: var(--ivory); }
+.hotel-detail-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, .8fr); gap: 1rem; align-items: start; margin: 1rem 0 2rem; }
+.hotel-detail-main { display: grid; gap: 1rem; min-width: 0; }
+.hotel-detail-description { white-space: pre-line; }
+.hotel-amenities { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: .75rem 0 1rem; }
+.hotel-amenities li { padding: .35rem .65rem; border: 1px solid var(--line); border-radius: 999px; background: var(--ivory); }
+.hotel-times { display: flex; gap: 1rem 2rem; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: .75rem; }
+.hotel-times p { margin: 0; }
+.hotel-stay-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-items: end; margin: 1rem 0; }
+.hotel-stay-form > .button { justify-self: start; }
+.hotel-availability-results { display: grid; gap: .75rem; margin-top: 1rem; }
+.hotel-room-list { display: grid; gap: .75rem; }
+.hotel-available-room { min-width: 0; }
+.hotel-room-heading { display: flex; justify-content: space-between; gap: 1rem; align-items: start; }
+.hotel-room-heading .check-field { align-items: start; }
+.hotel-room-rate { display: grid; grid-template-columns: auto auto; gap: .15rem .5rem; text-align: right; }
+.hotel-room-rate span { color: var(--ink-soft); font-size: .85rem; }
+.hotel-allocation-fields { display: grid; gap: .75rem; border-top: 1px solid var(--line); padding-top: .75rem; }
+.hotel-allocation-fields .form-notice { margin: 0; }
+.hotel-children-list { display: grid; gap: .65rem; }
+.hotel-child-age { display: grid; grid-template-columns: 1fr minmax(110px, 160px) auto; gap: .5rem; align-items: center; }
+.hotel-child-age label { font-size: .9rem; }
+.hotel-child-age select { min-height: 42px; }
+.hotel-remove-child { justify-self: start; border: 0; background: transparent; color: var(--navy); text-decoration: underline; cursor: pointer; }
+.hotel-allocation-summary { background: var(--ivory); }
+.hotel-allocation-summary h3 { margin-bottom: .5rem; }
+.hotel-allocation-summary .form-notice { margin: .5rem 0; }
+.hotel-review-panel { min-width: 0; }
+.hotel-live-rating { font-size: 1.25rem; font-weight: 700; color: var(--navy); }
+.hotel-live-rating span { display: block; color: var(--ink-soft); font-size: .9rem; font-weight: 400; }
+.hotel-review-list { display: grid; gap: .75rem; margin: 1rem 0; }
+.hotel-review { border-top: 1px solid var(--line); padding-top: .75rem; }
+.hotel-review header { display: flex; justify-content: space-between; gap: .5rem; }
+.hotel-review header span { color: #9a7644; }
+.hotel-review p { white-space: pre-line; }
+.hotel-moderator-reply { margin: .75rem 0 0; padding: .75rem; background: var(--ivory); border-left: 3px solid var(--navy); }
+.hotel-moderator-reply p { margin: .35rem 0 0; }
+@media(max-width: 900px) { .hotel-detail-layout { grid-template-columns: 1fr; } .hotel-review-panel { order: 2; } }
+@media(max-width: 620px) { .hotel-detail-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hotel-detail-gallery img { height: 150px; } .hotel-stay-form { grid-template-columns: 1fr; } .hotel-room-heading { flex-direction: column; } .hotel-room-rate { text-align: left; } .hotel-child-age { grid-template-columns: 1fr 1fr; } .hotel-child-age label { grid-column: 1 / -1; } }
 /* Film hero (components/ui/cabin-to-sky-film-hero.tsx): its type sets its own
    colours over the film, so the site-wide h1/h2/p colours above must not
    override them. :where keeps this weaker than the component's own rules. */
@@ -1861,7 +2295,41 @@ dialog .actions {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-position: center 45%; /* the atoll sits just above the middle */
+  object-position: center;
+  /* The warm grade (saturate .8, brightness .85, contrast 1.05) is baked
+     into the video file itself: no filter to run on every frame. */
+}
+.arrival-grade-tint,
+.arrival-grade-vignette,
+.arrival-grade-fade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.arrival-grade-tint {
+  background: rgb(255 170 100 / 0.14);
+  mix-blend-mode: soft-light;
+}
+.arrival-grade-vignette {
+  background: radial-gradient(ellipse at center, transparent 50%, rgb(10 7 5 / 0.5) 100%);
+}
+/* The hero blends into the page with no visible edge. */
+.arrival-grade-fade {
+  background: linear-gradient(to bottom, transparent 55%, #1a1410 100%);
+}
+/* "Explore destinations": the sunset's amber (see .home-dusk .button). */
+.arrival-copy .hero-copy .button-light {
+  background: linear-gradient(135deg, #ecbd8c, #d08c5a);
+  border-color: rgb(255 214 170 / 0.35);
+  color: #1a1410;
+  box-shadow: 0 8px 24px rgb(208 140 90 / 0.22);
+  transition:
+    filter 180ms ease,
+    box-shadow 180ms ease;
+}
+.arrival-copy .hero-copy .button-light:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 10px 32px rgb(236 189 140 / 0.38);
 }
 /* The film's dusk grade over the lake, fading off as it warms up. */
 .arrival-dusk {
@@ -2097,17 +2565,21 @@ html[data-hero] [id] {
   color: var(--dusk-head);
   border-bottom-color: var(--dusk-accent);
 }
-/* Dark buttons flip to cream with dark type (light ones match them). */
+/* Buttons take the sunset's amber, with dark type and a soft glow. */
 .home-dusk .button,
 .home-dusk .button-light {
-  background: var(--dusk-head);
-  border-color: var(--dusk-head);
+  background: linear-gradient(135deg, #ecbd8c, #d08c5a);
+  border-color: rgb(255 214 170 / 0.35);
   color: #1a1410;
+  box-shadow: 0 8px 24px rgb(208 140 90 / 0.18);
+  transition:
+    filter 180ms ease,
+    box-shadow 180ms ease;
 }
 .home-dusk .button:hover,
 .home-dusk .button-light:hover {
-  background: #fff6ea;
-  border-color: #fff6ea;
+  filter: brightness(1.08);
+  box-shadow: 0 10px 32px rgb(236 189 140 / 0.34);
 }
 /* Dialogs opened from here keep the site's light panel colours. */
 .home-dusk dialog {
@@ -2117,6 +2589,10 @@ html[data-hero] [id] {
   --dusk-line: var(--line);
   --ink-soft: #6b7280;
   color: var(--ink);
+}
+.home-dusk dialog :is(.button, .button-light) {
+  box-shadow: none;
+  filter: none;
 }
 .home-dusk dialog .button {
   background: var(--navy);
@@ -2271,10 +2747,15 @@ html[data-hero] .site-footer {
    transparent (eased, over a long run), so the dusk background itself shows
    through and there is no colour to match and no edge. The shade that
    keeps the line legible is masked the same way. */
-.dusk-break img,
+.dusk-break-media,
 .dusk-break::before {
   -webkit-mask-image: var(--break-fade);
   mask-image: var(--break-fade);
+}
+.dusk-break-media {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
 .dusk-break {
   --break-fade: linear-gradient(
@@ -2782,6 +3263,20 @@ body:has(.dusk-theme) {
   color: var(--ink-soft);
   margin-bottom: var(--space-3);
 }
+.hotels-page {
+  min-height: 70vh;
+}
+.dusk-theme .hotel-stars {
+  color: var(--champagne);
+}
+.dusk-theme .filters {
+  background: rgb(255 255 255 / 0.05);
+  border-color: var(--line);
+  border-radius: 14px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.hotels-page .card-panel,
 .flights-page .card-panel {
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -3355,9 +3850,215 @@ body:has(.dusk-theme) {
   overflow: hidden;
   background: #120e0b;
 }
+/* Real cabin (360° photo) or sunlight (3D): two chips above the view. */
+.cabin-modes {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.cabin-modes button {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease;
+}
+.cabin-modes button:hover {
+  color: var(--ink);
+  border-color: rgb(227 176 131 / 0.45);
+}
+.cabin-modes button[aria-pressed="true"] {
+  color: #1a1410;
+  border-color: transparent;
+  background: linear-gradient(135deg, #ecbd8c, #d08c5a);
+}
+.cabin-photo {
+  margin: 0;
+}
+.cabin-photo .pano {
+  height: 380px;
+  border-radius: 10px;
+}
+/* Seats pinned on the cabin photo (components/panorama-viewer.tsx). The
+   script positions each marker; nothing here may animate transform. */
+.pano-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  visibility: hidden;
+}
+.pano-markers[data-ready] {
+  visibility: visible;
+}
+.pano-markers .pano-marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  cursor: pointer;
+  visibility: hidden;
+}
+.pano-marker {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: rgb(75 98 131 / 0.55);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.35),
+    0 2px 10px rgb(0 0 0 / 0.45);
+  backdrop-filter: blur(2px);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.pano-marker.is-recommended {
+  border-color: #ecbd8c;
+  background: rgb(236 189 140 / 0.3);
+}
+.pano-marker.is-selected {
+  border-color: #fff3e2;
+  background: linear-gradient(135deg, #ecbd8c, #d08c5a);
+  box-shadow:
+    0 0 0 3px rgb(236 189 140 / 0.45),
+    0 0 18px rgb(236 189 140 / 0.8);
+}
+.pano-marker.is-taken {
+  border-color: rgb(255 255 255 / 0.35);
+  background: rgb(40 40 44 / 0.75);
+  cursor: not-allowed;
+}
+.pano-markers .pano-marker:hover:not(.is-taken) {
+  border-color: #ecbd8c;
+  background: rgb(236 189 140 / 0.55);
+  box-shadow:
+    0 0 0 4px rgb(236 189 140 / 0.3),
+    0 2px 12px rgb(0 0 0 / 0.5);
+}
+.cabin-walk {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+.cabin-photo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.cabin-photo-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.cabin-photo figcaption {
+  margin-top: 8px;
+}
+.cabin-photo figcaption a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .cabin-canvas {
   width: 100%;
   height: 100%;
+}
+/* Staged x-ray cabin (components/seats/cabin-xray.tsx) */
+.xray {
+  position: relative;
+  height: 100%;
+  outline: none;
+  background: #070a12;
+}
+.xray.stage-seat {
+  cursor: grab;
+  touch-action: none;
+}
+.xray.stage-seat:active {
+  cursor: grabbing;
+}
+.xray.stage-seat:focus-visible {
+  box-shadow: inset 0 0 0 2px #e3b083;
+}
+.xray-steps {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.xray-steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid rgb(246 231 200 / 0.18);
+  border-radius: 999px;
+  background: rgb(7 10 18 / 0.6);
+  color: rgb(246 231 200 / 0.55);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(6px);
+}
+.xray-steps li span {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: 0.68rem;
+}
+.xray-steps li[aria-current="step"] {
+  color: #1a1410;
+  border-color: transparent;
+  background: linear-gradient(135deg, #ecbd8c, #d08c5a);
+  box-shadow: 0 0 14px rgb(236 189 140 / 0.45);
+}
+.xray-actions {
+  position: absolute;
+  inset: auto 10px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.xray.stage-seat .xray-actions .button-light {
+  background: rgb(7 10 18 / 0.7);
+  color: #f6e7c8;
+  backdrop-filter: blur(6px);
+}
+.xray-actions p {
+  margin: 0;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgb(7 10 18 / 0.6);
+  color: rgb(246 231 200 / 0.8);
+  font-size: 0.78rem;
+  backdrop-filter: blur(6px);
 }
 .cabin-loading {
   display: grid;
@@ -3456,196 +4157,378 @@ body:has(.dusk-theme) {
     background: rgb(20 16 13 / 0.94);
     box-shadow: 0 -12px 40px rgb(0 0 0 / 0.45);
   }
-  .seat-picker-body.with-preview .cabin-stage {
+  .seat-picker-body.with-preview :is(.cabin-stage, .cabin-photo .pano) {
     height: 38vh;
   }
 }
 
-/* ——— Hotels (HTL-02, HTL-11..HTL-24) ——— */
-.hotel-search-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--space-2);
-  align-items: start;
+/* ——— Photos as live camera shots (components/photo-camera.tsx) ———
+   The script moves the cards and the pictures inside them every frame, so
+   nothing here may animate transform (it would chase the script and lag).
+   The photo's own brightening on hover still eases. */
+.home-dusk [data-camera] img {
+  transition: filter 400ms ease;
+  will-change: transform;
 }
-.hotel-results {
-  display: grid;
-  gap: 12px;
+.home-dusk [data-camera="card"] {
+  will-change: transform;
+  backface-visibility: hidden;
 }
-.hotel-card {
-  display: grid;
-  grid-template-columns: 180px minmax(0, 1fr) 220px;
-  gap: var(--space-3);
+
+/* ——— The destination pop-up ("Discover"), in the dusk palette ———
+   (components/destination-gallery.tsx). Other dialogs on the page keep the
+   light reset above; this one is dark frosted glass like the rest of the
+   page, with a 360° view at the top. */
+.home-dusk dialog.destination-dialog {
+  --dusk-head: #f4e9dc;
+  --dusk-body: rgb(244 233 220 / 0.7);
+  --dusk-accent: #d9a273;
+  --dusk-line: rgb(255 255 255 / 0.1);
+  --ink-soft: rgb(244 233 220 / 0.62);
+  width: min(780px, calc(100% - 32px));
+  max-height: 90vh;
+  padding: 26px 28px 28px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 16px;
+  color: var(--dusk-body);
+  background: rgb(26 20 16 / 0.9);
+  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  backdrop-filter: blur(24px) saturate(1.2);
+  box-shadow: 0 40px 120px rgb(0 0 0 / 0.55);
+  color-scheme: dark;
+}
+.home-dusk dialog.destination-dialog::backdrop {
+  background: rgb(12 8 6 / 0.62);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.destination-dialog .dialog-heading {
   align-items: center;
+  margin-bottom: 18px;
 }
-.hotel-card-photo {
-  aspect-ratio: 4 / 3;
-  border-radius: 10px;
-  overflow: hidden;
-  background: rgb(255 255 255 / 0.06);
-  display: grid;
-  place-items: center;
-  font-size: 2.4rem;
-  color: var(--champagne);
+.destination-dialog .dialog-heading h2 {
+  margin: 0;
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 2.1rem;
 }
-.hotel-card-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.hotel-card-body {
-  display: grid;
-  gap: 4px;
-}
-.hotel-card-body h3 a {
-  text-decoration: none;
-}
-.hotel-card .flight-card-price .button {
-  margin-top: 8px;
-}
-.hotel-stars {
-  color: var(--champagne);
-  letter-spacing: 2px;
-}
-.hotel-rating strong {
-  color: var(--champagne);
-}
-.hotel-amenities {
-  color: var(--ink-soft);
-  font-size: 0.85rem;
-}
-.hotel-gallery {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  grid-auto-rows: 160px;
-  gap: 8px;
-  margin-bottom: var(--space-3);
-}
-.hotel-gallery img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 10px;
-}
-.hotel-gallery img:first-child {
-  grid-row: span 2;
-}
-.hotel-amenity-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-  padding: 0;
-  margin-top: var(--space-2);
-}
-.hotel-amenity-list li {
-  padding: 4px 12px;
-  border: 1px solid var(--line);
+.destination-dialog .dialog-heading button {
+  min-height: 40px;
+  padding: 8px 16px;
   border-radius: 999px;
-  font-size: 0.85rem;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(255 255 255 / 0.06);
+  color: var(--dusk-head);
 }
-.hotel-stay-dates {
+.destination-dialog .dialog-heading button:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.destination-dialog h3 {
+  font-size: 1.35rem;
+  margin-bottom: 10px;
+}
+.destination-dialog .field-hint {
+  color: var(--ink-soft);
+}
+.destination-dialog .photo-credit {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  text-decoration: none;
+  color: var(--ink-soft);
+}
+.destination-dialog .photo-credit a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.destination-dialog .photo-credit a:hover {
+  color: var(--dusk-head);
+}
+.destination-dialog .destination-dialog-photo {
+  height: clamp(240px, 44vh, 400px);
+  border-radius: 12px;
+}
+.destination-dialog-pano {
+  margin: 0 0 26px;
+}
+.destination-dialog-pano figcaption {
+  margin-top: 12px;
+}
+.destination-dialog-pano .section-kicker {
+  margin: 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+}
+
+/* The 360° viewer (components/panorama-viewer.tsx). */
+.pano {
+  position: relative;
+  height: clamp(260px, 46vh, 420px);
+  overflow: hidden;
+  border-radius: 12px;
+  background: #120d0a;
+  isolation: isolate;
+}
+.pano-poster {
+  object-fit: cover;
+  transition: opacity 600ms ease;
+}
+.pano[data-state="ready"] .pano-poster {
+  opacity: 0;
+}
+.pano-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  cursor: grab;
+  touch-action: none; /* the drag is the view's, not the page's */
+  transition: opacity 600ms ease;
+}
+.pano-canvas:active {
+  cursor: grabbing;
+}
+.pano[data-state="ready"] .pano-canvas {
+  opacity: 1;
+}
+.pano-canvas:focus-visible {
+  outline: 2px solid #d9a273;
+  outline-offset: -2px;
+}
+.pano-note,
+.pano-hint,
+.pano-badge {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 999px;
+  color: #f4e9dc;
+  background: rgb(20 15 12 / 0.62);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.pano-note,
+.pano-hint {
+  left: 50%;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: opacity 500ms ease;
+}
+.pano-hint--gone {
+  opacity: 0;
+}
+.pano-badge {
+  top: 14px;
+  left: 14px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #e3b083;
+}
+@media (max-width: 760px) {
+  .home-dusk dialog.destination-dialog {
+    padding: 20px 18px 22px;
+  }
+  .destination-dialog .dialog-heading h2 {
+    font-size: 1.7rem;
+  }
+}
+
+/* ——— A sunset grade on the cabin-to-sky film ———
+   Golden-hour warmth, towards the dusk palette below. The same
+   grade goes on everything that shows the film's picture — the video (desktop
+   or phone), its first and last stills, and the arrival's copy of the last
+   frame (and its soft-focus twin) — so the hand-offs between them stay
+   invisible. A single colour matrix: the browser applies it on the GPU.
+   A dark sunset: amber warmth turned towards rose (above about -20deg the
+   blue sky goes olive under sepia), darkened before the contrast so the
+   cabin falls into shadow while the windows and the sun still glow. */
+.home-page {
+  --film-grade: sepia(0.55) saturate(1.8) hue-rotate(-22deg) brightness(0.62)
+    contrast(1.4);
+}
+.home-page .ctsf :is(.air-film, .air-still-img),
+.home-page .arrival-plane {
+  filter: var(--film-grade);
+}
+
+/* Itinerary budget summary (components/budget-summary.tsx) */
+.budget-summary {
+  display: grid;
+  /* minmax(0, …): the wide tables scroll inside their wrapper, not stretch the card */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 20px;
+}
+.budget-summary h3 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+}
+.budget-summary-head {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
 }
-.hotel-stay-dates .field {
-  width: 200px;
-}
-.hotel-room-list {
-  display: grid;
-  gap: 10px;
-  list-style: none;
-  padding: 0;
-  margin: var(--space-2) 0 0;
-}
-.hotel-room {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: var(--space-2);
-  align-items: center;
-}
-.hotel-room.is-selected {
-  border-color: var(--champagne);
-}
-.hotel-room-info,
-.hotel-room-price {
+.budget-summary-total {
   display: grid;
   gap: 2px;
 }
-.hotel-room-info span,
-.hotel-room-price span {
-  color: var(--ink-soft);
-  font-size: 0.85rem;
+.budget-summary-total > span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft, var(--muted));
 }
-.hotel-room-price {
+.budget-summary-total strong {
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 650;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.budget-summary-total small,
+.budget-summary-rates {
+  color: var(--ink-soft, var(--muted));
+  font-size: 0.875rem;
+}
+.budget-summary-rates {
+  max-width: 40ch;
+  margin: 0;
   text-align: right;
 }
-.hotel-room-guests {
-  grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: flex-end;
+.budget-summary-stale {
+  display: block;
+  margin-top: 6px;
+  color: #f0b45c;
+  font-weight: 600;
 }
-.hotel-room-guests .field {
-  width: 130px;
+.budget-summary-empty {
+  margin: 0;
+  color: var(--ink-soft, var(--muted));
 }
-.hotel-reviews {
+
+/* One series of magnitudes: one hue, bars scaled to the largest part. */
+.budget-bars {
   display: grid;
-  gap: 14px;
-  list-style: none;
+  gap: 2px;
+  margin: 0;
   padding: 0;
+  list-style: none;
 }
-.hotel-reviews li {
-  padding-bottom: 12px;
+.budget-bars li {
+  display: grid;
+  grid-template-columns: minmax(110px, 9rem) 1fr minmax(120px, auto);
+  align-items: center;
+  gap: 14px;
+  padding: 8px 6px;
+  border-radius: 6px;
+}
+.budget-bars li:hover {
+  background: rgb(255 255 255 / 0.04);
+}
+.budget-bars-label {
+  font-size: 0.9rem;
+}
+.budget-bars-track {
+  height: 10px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.06);
+  overflow: hidden;
+}
+.budget-bars-fill {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: #d9a273;
+}
+.budget-bars-value {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+}
+.budget-bars-value small {
+  display: inline-block;
+  min-width: 3.2em;
+  color: var(--ink-soft, var(--muted));
+}
+
+.budget-table-wrap {
+  overflow-x: auto;
+}
+.budget-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.budget-table :is(th, td) {
+  padding: 10px 12px;
   border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
 }
-.hotel-review-head {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: baseline;
+.budget-table :is(thead th:first-child, tbody th) {
+  text-align: left;
 }
-.hotel-review-head span {
-  color: var(--champagne);
+.budget-table tbody th {
+  background: none;
 }
-.hotel-review-head time {
-  color: var(--ink-soft);
-  font-size: 0.85rem;
+.budget-table thead th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft, var(--muted));
 }
+.budget-table tbody th {
+  font-weight: 600;
+}
+.budget-table tbody th small {
+  display: block;
+  font-weight: 400;
+  color: var(--ink-soft, var(--muted));
+}
+.budget-table .is-zero {
+  color: var(--ink-soft, var(--muted));
+}
+.budget-table-total {
+  font-weight: 650;
+}
+.budget-table tbody tr:hover {
+  background: rgb(255 255 255 / 0.03);
+}
+
+@media (max-width: 640px) {
+  .budget-summary-rates {
+    text-align: left;
+  }
+  .budget-bars li {
+    grid-template-columns: 1fr auto;
+  }
+  .budget-bars-track {
+    grid-column: 1 / -1;
+    order: 3;
+  }
+}
+
+/* Stay review on the hotel reservation page (HTL-23). */
 .hotel-review-reply {
   margin-top: 6px;
   padding-left: 12px;
   border-left: 2px solid var(--champagne);
   color: var(--ink-soft);
-}
-@media (max-width: 1000px) {
-  .hotel-search-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .hotel-card {
-    grid-template-columns: 140px minmax(0, 1fr);
-  }
-  .hotel-card .flight-card-price {
-    grid-column: 1 / -1;
-    justify-items: start;
-    text-align: left;
-  }
-}
-@media (max-width: 760px) {
-  .hotel-search-grid,
-  .hotel-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .hotel-gallery {
-    grid-template-columns: 1fr 1fr;
-    grid-auto-rows: 120px;
-  }
-  .hotel-room {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .hotel-room-price {
-    text-align: left;
-  }
 }

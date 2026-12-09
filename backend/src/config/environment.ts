@@ -12,9 +12,12 @@ export function validateEnvironment(env: Record<string, unknown>) {
   const secret = String(env.JWT_ACCESS_SECRET ?? '');
   if (secret.length < 32 || /^(change|example|your)/i.test(secret))
     throw new Error('JWT_ACCESS_SECRET must be a random secret of at least 32 characters');
+  // Forgiving about how the list is typed (spaces, "https://site/", a trailing
+  // comma), strict about what it contains: the guard compares exact origins.
   const origins = String(env.FRONTEND_URL ?? '')
     .split(',')
-    .map((x) => x.trim());
+    .map((x) => x.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
   if (
     !origins.length ||
     origins.some((x) => {

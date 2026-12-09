@@ -1,5 +1,6 @@
 "use client";
 
+import { BudgetSummary } from "@/components/budget-summary";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -1103,17 +1104,7 @@ export default function EditItineraryPage() {
 
               <Notice error>{summaryError}</Notice>
 
-              {budgetSummary && (
-                <div>
-                  {budgetSummary.exchangeRates?.stale && (
-                    <p>
-                      Exchange rates are currently marked stale (showing last
-                      cached rates).
-                    </p>
-                  )}
-                  <pre>{JSON.stringify(budgetSummary, null, 2)}</pre>
-                </div>
-              )}
+              {budgetSummary && <BudgetSummary summary={budgetSummary} />}
             </section>
           </div>
         )}

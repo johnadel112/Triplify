@@ -32,7 +32,7 @@ export function SearchEntry({
     getMode,
     () => "flights" as const,
   );
-  const href = mode === "flights" ? flightHref : hotelHref;
+  const href = mode === "flights" ? flightHref : hotelHref ?? "/hotels";
   const content = mode === "flights" ? flightContent : hotelContent;
   return (
     <section className="search-entry" aria-label="Plan your journey">

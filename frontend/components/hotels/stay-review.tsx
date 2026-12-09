@@ -2,8 +2,24 @@
 
 import { useState } from "react";
 import { ConfirmDialog, Notice, Select, Textarea } from "@/components/ui";
-import { ApiError } from "@/lib/api";
-import { hotelsApi, type HotelReview } from "@/lib/hotels";
+import { ApiError, apiRequest, jsonBody } from "@/lib/api";
+import type { HotelReview } from "@/lib/hotels";
+
+/** HTL-23 review endpoints (create on the reservation; edit/delete by review id). */
+const reviewsApi = {
+  create: (bookingId: string, rating: number, text: string) =>
+    apiRequest<HotelReview>(`/hotel-bookings/${encodeURIComponent(bookingId)}/review`, {
+      method: "POST",
+      ...jsonBody(text.trim() ? { rating, text: text.trim() } : { rating }),
+    }),
+  update: (reviewId: string, rating: number, text: string) =>
+    apiRequest<HotelReview>(`/reviews/${encodeURIComponent(reviewId)}`, {
+      method: "PATCH",
+      ...jsonBody({ rating, text: text.trim() }),
+    }),
+  remove: (reviewId: string) =>
+    apiRequest<unknown>(`/reviews/${encodeURIComponent(reviewId)}`, { method: "DELETE" }),
+};
 
 /** HTL-23: one rating (1–5) and optional review (max 1000 characters) per completed stay. */
 export function StayReview({
@@ -31,8 +47,8 @@ export function StayReview({
     setBusy(true);
     setError("");
     try {
-      if (review) await hotelsApi.updateReview(review.id, rating, text);
-      else await hotelsApi.submitReview(bookingId, rating, text);
+      if (review) await reviewsApi.update(review.id, rating, text);
+      else await reviewsApi.create(bookingId, rating, text);
       setEditing(false);
       onChanged();
     } catch (e) {
@@ -47,7 +63,7 @@ export function StayReview({
     setBusy(true);
     setError("");
     try {
-      await hotelsApi.deleteReview(review.id);
+      await reviewsApi.remove(review.id);
       setConfirmDelete(false);
       setText("");
       setRating(5);
@@ -70,7 +86,9 @@ export function StayReview({
             {"☆".repeat(5 - review.rating)}
           </p>
           {review.text && <p>{review.text}</p>}
-          {review.moderatorReply && <p className="hotel-review-reply">Reply from the hotel: {review.moderatorReply}</p>}
+          {review.moderatorReply && (
+            <p className="hotel-review-reply">Reply from the hotel: {review.moderatorReply.text}</p>
+          )}
           <div className="actions">
             <button type="button" onClick={() => setEditing(true)}>
               Edit review

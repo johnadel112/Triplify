@@ -24,9 +24,9 @@ All three additional photographs use https://unsplash.com/license
 Images are stored locally and delivered with Next.js image optimization.
 They illustrate destinations, not platform inventory or accommodation endorsements.
 
-marrakech.jpg — AlaDin Habboubi / Unsplash
-Source: https://unsplash.com/photos/intricate-islamic-architecture-with-a-reflecting-pool-SZHAs2JyNtU
-Source identifies Marrakech, Morocco. Downloaded 2026-12-08, cropped square to the arch and pool, 1400px.
+wadi-rum.jpg — Tijs van Leur / Unsplash
+Source: https://unsplash.com/photos/rocky-desert-landscape-under-orange-sky-9bd6LStI8ug
+Wadi Rum, Jordan. Downloaded 2026-12-08 at 1400px.
 
 iceland.jpg — Bernd Dittrich / Unsplash
 Source: https://unsplash.com/photos/an-aerial-view-of-a-black-sand-beach-cI3StaUPYE8
@@ -36,3 +36,41 @@ patagonia.jpg — Marek Piwnicki / Unsplash
 Source: https://unsplash.com/photos/a-group-of-mountains-covered-in-snow-under-a-cloudy-sky-dnU-qON4uak
 Torres del Paine, Patagonia, Chile. Downloaded 2026-12-08 at 2400px.
 Same Unsplash License as above.
+
+360° panoramas (public/panoramas/), from Wikimedia Commons, resized to
+4096 × 2048 for the viewer. Each is credited in the destination pop-up.
+santorini.jpg — Anna Tsolidou, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Imerovigli_view_from_drone_-_Santorini.jpg
+kyoto.jpg — AsPJT, CC0 (public domain)
+  https://commons.wikimedia.org/wiki/File:Kyoto_Katsura-gawa,_Arashiyama_360-degree.jpg
+lake-como.jpg — Kaitu, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Fotosfera_dal_porticciolo_di_Soldino_(Laglio).jpg
+iceland.jpg — Freddy2001, CC BY-SA 3.0
+  https://commons.wikimedia.org/wiki/File:2017-08-15_Iceland,_Reykjav%C3%ADk,_Hallgr%C3%ADmskirkja,_Panorama_(freddy2001).jpg
+wadi-rum.jpg — Faraheed, CC BY-SA 4.0
+  https://commons.wikimedia.org/wiki/File:Night_Panorama_in_Wadi_Rum.jpg
+cabin-787.jpg (and images/cabin-787-poster.jpg, a crop of it) — Masakazu Matsumoto, CC BY 2.0
+  https://commons.wikimedia.org/wiki/File:ANA_Boeing_787-8_Dreamliner_cabin_panorama.jpg
+  ANA Boeing 787-8 (JA801A) economy cabin. Resized to 4096 × 2048; the poster is
+  cropped. Credited under the seat picker's 360° view.
+
+Demo hotel photos (frontend/public/images/hotels/), from Wikimedia Commons:
+- hotels/room-01.jpg: "Hotel Room Interior 2026-10-13 2.jpg" by Yelderberry (talk), CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hotel_Room_Interior_2026-10-13_2.jpg
+- hotels/room-02.jpg: "Abraj Suites Hotel suite bedroom, Doha.jpg" by Abraj Hotels &amp; Real Estate, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Abraj_Suites_Hotel_suite_bedroom,_Doha.jpg
+- hotels/room-03.jpg: "Amber Suite Bedroom (5762600321).jpg" by Pan Pacific, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Amber_Suite_Bedroom_(5762600321).jpg
+- hotels/room-04.jpg: "Bayview Suite Bedroom (5763124750).jpg" by Pan Pacific, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Bayview_Suite_Bedroom_(5763124750).jpg
+- hotels/room-05.jpg: "Canopy bed of Amantaka Suite in Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg" by Basile Morin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Canopy_bed_of_Amantaka_Suite_in_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg
+- hotels/room-06.jpg: "Deluxe Suite Bedroom (5547903570).jpg" by Matt @ PEK from Taipei, Taiwan, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/File:Deluxe_Suite_Bedroom_(5547903570).jpg
+- hotels/room-07.jpg: "Hotel-suite-bedroom.jpg" by Derek Jensen (Tysto), Public domain, https://commons.wikimedia.org/wiki/File:Hotel-suite-bedroom.jpg
+- hotels/room-08.jpg: "Residence Suite Bedroom (5763154476).jpg" by Pan Pacific, CC BY 2.0, https://commons.wikimedia.org/wiki/File:Residence_Suite_Bedroom_(5763154476).jpg
+- hotels/room-09.jpg: "Suite Bedroom at Beaufort Sukhothai Hotel.jpg" by Mugimeshi, CC BY 3.0, https://commons.wikimedia.org/wiki/File:Suite_Bedroom_at_Beaufort_Sukhothai_Hotel.jpg
+- hotels/area-01.jpg: "Thiranagama Sri Lanka Riff Hotel 5-star resort Suite bedroom.jpg" by Xandrium, CC0, https://commons.wikimedia.org/wiki/File:Thiranagama_Sri_Lanka_Riff_Hotel_5-star_resort_Suite_bedroom.jpg
+- hotels/area-02.jpg: "Entrance lobby of Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg" by Basile Morin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Entrance_lobby_of_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg
+- hotels/area-03.jpg: "Lobby hall with couches and chandelier at The Fullerton Bay Hotel Singapore.jpg" by Basile Morin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Lobby_hall_with_couches_and_chandelier_at_The_Fullerton_Bay_Hotel_Singapore.jpg
+- hotels/area-04.jpg: "Montien Hotel, Si Lom, Bangkok (2022) - lobby interior.jpg" by Chainwit., CC BY 4.0, https://commons.wikimedia.org/wiki/File:Montien_Hotel,_Si_Lom,_Bangkok_(2022)_-_lobby_interior.jpg
+- hotels/area-05.jpg: "Reception lounge at Amantaka luxury Resort & Hotel at blue hour in Luang Prabang Laos.jpg" by Basile Morin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Reception_lounge_at_Amantaka_luxury_Resort_%26_Hotel_at_blue_hour_in_Luang_Prabang_Laos.jpg
+- hotels/area-06.jpg: "Hotel Swimming Pool.jpg" by Princessor2022, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Hotel_Swimming_Pool.jpg
+- hotels/area-07.jpg: "Lutania Beach Hotel Swimming Pool Kolympia Rhodes 10 September 2019.jpg" by Pjotr Mahhonin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Lutania_Beach_Hotel_Swimming_Pool_Kolympia_Rhodes_10_September_2019.jpg
+- hotels/area-08.jpg: "Swimming pool and main building of Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg" by Basile Morin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Swimming_pool_and_main_building_of_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg
+- hotels/area-09.jpg: "Swimming pool and terrasse of Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg" by Basile Morin, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Swimming_pool_and_terrasse_of_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg
+- hotels/area-10.jpg: "Swimming pool at Hotel Terra Barichara.jpg" by Bernard Gagnon, CC BY-SA 4.0, https://commons.wikimedia.org/wiki/File:Swimming_pool_at_Hotel_Terra_Barichara.jpg
