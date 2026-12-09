@@ -1,25 +1,11 @@
 "use client";
 
+import { AirportTime } from "@/components/flights/airport-time";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { airlineApi, Flight } from "@/lib/moderators";
 import { ApiError } from "@/lib/api";
 import { Badge, EmptyState, Notice, Pagination, Skeleton, Table } from "@/components/ui";
-
-function formatDateTime(iso: string) {
-  try {
-    const d = new Date(iso);
-    return d.toLocaleString(undefined, {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return iso;
-  }
-}
 
 export default function AirlineFlightsPage() {
   const [page, setPage] = useState(1);
@@ -106,8 +92,8 @@ export default function AirlineFlightsPage() {
                       <code>{flight.departureAirport}</code> &rarr;{" "}
                       <code>{flight.arrivalAirport}</code>
                     </td>
-                    <td>{formatDateTime(flight.departureTimeUtc)}</td>
-                    <td>{formatDateTime(flight.arrivalTimeUtc)}</td>
+                    <td><AirportTime iso={flight.departureTimeUtc} airport={flight.departureAirport} /></td>
+                    <td><AirportTime iso={flight.arrivalTimeUtc} airport={flight.arrivalAirport} /></td>
                     <td style={{ fontSize: "0.85rem" }}>
                       {cabinsSummary || "None"}
                     </td>

@@ -390,6 +390,27 @@ export default function HotelProfilePage() {
             })}
           </div>
 
+          {/* Amenities outside the standard list (custom ones or older data) stay visible and removable. */}
+          {amenities.some((a) => !COMMON_AMENITIES.includes(a)) && (
+            <ul className="hotel-amenity-list" aria-label="Other amenities" style={{ marginBottom: "16px" }}>
+              {amenities
+                .filter((a) => !COMMON_AMENITIES.includes(a))
+                .map((amenity) => (
+                  <li key={amenity}>
+                    {amenity}{" "}
+                    <button
+                      type="button"
+                      className="link-button"
+                      aria-label={`Remove ${amenity}`}
+                      onClick={() => toggleAmenity(amenity)}
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          )}
+
           <div style={{ display: "flex", gap: "8px", alignItems: "flex-end", marginBottom: "20px" }}>
             <div style={{ flex: 1 }}>
               <FormField

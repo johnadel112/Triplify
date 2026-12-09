@@ -53,8 +53,11 @@ export class HotelBookingsController {
   @Get(':id')
   @ApiOperation({ summary: 'HTL-20: reservation details (owner, or moderator of the hotel)' })
   @ApiNotFoundResponse({ description: 'BOOKING_NOT_FOUND' })
-  get(@CurrentUser() actor: Principal, @Param('id', ObjectIdPipe) id: string) {
-    return this.bookings.getOne(actor, id);
+  async get(@CurrentUser() actor: Principal, @Param('id', ObjectIdPipe) id: string) {
+    const booking = await this.bookings.getOne(actor, id);
+    // HTL-23: the traveler sees their own review of the stay (moderators get null).
+    const review = actor.role === UserRole.USER ? await this.reviews.mineForBooking(actor, id) : null;
+    return { ...booking, review };
   }
 
   @Post(':id/confirm')

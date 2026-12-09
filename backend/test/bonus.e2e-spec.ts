@@ -153,7 +153,7 @@ describe('Bonus APIs on disposable MongoDB; SMTP delivery captured locally', () 
     process.env.FRONTEND_URL = 'http://localhost:5173';
     process.env.COOKIE_SECURE = 'false';
     process.env.MAIL_MODE = 'disabled';
-    const { AppModule } = await import('../src/app.module');
+    const { AppModule } = await import('../src/app.module.js');
     const module = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(MailTransport)
       .useValue(transport)
@@ -238,6 +238,9 @@ describe('Bonus APIs on disposable MongoDB; SMTP delivery captured locally', () 
       expect(served.headers['cache-control']).toBe('private, no-store');
       expect(served.body).toEqual(png);
       await model<BlogPost>(BlogPost.name).updateOne({ _id: post.body.id }, { hidden: true });
+      // The author's own list says the post was hidden instead of showing it as live.
+      const mine = await get('/blog/posts/mine?page=1').expect(200);
+      expect(mine.body.items.find((p: { id: string }) => p.id === post.body.id)).toMatchObject({ status: 'PUBLISHED', hidden: true });
       provider.mockClear();
       await get(url, []).expect(404);
       expect(provider).not.toHaveBeenCalled();

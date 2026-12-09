@@ -36,7 +36,7 @@ export default function HomePage() {
       {/* Everything below the hero shares one continuous dusk background. */}
       <div className="home-dusk">
         <div className="container search-container" id="booking">
-          <SearchEntry flightHref="/flights" />
+          <SearchEntry flightHref="/flights" hotelHref="/hotels" />
         </div>
         <section
           className="container destination-section"

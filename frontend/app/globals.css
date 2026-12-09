@@ -4524,3 +4524,11 @@ body:has(.dusk-theme) {
     order: 3;
   }
 }
+
+/* Stay review on the hotel reservation page (HTL-23). */
+.hotel-review-reply {
+  margin-top: 6px;
+  padding-left: 12px;
+  border-left: 2px solid var(--champagne);
+  color: var(--ink-soft);
+}

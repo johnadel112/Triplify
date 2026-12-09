@@ -1,5 +1,6 @@
 "use client";
 
+import { AirportTime } from "@/components/flights/airport-time";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -259,8 +260,8 @@ function FlightBookingDetailContent() {
                   <span className="badge">{formatCabinLabel(leg.cabinClass)}</span>
                 </div>
                 <p className="muted-copy">
-                  Departs: {formatDateTime(leg.departureTime)} &bull; Arrives:{" "}
-                  {formatDateTime(leg.arrivalTime)}
+                  Departs: <AirportTime iso={leg.departureTime} airport={leg.departureAirport} /> &bull; Arrives:{" "}
+                  <AirportTime iso={leg.arrivalTime} airport={leg.arrivalAirport} />
                 </p>
                 <p className="muted-copy">
                   Fare: {formatMoney(leg.farePerSeat, booking.currency)} / seat

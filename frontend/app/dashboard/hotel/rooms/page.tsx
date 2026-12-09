@@ -336,7 +336,9 @@ export default function HotelRoomsPage() {
                 value={type}
                 onChange={(e) => setType(e.target.value)}
               >
-                {ROOM_TYPES.map((t) => (
+                {/* Keep a room's existing custom type (the API accepts free text) so saving
+                    another field never silently changes it to the first listed type. */}
+                {(ROOM_TYPES.includes(type) ? ROOM_TYPES : [type, ...ROOM_TYPES]).map((t) => (
                   <option key={t} value={t}>
                     {t.replace(/_/g, " ")}
                   </option>

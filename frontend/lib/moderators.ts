@@ -51,6 +51,9 @@ export interface Flight {
   departureDate?: string;
   departureTimeLocal?: string;
   arrivalTimeLocal?: string;
+  /** FLT-17 details: airport names, zones and local times (GET /flights/:id). */
+  departure?: { airport: string; timeZone?: string; localTime?: string };
+  arrival?: { airport: string; timeZone?: string; localTime?: string };
   cabins: CabinMap;
   extraBaggagePricePerKg?: number;
   cancellationTiers?: FlightCancellationTier[];
@@ -134,8 +137,19 @@ export interface HotelRoom {
   maxOccupancy: number;
   pricePerNight: number;
   active: boolean;
-  availableRanges?: DateRange[];
-  blockedRanges?: DateRange[];
+  /** HTL-04: bookable night ranges, as the backend stores them. */
+  availability?: DateRange[];
+  /** HTL-06: blocked night ranges, as the backend stores them. */
+  blocked?: DateRange[];
+}
+
+/** HTL-08: one night of a room's status. */
+export interface RoomNightStatus {
+  night: string;
+  status: "AVAILABLE" | "BOOKED" | "BLOCKED" | "NOT_AVAILABLE";
+  bookingId?: string;
+  reference?: string | null;
+  bookingStatus?: string;
 }
 
 export interface HotelReservationGuest {
@@ -335,6 +349,23 @@ export const hotelApi = {
       `/hotels/${hotelId}/rooms/manage?page=${page}`,
     ),
 
+  /** One room of the moderator's hotel, looked up across every page of the room list. */
+  async findRoom(hotelId: string, roomId: string): Promise<HotelRoom | null> {
+    for (let page = 1; page <= 100; page += 1) {
+      const res = await hotelApi.listRooms(hotelId, page);
+      const found = res.items.find((r) => r._id === roomId);
+      if (found) return found;
+      if (page * res.limit >= res.total) return null;
+    }
+    return null;
+  },
+
+  /** HTL-08: night-by-night status of a room (from inclusive, to exclusive). */
+  roomStatus: (hotelId: string, roomId: string, from: string, to: string) =>
+    apiRequest<{ roomNumber: string; days: RoomNightStatus[] }>(
+      `/hotels/${hotelId}/rooms/${roomId}/status?from=${from}&to=${to}`,
+    ),
+
   createRoom: (
     hotelId: string,
     data: {
@@ -384,7 +415,7 @@ export const hotelApi = {
     roomId: string,
     ranges: DateRange[],
   ) =>
-    apiRequest<{ message: string; availableRanges: DateRange[] }>(
+    apiRequest<HotelRoom>(
       `/hotels/${hotelId}/rooms/${roomId}/availability`,
       {
         method: "PUT",
@@ -397,7 +428,7 @@ export const hotelApi = {
     roomId: string,
     ranges: DateRange[],
   ) =>
-    apiRequest<{ message: string; blockedRanges: DateRange[] }>(
+    apiRequest<HotelRoom>(
       `/hotels/${hotelId}/rooms/${roomId}/blocked`,
       {
         method: "PUT",

@@ -19,7 +19,7 @@ import {
   Pagination,
   Skeleton,
 } from "@/components/ui";
-import { dateLabel } from "./public";
+import { countLabel, dateLabel } from "./public";
 function ReportForm({
   type,
   id,
@@ -277,8 +277,8 @@ export function PostInteractions({ post }: { post: PublicPost }) {
     <section className="blog-discussion blog-stack">
       <h2>Join the conversation</h2>
       <div className="actions">
-        <span>{likeCount} likes</span>
-        {current?.data && <span>{current.data.total} comments</span>}
+        <span>{countLabel(likeCount, "like")}</span>
+        {current?.data && <span>{countLabel(current.data.total, "comment")}</span>}
         {active && (
           <>
             <button

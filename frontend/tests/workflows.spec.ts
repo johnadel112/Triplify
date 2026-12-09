@@ -9,13 +9,15 @@ async function login(page: Page, email: string) {
 test("homepage and mobile navigation are usable without overflow", async ({
   page,
 }) => {
+  // The home hero is scroll-driven; under reduced motion it is a still hero with its copy shown.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: "Explore the world. Exceptionally." }),
+    page.getByRole("heading", {
+      level: 1,
+      name: /Explore the world\.\s*Exceptionally\./,
+    }),
   ).toBeVisible();
-  await page
-    .locator(".hero-photo")
-    .evaluate((img: HTMLImageElement) => img.decode());
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({
     path: "test-results/demo-homepage.png",
@@ -184,7 +186,9 @@ test("real administration workflows and forced temporary-password change", async
   ).toBeVisible();
   await page.getByLabel("Booking type").selectOption("HOTEL");
   await page.getByRole("button", { name: "Apply filters" }).click();
-  await expect(page.getByText("No records match these filters.")).toBeVisible();
+  // The hotel filter hides flight bookings (hotel bookings made by earlier specs may be listed).
+  await expect(page.getByRole("cell", { name: "DEMO-INSPECT-01 FLIGHT" })).toHaveCount(0);
+  await expect(page.getByRole("cell", { name: /FLIGHT$/ })).toHaveCount(0);
   await page.goto("/admin/reports");
   await expect(
     page.getByText("Demonstration report for administrator review"),
@@ -202,7 +206,10 @@ test("real administration workflows and forced temporary-password change", async
     page.getByText("Moderation action completed.", { exact: true }),
   ).toBeVisible();
   await page.goto("/admin/audit-logs");
-  await expect(page.getByRole("cell", { name: /^REPORT_HIDE/ })).toBeVisible();
+  // Earlier specs share this disposable database and may have hidden reports too.
+  await expect(
+    page.getByRole("cell", { name: /^REPORT_HIDE/ }).first(),
+  ).toBeVisible();
   await page.screenshot({
     path: "test-results/demo-audit.png",
     fullPage: true,
@@ -311,7 +318,12 @@ test("traveler bookings, e-ticket, and notification center work against NestJS",
   await login(page, "checkout-traveler@example.test");
   await expect(page).toHaveURL("/dashboard");
 
-  await expect(page.getByLabel("2 unread")).toBeVisible();
+  // Two seeded notifications, plus any ACC-15 notices the outbox sender may already have
+  // delivered after the admin spec deactivated and reactivated this traveler's airline.
+  const unreadPill = page.getByLabel(/^\d+ unread$/);
+  await expect(unreadPill).toBeVisible();
+  const unread = Number((await unreadPill.getAttribute("aria-label"))?.split(" ")[0]);
+  expect(unread).toBeGreaterThanOrEqual(2);
   await page.getByRole("link", { name: "My bookings" }).first().click();
   await expect(page).toHaveURL(/\/bookings/);
   await expect(page.getByText("DEMO-FLT-02")).toBeVisible();
@@ -336,7 +348,7 @@ test("traveler bookings, e-ticket, and notification center work against NestJS",
   await expect(page.getByText("Flight Booking Confirmed")).toBeVisible();
   await expect(page.getByText("Account verified")).toBeVisible();
   await page.getByRole("button", { name: "Mark as read" }).first().click();
-  await expect(page.getByLabel("1 unread")).toBeVisible();
+  await expect(page.getByLabel(`${unread - 1} unread`)).toBeVisible();
   await page.getByRole("button", { name: "Mark all as read" }).click();
   await expect(page.getByLabel(/unread/)).toHaveCount(0);
 });

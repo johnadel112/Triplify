@@ -39,7 +39,8 @@ export default function AirlineProfilePage() {
         setName(data.name || "");
         setCode(data.code || "");
         setContactEmail(data.contactEmail || "");
-        setLogoUrl(data.logoUrl || "");
+        // The URL box is only for an external logo link; an uploaded logo is shown, not copied into it.
+        setLogoUrl(isUploadedLogo(data.logoUrl) ? "" : data.logoUrl || "");
         setLoading(false);
       })
       .catch((err) => {
@@ -89,7 +90,7 @@ export default function AirlineProfilePage() {
 
     try {
       const res = await airlineApi.uploadLogo(providerId, logoFile);
-      setLogoUrl(res.logoUrl);
+      setLogoUrl("");
       if (airline) {
         setAirline({ ...airline, logoUrl: res.logoUrl });
       }
@@ -167,7 +168,11 @@ export default function AirlineProfilePage() {
             type="url"
             value={logoUrl}
             onChange={(e) => setLogoUrl(e.target.value)}
-            hint="Public HTTPS link to logo, or upload a file below"
+            hint={
+              isUploadedLogo(airline?.logoUrl)
+                ? "Your uploaded logo is in use. Enter an HTTPS link only to replace it with an external image."
+                : "Public HTTPS link to logo, or upload a file below"
+            }
           />
 
           <button className="button" type="submit" disabled={savingProfile || !providerId}>
@@ -204,4 +209,9 @@ export default function AirlineProfilePage() {
       </div>
     </>
   );
+}
+
+/** Logos uploaded to Triplify are served from our API, not entered as an external URL. */
+function isUploadedLogo(url?: string | null) {
+  return Boolean(url?.startsWith("/api/airlines/media/"));
 }

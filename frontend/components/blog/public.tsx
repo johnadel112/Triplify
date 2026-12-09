@@ -8,6 +8,10 @@ export function dateLabel(value: string | null) {
       }).format(new Date(value))
     : "—";
 }
+/** "1 like", "3 likes": singular or plural count label. */
+export function countLabel(count: number, word: string) {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
 export function safeMedia(url: string) {
   return /^\/api\/blog\/media\/[0-9a-f-]{36}\.(jpg|png)$/i.test(url)
     ? url
@@ -69,7 +73,7 @@ export function PostCard({ post }: { post: PostSummary }) {
       <p>{post.excerpt}</p>
       <Tags tags={post.tags} />
       <p className="blog-meta">
-        {post.likeCount} likes · {post.commentCount} comments
+        {countLabel(post.likeCount, "like")} · {countLabel(post.commentCount, "comment")}
       </p>
       <Link className="text-link" href={`/blog/${post.id}`} prefetch={false}>
         Read story

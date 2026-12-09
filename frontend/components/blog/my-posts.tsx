@@ -13,7 +13,7 @@ import {
   Select,
   Skeleton,
 } from "@/components/ui";
-import { dateLabel } from "./public";
+import { countLabel, dateLabel } from "./public";
 export function MyPosts() {
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<PostStatus | "">("");
@@ -82,11 +82,17 @@ export function MyPosts() {
           <div className="blog-stack">
             {resource.data.items.map((post) => (
               <article className="blog-card" key={post.id}>
-                <Badge>{post.status === "DRAFT" ? "Draft" : "Published"}</Badge>
+                <Badge>
+                  {post.status === "DRAFT"
+                    ? "Draft"
+                    : post.hidden
+                      ? "Hidden by a moderator"
+                      : "Published"}
+                </Badge>
                 <h3>{post.title}</h3>
                 <p>
-                  {dateLabel(post.createdAt)} · {post.likeCount} likes ·{" "}
-                  {post.commentCount} comments
+                  {dateLabel(post.createdAt)} · {countLabel(post.likeCount, "like")} ·{" "}
+                  {countLabel(post.commentCount, "comment")}
                 </p>
                 <div className="actions">
                   <Link
@@ -95,7 +101,7 @@ export function MyPosts() {
                   >
                     Edit
                   </Link>
-                  {post.status === "PUBLISHED" && (
+                  {post.status === "PUBLISHED" && !post.hidden && (
                     <Link
                       className="text-link"
                       href={`/blog/${post.id}`}

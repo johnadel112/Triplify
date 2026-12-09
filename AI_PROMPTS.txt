@@ -524,3 +524,45 @@ could not be refreshed. Formatting helpers have unit tests. Checked in the
 browser at desktop and phone widths, including an empty itinerary, then
 verified with typecheck, lint and the unit tests.
 ================================================
+Date: 2026-12-09
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: GEN-06, FLT-05, FLT-06, FLT-25, HTL-08, HTL-23, ITN-01 to ITN-19, ACC (admin), testing
+Prompt:
+The project is supposed to be done. Run all end-to-end tests and test the
+rest of the website to make sure every feature and its logic is correct,
+create test users where needed, and fix any errors found so the project is
+fully ready to submit.
+How the output was used:
+Ran the backend unit and e2e suites, frontend type-check, lint, unit tests,
+build and the Playwright browser tests, then tested every role by hand on an
+isolated in-memory database with fake test accounts (no shared data touched).
+Fixes made from what was found: the Playwright server started twice; stale
+browser tests after the home and hotel page changes; dependency security
+updates; hotel room calendar read the wrong fields and only the first page;
+custom amenities were invisible; the airline profile save was silently
+blocked by an uploaded logo path; hotel stay reviews were added to the
+booking page; flight times in bookings, checkout and the airline dashboard
+used the viewer's time zone instead of each airport's local time (GEN-06),
+and the airline edit form now opens with the current local times; flight
+holds waiting for payment were missing from My bookings (now listed under
+Upcoming like hotel holds, expired holds under Cancelled & expired) with a
+new e2e test. All suites pass after the fixes.
+================================================
+Date: 2026-12-09
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: BLG (community blog), GEN-09, GEN-10, HTL-05, HTL-06, testing
+Prompt:
+Make sure the project is submit ready before the pull request: check there
+are no conflicts with main and test the blog, hotels and flights fully.
+How the output was used:
+Confirmed the branch has all of main's work. Tested by hand on an isolated
+test database: writing, publishing, liking, commenting, reporting, hiding
+and deleting blog posts; hotel search, room booking, availability blocking,
+the moderator's reservations list and room price changes. Fixed: hidden
+posts were still shown to their author as Published with a dead public link
+(now "Hidden by a moderator", with a backend test); "1 likes"/"1 comments"
+wording; the room edit form silently replaced a room's existing type with
+the first listed type when saving any change. All suites pass.
+================================================

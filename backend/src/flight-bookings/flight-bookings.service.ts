@@ -333,10 +333,16 @@ export class FlightBookingsService {
   async list(userId: string, q: ListBookingsQuery) {
     const now = new Date();
     const owner = new Types.ObjectId(userId);
+    // Same grouping as hotel reservations (HTL-20): live holds waiting for payment sit
+    // under "upcoming" so the traveler can finish checkout; expired holds join "cancelled".
     const filter =
-      q.tab === 'cancelled' ? { userId: owner, status: 'CANCELLED' }
+      q.tab === 'cancelled' ? { userId: owner, status: { $in: ['CANCELLED', 'EXPIRED'] } }
       : q.tab === 'past' ? { userId: owner, status: 'CONFIRMED', lastDeparture: { $lt: now } }
-      : { userId: owner, status: 'CONFIRMED', lastDeparture: { $gte: now } }; // default = upcoming
+      : {
+          userId: owner,
+          lastDeparture: { $gte: now },
+          $or: [{ status: 'CONFIRMED' }, { status: 'PENDING', holdExpiresAt: { $gt: now } }],
+        }; // default = upcoming
     const page = q.page ?? 1;
     const limit = q.limit ?? 10;
     const [items, total] = await Promise.all([

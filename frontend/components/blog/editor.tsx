@@ -309,7 +309,9 @@ export function BlogEditor({ initial }: { initial?: OwnedPost }) {
           Current status:{" "}
           {currentStatus === "DRAFT"
             ? "Draft — only you can access this"
-            : "Published — public visibility also depends on moderation"}
+            : post?.hidden
+              ? "Hidden by a moderator — it no longer appears publicly"
+              : "Published — public visibility also depends on moderation"}
         </p>
       </div>
       <form className="blog-stack" onSubmit={onSubmit} noValidate>

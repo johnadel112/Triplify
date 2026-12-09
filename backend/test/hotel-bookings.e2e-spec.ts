@@ -692,9 +692,11 @@ describe('Hotel bookings & reviews (HTL-16..24, GEN-11) on a real MongoDB replic
       .send({ rating: 4, text: ` ${'Great stay. '.repeat(83)}`.slice(0, 1000) })
       .expect(201);
     expect(created.body).toMatchObject({ rating: 4, hotelId, bookingId: stay.id });
-    expect((await get(`/hotel-bookings/${stay.id}`, traveler.cookies)).body.status).toBe(
-      'COMPLETED',
-    );
+    const details = (await get(`/hotel-bookings/${stay.id}`, traveler.cookies)).body;
+    expect(details.status).toBe('COMPLETED');
+    // HTL-23: the reservation shows the traveler's own review so it can be edited or deleted.
+    expect(details.review).toMatchObject({ id: created.body.id, rating: 4 });
+    expect((await get(`/hotel-bookings/${upcoming.id}`, traveler.cookies)).body.review).toBeNull();
     expect(
       (
         await post(`/hotel-bookings/${stay.id}/review`, traveler.cookies)

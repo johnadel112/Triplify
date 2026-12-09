@@ -3,7 +3,7 @@
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth-provider";
-import { hotelApi, HotelRoom, DateRange } from "@/lib/moderators";
+import { hotelApi, HotelRoom, DateRange, RoomNightStatus } from "@/lib/moderators";
 import { ApiError } from "@/lib/api";
 import { FormField } from "@/components/form-field";
 import { Notice, Skeleton } from "@/components/ui";
@@ -39,14 +39,13 @@ export default function RoomCalendarPage({
     let active = true;
 
     hotelApi
-      .listRooms(providerId, 1)
-      .then((res) => {
+      .findRoom(providerId, roomId)
+      .then((found) => {
         if (!active) return;
-        const found = res.items.find((r) => r._id === roomId);
         if (found) {
           setRoom(found);
-          setAvailRanges(found.availableRanges || []);
-          setBlockedRanges(found.blockedRanges || []);
+          setAvailRanges(found.availability ?? []);
+          setBlockedRanges(found.blocked ?? []);
         } else {
           setLoadError("Room not found in this hotel.");
         }
@@ -97,7 +96,7 @@ export default function RoomCalendarPage({
 
     try {
       const res = await hotelApi.replaceAvailability(providerId, roomId, availRanges);
-      setAvailRanges(res.availableRanges || availRanges);
+      setAvailRanges(res.availability ?? availRanges);
       setAvailNotice("Room available date ranges updated successfully.");
       setRevision((r) => r + 1);
     } catch (err) {
@@ -141,7 +140,7 @@ export default function RoomCalendarPage({
 
     try {
       const res = await hotelApi.replaceBlocked(providerId, roomId, blockedRanges);
-      setBlockedRanges(res.blockedRanges || blockedRanges);
+      setBlockedRanges(res.blocked ?? blockedRanges);
       setBlockedNotice("Room blocked date ranges updated successfully.");
       setRevision((r) => r + 1);
     } catch (err) {
@@ -186,7 +185,7 @@ export default function RoomCalendarPage({
 
           {availRanges.length === 0 ? (
             <p style={{ fontStyle: "italic", color: "var(--muted)", margin: "0 0 16px" }}>
-              No custom availability ranges defined (room availability defaults to always bookable unless blocked).
+              No bookable ranges yet: guests cannot book this room until you add at least one range.
             </p>
           ) : (
             <div style={{ display: "grid", gap: "12px", marginBottom: "16px" }}>
@@ -318,7 +317,76 @@ export default function RoomCalendarPage({
             </button>
           </div>
         </form>
+
+        {providerId && <RoomStatusView hotelId={providerId} roomId={roomId} revision={revision} />}
       </div>
     </>
+  );
+}
+
+const STATUS_LABEL: Record<RoomNightStatus["status"], string> = {
+  AVAILABLE: "Available",
+  BOOKED: "Booked",
+  BLOCKED: "Blocked",
+  NOT_AVAILABLE: "Not bookable",
+};
+
+/** HTL-08: each night of a chosen range as Available, Booked (with reference) or Blocked. */
+function RoomStatusView({ hotelId, roomId, revision }: { hotelId: string; roomId: string; revision: number }) {
+  const [from, setFrom] = useState(() => new Date().toISOString().slice(0, 10));
+  const [to, setTo] = useState(() => new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10));
+  const [result, setResult] = useState<{ key: string; days?: RoomNightStatus[]; error?: string }>({ key: "" });
+  const key = `${from}|${to}|${revision}`;
+  const valid = Boolean(from && to && from < to);
+
+  useEffect(() => {
+    if (!valid) return;
+    let active = true;
+    hotelApi.roomStatus(hotelId, roomId, from, to).then(
+      (res) => active && setResult({ key, days: res.days }),
+      (err: unknown) =>
+        active && setResult({ key, error: err instanceof ApiError ? err.message : "Failed to load room status." }),
+    );
+    return () => {
+      active = false;
+    };
+  }, [hotelId, roomId, from, to, key, valid]);
+
+  return (
+    <section className="settings-form" aria-labelledby="room-status-heading">
+      <h2 id="room-status-heading">Room status by night</h2>
+      <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+        <FormField label="From" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        <FormField label="To (exclusive)" type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
+      </div>
+      {!valid ? (
+        <p className="field-hint">Choose a start date before the end date (up to 30 nights).</p>
+      ) : result.key !== key ? (
+        <Skeleton />
+      ) : result.error ? (
+        <Notice error>{result.error}</Notice>
+      ) : (
+        <div className="table-wrap" role="region" aria-label="Room status by night" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Night</th>
+                <th scope="col">Status</th>
+                <th scope="col">Reservation</th>
+              </tr>
+            </thead>
+            <tbody>
+              {result.days?.map((day) => (
+                <tr key={day.night}>
+                  <th scope="row">{day.night}</th>
+                  <td>{STATUS_LABEL[day.status]}</td>
+                  <td>{day.status === "BOOKED" ? day.reference ?? `Held (${day.bookingStatus?.toLowerCase().replace("_", " ")})` : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }

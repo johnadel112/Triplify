@@ -10,6 +10,7 @@ import {
   StatusBadge,
 } from "@/components/booking-status-badge";
 import { CancelBookingDialog } from "@/components/cancel-booking-dialog";
+import { StayReview } from "@/components/hotels/stay-review";
 import { Breadcrumbs, Notice, Skeleton, Toast } from "@/components/ui";
 import {
   bookingsApi,
@@ -322,6 +323,15 @@ function HotelBookingDetailContent() {
             </ul>
           )}
         </section>
+
+        {booking.status === "COMPLETED" && (
+          <StayReview
+            key={booking.review?.id ?? "new"}
+            bookingId={booking.id}
+            review={booking.review ?? null}
+            onChanged={reloadDetails}
+          />
+        )}
 
         {booking.status === "CANCELLED" && booking.cancellation && (
           <section className="card-panel">

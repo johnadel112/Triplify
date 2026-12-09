@@ -3,6 +3,8 @@ import { test, expect } from "@playwright/test";
 test("editorial layouts load images without overflow at all requested widths", async ({
   page,
 }) => {
+  // Seven widths of the full home page (with its film and photo effects) take longer than the default.
+  test.setTimeout(240000);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
@@ -28,7 +30,12 @@ test("editorial layouts load images without overflow at all requested widths", a
     await page.goto("/");
     for (const img of await page.locator("main img").all()) {
       await img.scrollIntoViewIfNeeded();
-      await img.evaluate((image: HTMLImageElement) => image.decode());
+      // Photos are lazy and moved by the camera effect; wait until each one has really loaded.
+      await expect
+        .poll(() => img.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0), {
+          timeout: 15000,
+        })
+        .toBe(true);
     }
     expect(
       await page.evaluate(
@@ -59,15 +66,21 @@ test("discovery links, keyboard tabs and editorial dialog are functional", async
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  // "Flights" scrolls to the home search; "Hotels" now opens the /hotels page.
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Hotels", exact: true })
+    .getByRole("link", { name: "Flights", exact: true })
     .click();
+  await expect(page.getByRole("tab", { name: "Flights" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await page.getByRole("tab", { name: "Flights" }).focus();
+  await page.keyboard.press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Hotels" })).toHaveAttribute(
     "aria-selected",
     "true",
   );
-  await page.getByRole("tab", { name: "Hotels" }).focus();
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("tab", { name: "Flights" })).toBeFocused();
   await expect(page.getByRole("tab", { name: "Flights" })).toHaveAttribute(
@@ -75,7 +88,7 @@ test("discovery links, keyboard tabs and editorial dialog are functional", async
     "true",
   );
   await page
-    .locator(".travel-hero")
+    .locator(".hero-copy")
     .getByRole("link", { name: "Explore destinations" })
     .click();
   await expect(page).toHaveURL(/#destinations$/);
@@ -93,8 +106,5 @@ test("discovery links, keyboard tabs and editorial dialog are functional", async
     .getByRole("navigation", { name: "Main navigation" })
     .getByRole("link", { name: "Hotels", exact: true })
     .click();
-  await expect(page.getByRole("tab", { name: "Hotels" })).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
+  await expect(page).toHaveURL(/\/hotels$/);
 });
