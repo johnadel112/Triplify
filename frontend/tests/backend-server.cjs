@@ -264,6 +264,144 @@ async function main() {
       read: false,
     },
   ]);
+  // Bonus features (tests/bonus-features.spec.ts) use their own accounts and
+  // records so they never change data the other specs rely on.
+  await model("User").create([
+    {
+      name: "Demo Airline Moderator",
+      email: "airline-mod@example.test",
+      passwordHash,
+      role: "AIRLINE_MODERATOR",
+      providerId: "000000000000000000000201",
+      providerType: "AIRLINE",
+    },
+    {
+      name: "Demo Hotel Moderator",
+      email: "hotel-mod@example.test",
+      passwordHash,
+      role: "HOTEL_MODERATOR",
+      providerId: hotel._id,
+      providerType: "HOTEL",
+    },
+  ]);
+  const bonusTraveler = await model("User").create({
+    _id: "000000000000000000000103",
+    name: "Bonus Traveler",
+    email: "bonus-traveler@example.test",
+    passwordHash,
+    role: "USER",
+  });
+  // FLT-28: a flight without bookings, so its seat maps can still change.
+  await model("Flight").create({
+    _id: "000000000000000000000301",
+    airlineId: "000000000000000000000201",
+    flightNumber: "DX301",
+    departureAirport: "CAI",
+    arrivalAirport: "ATH",
+    departureTimeUtc: new Date("2027-08-01T08:00:00Z"),
+    arrivalTimeUtc: new Date("2027-08-01T10:00:00Z"),
+    departureDate: "2027-08-01",
+    cabins: {
+      business: { seatCount: 4, price: 600 },
+      economy: { seatCount: 12, price: 200 },
+    },
+    currency: "USD",
+  });
+  // FLT-27: a confirmed booking and a same-route, same-fare alternative two days later.
+  const changeFlights = [];
+  for (const [flightNumber, dep, arr] of [
+    ["DX121", "2027-07-01T09:00:00Z", "2027-07-01T13:20:00Z"],
+    ["DX122", "2027-07-03T09:00:00Z", "2027-07-03T13:20:00Z"],
+  ]) {
+    changeFlights.push(
+      await model("Flight").create({
+        airlineId: "000000000000000000000201",
+        flightNumber,
+        departureAirport: "CAI",
+        arrivalAirport: "FRA",
+        departureTimeUtc: new Date(dep),
+        arrivalTimeUtc: new Date(arr),
+        departureDate: dep.slice(0, 10),
+        cabins: { economy: { seatCount: 40, price: 220, freeBags: 1, maxBagWeightKg: 23 } },
+        currency: "USD",
+      }),
+    );
+  }
+  await model("FlightBooking").create({
+    userId: bonusTraveler._id,
+    reference: "DEMO-CHANGE-01",
+    status: "CONFIRMED",
+    legs: [
+      {
+        flightId: changeFlights[0]._id,
+        flightNumber: "DX121",
+        cabinClass: "economy",
+        departureAirport: "CAI",
+        arrivalAirport: "FRA",
+        departureTime: changeFlights[0].departureTimeUtc,
+        arrivalTime: changeFlights[0].arrivalTimeUtc,
+        farePerSeat: 220,
+        baggageCost: 0,
+        legTotal: 220,
+      },
+    ],
+    passengers: [
+      {
+        firstName: "Bonus",
+        lastName: "Traveler",
+        dateOfBirth: new Date("1995-05-05T00:00:00Z"),
+        passportNumber: "B7654321",
+        type: "adult",
+        extraBaggageKg: 0,
+        extraBags: 0,
+      },
+    ],
+    seatCount: 1,
+    currency: "USD",
+    totalPrice: 220,
+    firstDeparture: changeFlights[0].departureTimeUtc,
+    lastDeparture: changeFlights[0].departureTimeUtc,
+    cancellationPolicy: [{ hoursBeforeDeparture: 48, refundPercentage: 100 }],
+    baggagePolicy: {
+      extraBagPrice: 30,
+      maxExtraBagsPerPassenger: 2,
+      legs: [{ flightId: String(changeFlights[0]._id), cabinClass: "economy", freeBags: 1, maxBagWeightKg: 23 }],
+    },
+    confirmedAt: new Date(),
+  });
+  // ITN-27, BLG-13: a private and a public itinerary for the bonus traveler.
+  await model("Itinerary").create([
+    {
+      userId: bonusTraveler._id,
+      title: "Bonus private trip",
+      countries: ["DE"],
+      startDate: "2027-07-01",
+      isPublic: false,
+      days: [{ dayNumber: 1, date: "2027-07-01", cityCode: "FRA", cityName: "Frankfurt" }],
+    },
+    {
+      userId: bonusTraveler._id,
+      title: "Bonus public Frankfurt weekend",
+      countries: ["DE"],
+      startDate: "2027-07-01",
+      isPublic: true,
+      days: [{ dayNumber: 1, date: "2027-07-01", cityCode: "FRA", cityName: "Frankfurt" }],
+    },
+  ]);
+  await model("BlogPost").create({
+    authorId: bonusTraveler._id,
+    title: "Bonus Frankfurt story",
+    body: "A weekend by the Main river.",
+    status: "PUBLISHED",
+  });
+  // HTL-26: a guest review of the hotel the hotel moderator manages.
+  await model("Review").create({
+    bookingId: "000000000000000000000901",
+    hotelId: hotel._id,
+    userId: bonusTraveler._id,
+    rating: 4,
+    text: "Lovely Nile view, slow check-in.",
+  });
   const port = Number(process.env.TRIPLIFY_E2E_API_PORT ?? 3000);
   await app.listen(port, "127.0.0.1");
   process.stdout.write(`Disposable Nest API ready on ${port}\n`);

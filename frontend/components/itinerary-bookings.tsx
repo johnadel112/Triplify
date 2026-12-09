@@ -170,7 +170,7 @@ export function ItineraryBookings({ itineraryId }: { itineraryId: string }) {
                     )}
                     <button
                       type="button"
-                      className="button button-small danger-button"
+                      className="danger-button"
                       onClick={() => {
                         setDetachError("");
                         setDetaching(item);

@@ -231,7 +231,7 @@ function ReviewItem({
             <button type="button" className="button button-light button-small" onClick={startEditing}>
               Edit reply
             </button>
-            <button type="button" className="button button-small danger-button" onClick={onDelete}>
+            <button type="button" className="danger-button" onClick={onDelete}>
               Delete reply
             </button>
           </div>
