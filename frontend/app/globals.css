@@ -4702,3 +4702,42 @@ dialog.wide-dialog {
 @media (max-width: 640px) {
   .seat-map-generate { grid-template-columns: 1fr 1fr; }
 }
+
+/* HTL-26: hotel moderator review replies */
+.review-summary { color: var(--ink-soft); margin: 0 0 1rem; }
+.review-summary strong { font-size: 1.5rem; color: inherit; margin-right: 4px; }
+.moderator-reviews {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.moderator-review {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 8px);
+  padding: 18px;
+  display: grid;
+  gap: 8px;
+}
+.moderator-review header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+.moderator-review header time { margin-left: auto; color: var(--ink-soft); font-size: 0.85rem; }
+.moderator-review p { margin: 0; white-space: pre-line; }
+.review-stars { color: #9a7644; letter-spacing: 1px; }
+.review-stars-empty { opacity: 0.25; }
+.review-reply {
+  border-left: 3px solid var(--line);
+  padding: 4px 0 4px 14px;
+  display: grid;
+  gap: 6px;
+}
+.review-reply-form { display: grid; gap: 6px; }
+.review-reply-form .field-hint { margin: 0; text-align: right; }
+.review-reply-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dusk-theme .moderator-review { background: transparent; }

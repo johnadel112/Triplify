@@ -7,6 +7,7 @@ export const hotelLinks = [
   ["/dashboard/hotel/rooms", "Rooms & availability"],
   ["/dashboard/hotel/policies", "Check-in & cancellation"],
   ["/dashboard/hotel/reservations", "Guest reservations"],
+  ["/dashboard/hotel/reviews", "Guest reviews"],
 ] as const;
 
 export function HotelNav() {
