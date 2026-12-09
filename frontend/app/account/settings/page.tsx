@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth-provider";
 import { ApiError } from "@/lib/api";
 import { ConfirmDialog } from "@/components/ui";
+import { EmailPreferences } from "@/components/email-preferences";
 export default function SettingsPage() {
   const { user, deactivate } = useAuth();
   const router = useRouter();
@@ -36,6 +37,7 @@ export default function SettingsPage() {
         <h2>Manage your account</h2>
         <p>Choose how you use Triplify.</p>
       </div>
+      <EmailPreferences />
       {user.role === "USER" ? (
         <section className="danger-zone">
           <h3>Deactivate account</h3>
