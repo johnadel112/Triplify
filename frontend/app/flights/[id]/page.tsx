@@ -1,89 +1,58 @@
-"use client";
-
-import { FavouriteButton } from "@/components/favourite-button";
-import { Suspense, useEffect, useState } from "react";
-import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
-import { Breadcrumbs, EmptyState, Notice, Skeleton, Table } from "@/components/ui";
-import { ApiError } from "@/lib/api";
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { FlightActions } from "@/components/flights/flight-actions";
+import { Breadcrumbs, EmptyState, Table } from "@/components/ui";
 import { formatCabinLabel, formatMoney } from "@/lib/bookings";
 import {
-  criteriaToQuery,
   dayOffset,
   describeRefundTiers,
   formatDuration,
-  flightsApi,
   formatLocalTime,
-  parseCriteria,
   type FlightDetails,
   type RefundTier,
 } from "@/lib/flights";
+import { getFlightDetails, OBJECT_ID, PublicApiError } from "@/lib/public-server";
 
+// Dynamic server rendering: seats remaining and flight status change with
+// every booking, so the flight is fetched fresh on each request. Only the
+// search-aware action bar (back to results, book) runs in the browser.
 export const dynamic = "force-dynamic";
 
-function FlightDetailsContent() {
-  const { id } = useParams<{ id: string }>();
-  const params = useSearchParams();
-  const criteria = parseCriteria(new URLSearchParams(params.toString()));
-  const [state, setState] = useState<{ id: string; flight?: FlightDetails; error?: string }>({ id: "" });
+type Props = { params: Promise<{ id: string }> };
 
-  useEffect(() => {
-    const controller = new AbortController();
-    flightsApi.details(id, controller.signal).then(
-      (flight) => {
-        if (!controller.signal.aborted) setState({ id, flight });
-      },
-      (error: unknown) => {
-        if (!controller.signal.aborted)
-          setState({
-            id,
-            error:
-              error instanceof ApiError && error.status === 404
-                ? "This flight is no longer available."
-                : error instanceof ApiError
-                  ? error.message
-                  : "Could not load this flight.",
-          });
-      },
-    );
-    return () => controller.abort();
-  }, [id]);
+async function load(params: Props["params"]) {
+  const { id } = await params;
+  if (!OBJECT_ID.test(id)) notFound();
+  try {
+    return await getFlightDetails(id);
+  } catch (e) {
+    if (e instanceof PublicApiError && e.status === 404) notFound();
+    throw e;
+  }
+}
 
-  const loading = state.id !== id;
-  const flight = state.id === id ? state.flight : undefined;
-  const backHref = criteria.origin ? `/flights?${criteriaToQuery(criteria)}` : "/flights";
+export async function generateMetadata({ params }: Props) {
+  const flight = await load(params);
+  const from = flight.departure.city ? cityLabel(flight.departure.city) : flight.departureAirport;
+  const to = flight.arrival.city ? cityLabel(flight.arrival.city) : flight.arrivalAirport;
+  const title = `${from} to ${to} · ${flight.flightNumber}`;
+  const description = `${flight.airline?.name ?? "Flight"} ${flight.flightNumber} from ${flight.departureAirport} to ${flight.arrivalAirport} on ${flight.departureDate}: ${formatDuration(flight.durationMinutes)} non-stop. Cabins, seats left, baggage and cancellation rules.`;
+  return { title, description, openGraph: { title, description } };
+}
 
-  // A one-way booking of this flight, keeping the passengers and cabin from the search.
-  const bookHref = flight
-    ? `/flights/book?${criteriaToQuery({
-        ...criteria,
-        origin: flight.departureAirport,
-        destination: flight.arrivalAirport,
-        date: flight.departureDate,
-        returnDate: undefined,
-        page: 1,
-        sortBy: "price",
-        minPrice: undefined,
-        maxPrice: undefined,
-      })}&out=${flight._id}`
-    : "";
-  const searchedCabin = flight?.cabinDetails.find((c) => c.cabinClass === criteria.cabinClass);
-
+export default async function FlightDetailsPage({ params }: Props) {
+  const flight = await load(params);
   return (
     <div className="dusk-theme flights-page">
       <div className="container page-space">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
-            { label: "Flights", href: backHref },
-            { label: flight ? flight.flightNumber : "Flight details" },
+            { label: "Flights", href: "/flights" },
+            { label: flight.flightNumber },
           ]}
         />
-        {loading && <Skeleton />}
-        <Notice error>{state.id === id ? state.error : undefined}</Notice>
 
-        {flight && (
-          <>
             <span className="section-kicker">FLIGHT DETAILS</span>
             <div className="page-header-row">
               <div>
@@ -97,23 +66,9 @@ function FlightDetailsContent() {
                   {formatDuration(flight.durationMinutes)} non-stop
                 </p>
               </div>
-              <div className="actions">
-                <FavouriteButton type="FLIGHT" targetId={id} title={`Flight ${flight.flightNumber}`} />
-                <Link href={backHref} className="button button-light">
-                  Back to results
-                </Link>
-                {searchedCabin && searchedCabin.seatsRemaining >= criteria.adults + criteria.children ? (
-                  <Link href={bookHref} className="button">
-                    Book {formatCabinLabel(criteria.cabinClass)}
-                  </Link>
-                ) : (
-                  <span className="field-hint">
-                    {searchedCabin
-                      ? `Only ${searchedCabin.seatsRemaining} ${formatCabinLabel(criteria.cabinClass)} seats left.`
-                      : `${formatCabinLabel(criteria.cabinClass)} is not sold on this flight.`}
-                  </span>
-                )}
-              </div>
+              <Suspense fallback={<div className="actions" />}>
+                <FlightActions flight={flight} />
+              </Suspense>
             </div>
 
             <section className="card-panel flight-schedule" aria-labelledby="schedule-heading">
@@ -155,7 +110,7 @@ function FlightDetailsContent() {
                   </thead>
                   <tbody>
                     {flight.cabinDetails.map((cabin) => (
-                      <tr key={cabin.cabinClass} aria-current={cabin.cabinClass === criteria.cabinClass ? "true" : undefined}>
+                      <tr key={cabin.cabinClass}>
                         <th scope="row">{formatCabinLabel(cabin.cabinClass)}</th>
                         <td>{formatMoney(cabin.price)}</td>
                         <td>{cabin.seatsRemaining}</td>
@@ -194,8 +149,6 @@ function FlightDetailsContent() {
                 <CancellationTiers flight={flight} />
               </section>
             </div>
-          </>
-        )}
       </div>
     </div>
   );
@@ -249,10 +202,3 @@ function cityLabel(city: string) {
   return city.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-export default function FlightDetailsPage() {
-  return (
-    <Suspense fallback={<Skeleton />}>
-      <FlightDetailsContent />
-    </Suspense>
-  );
-}

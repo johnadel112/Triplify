@@ -10,9 +10,10 @@ export class PublicBlogError extends Error {
     );
   }
 }
-export async function publicBlogRequest<T>(path: string): Promise<T> {
+/** `revalidate` seconds caches the response for ISR pages; omit it for fresh data. */
+export async function publicBlogRequest<T>(path: string, revalidate?: number): Promise<T> {
   const response = await fetch(`${backendUrl()}/api${path}`, {
-    cache: "no-store",
+    ...(revalidate ? { next: { revalidate } } : { cache: "no-store" as const }),
     signal: AbortSignal.timeout(20000),
     headers: { Accept: "application/json" },
   });
@@ -39,10 +40,11 @@ export function publicQuery(filters: {
 export const publicBlog = {
   list: (filters: { q?: string; tag?: string; page?: number }) =>
     publicBlogRequest<Page<PostSummary>>(`/blog/posts${publicQuery(filters)}`),
-  post: (id: string) =>
-    publicBlogRequest<PublicPost>(`/blog/posts/${encodeURIComponent(id)}`),
-  author: (id: string, page: number) =>
+  post: (id: string, revalidate?: number) =>
+    publicBlogRequest<PublicPost>(`/blog/posts/${encodeURIComponent(id)}`, revalidate),
+  author: (id: string, page: number, revalidate?: number) =>
     publicBlogRequest<AuthorPage>(
       `/blog/authors/${encodeURIComponent(id)}${publicQuery({ page })}`,
+      revalidate,
     ),
 };
