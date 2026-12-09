@@ -51,6 +51,9 @@ export interface Flight {
   departureDate?: string;
   departureTimeLocal?: string;
   arrivalTimeLocal?: string;
+  /** FLT-17 details: airport names, zones and local times (GET /flights/:id). */
+  departure?: { airport: string; timeZone?: string; localTime?: string };
+  arrival?: { airport: string; timeZone?: string; localTime?: string };
   cabins: CabinMap;
   extraBaggagePricePerKg?: number;
   cancellationTiers?: FlightCancellationTier[];

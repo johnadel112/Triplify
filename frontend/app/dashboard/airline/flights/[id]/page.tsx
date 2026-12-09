@@ -21,21 +21,6 @@ import {
   Table,
 } from "@/components/ui";
 
-function formatDateTime(iso: string) {
-  try {
-    const d = new Date(iso);
-    return d.toLocaleString(undefined, {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return iso;
-  }
-}
-
 export default function FlightDetailsPage({
   params,
 }: {
@@ -76,8 +61,9 @@ export default function FlightDetailsPage({
       .then((data) => {
         if (!active) return;
         setFlight(data);
-        setDepartureTimeLocal(data.departureTimeLocal || "");
-        setArrivalTimeLocal(data.arrivalTimeLocal || "");
+        // GEN-06: edit in each airport's local time, prefilled from the current schedule.
+        setDepartureTimeLocal(data.departure?.localTime ?? data.departureTimeLocal ?? "");
+        setArrivalTimeLocal(data.arrival?.localTime ?? data.arrivalTimeLocal ?? "");
         setExtraBaggagePricePerKg(data.extraBaggagePricePerKg ?? "");
         setCabins(data.cabins || {});
         setLoadingFlight(false);
@@ -221,7 +207,7 @@ export default function FlightDetailsPage({
                 name="departureTimeLocal"
                 value={departureTimeLocal}
                 onChange={(e) => setDepartureTimeLocal(e.target.value)}
-                hint={"Current UTC: " + formatDateTime(flight.departureTimeUtc)}
+                hint={`Local time at ${flight.departureAirport}${flight.departure?.timeZone ? ` (${flight.departure.timeZone})` : ""}`}
               />
 
               <FormField
@@ -229,7 +215,7 @@ export default function FlightDetailsPage({
                 name="arrivalTimeLocal"
                 value={arrivalTimeLocal}
                 onChange={(e) => setArrivalTimeLocal(e.target.value)}
-                hint={"Current UTC: " + formatDateTime(flight.arrivalTimeUtc)}
+                hint={`Local time at ${flight.arrivalAirport}${flight.arrival?.timeZone ? ` (${flight.arrival.timeZone})` : ""}`}
               />
 
               <FormField

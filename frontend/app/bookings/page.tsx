@@ -1,5 +1,6 @@
 "use client";
 
+import { AirportTime } from "@/components/flights/airport-time";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -24,7 +25,6 @@ import {
   bookingsApi,
   estimateFlightCancellationQuote,
   formatCabinLabel,
-  formatDateTime,
   formatMoney,
   getFlightBookingId,
   hotelGroupForTab,
@@ -304,7 +304,10 @@ function MyBookingsContent() {
                         &bull; {f.seatCount} seat(s)
                       </p>
                       <p className="muted-copy">
-                        Departure: <strong>{formatDateTime(f.firstDeparture)}</strong>
+                        Departure:{" "}
+                        <strong>
+                          <AirportTime iso={f.firstDeparture} airport={f.legs[0]?.departureAirport ?? ""} />
+                        </strong>
                       </p>
                       {f.status === "CANCELLED" && f.refundAmount !== undefined && (
                         <p className="muted-copy">

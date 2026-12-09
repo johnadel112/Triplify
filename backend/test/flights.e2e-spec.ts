@@ -747,5 +747,42 @@ describe('Flights API validation (FLT-01, FLT-03, FLT-04, FLT-05, FLT-11)', () =
       );
       expect(JSON.stringify(details.body)).not.toContain('moderatorId');
     });
+
+    it('FLT-25: live holds are upcoming, expired holds sit with cancelled bookings', async () => {
+      const traveler = await users.create({
+        name: 'Tab Tester',
+        email: `${new Types.ObjectId().toString()}@example.com`,
+        passwordHash,
+        role: UserRole.USER,
+      });
+      const bookings = app.get<Model<FlightBooking>>(getModelToken(FlightBooking.name));
+      const departure = new Date(Date.now() + 20 * 86400000);
+      const make = (status: string, holdExpiresAt?: Date) =>
+        bookings.create({
+          userId: traveler._id,
+          reference: `T${new Types.ObjectId().toString().slice(-7).toUpperCase()}`,
+          status,
+          legs: [],
+          passengers: [],
+          seatCount: 1,
+          currency: 'USD',
+          totalPrice: 320,
+          firstDeparture: departure,
+          lastDeparture: departure,
+          holdExpiresAt,
+        });
+      const live = await make('PENDING', new Date(Date.now() + 600000));
+      const lapsed = await make('PENDING', new Date(Date.now() - 1000));
+      const confirmed = await make('CONFIRMED');
+      const expired = await make('EXPIRED');
+      const cancelled = await make('CANCELLED');
+      const service = app.get(FlightBookingsService);
+      const ids = async (tab: 'upcoming' | 'past' | 'cancelled') =>
+        (await service.list(String(traveler._id), { tab })).items.map((b) => String(b._id)).sort();
+      expect(await ids('upcoming')).toEqual([String(live._id), String(confirmed._id)].sort());
+      expect(await ids('cancelled')).toEqual([String(expired._id), String(cancelled._id)].sort());
+      expect(await ids('past')).toEqual([]);
+      expect(await ids('upcoming')).not.toContain(String(lapsed._id));
+    });
   });
 });

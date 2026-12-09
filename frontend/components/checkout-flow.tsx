@@ -1,5 +1,6 @@
 "use client";
 
+import { AirportTime } from "@/components/flights/airport-time";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { loadStripe, type Stripe } from "@stripe/stripe-js";
@@ -566,8 +567,8 @@ export function CheckoutFlow({
                         </span>
                       </div>
                       <p className="muted-copy">
-                        Departs {formatDateTime(leg.departureTime)} &bull;
-                        Arrives {formatDateTime(leg.arrivalTime)}
+                        Departs <AirportTime iso={leg.departureTime} airport={leg.departureAirport} /> &bull;
+                        Arrives <AirportTime iso={leg.arrivalTime} airport={leg.arrivalAirport} />
                       </p>
                     </div>
                   ))}
