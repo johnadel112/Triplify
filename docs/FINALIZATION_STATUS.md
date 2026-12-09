@@ -30,7 +30,8 @@ listener warning remain. No live email delivery or cloud deployment was performe
 
 See [bonus API and setup guide](../backend/docs/BONUS.md) for feature scope, SMTP
 configuration, same-fare flight-change constraints and PDF export limitations.
-The frontend remains on its separate branch. Historical status follows.
+The frontend screens for these features are described in
+[FRONTEND_BONUS_FEATURES.md](FRONTEND_BONUS_FEATURES.md). Historical status follows.
 
 Audit date: 2026-11-19. Working branch: `fix/project-finalization`, based on
 `b03565a` (`origin/feature/john-auth-admin`). The local Milestone 1 backend gate is

@@ -566,3 +566,27 @@ posts were still shown to their author as Published with a dead public link
 wording; the room edit form silently replaced a room's existing type with
 the first listed type when saving any change. All suites pass.
 ================================================
+Date: 2026-12-09
+Student: John Adel
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ACC-02, ACC-07, FLT-27, FLT-28, HTL-26, ITN-27, ITN-28, BLG-13, favourites, admin analytics
+Prompt:
+The backend already implements every optional bonus feature. Build the
+missing Next.js frontend so each one works end-to-end, following the
+existing conventions, without changing backend behavior unless a real bug
+is found: email verification and password recovery pages, the email
+notification toggle, changing a confirmed flight, the airline seat-map
+editor, hotel moderator review replies, attaching bookings to itineraries,
+itinerary PDF export, linking a public itinerary to a blog post,
+favourites, and an admin analytics page. Add vitest and Playwright tests,
+update the docs and open a pull request.
+How the output was used:
+All ten features were built as separate commits, each with helper tests.
+A new Playwright spec, with extra disposable seed data, covers every flow
+as guest, traveler, airline moderator, hotel moderator and admin. No
+backend bugs were found, and the backend was not changed. Testing found
+two frontend bugs, both fixed: seat-map rows clashed with a cabin saved
+moments earlier, and an emailed link opened in a tab already on the page
+was ignored. Lint, typecheck, unit tests, build and the browser tests
+were run and reviewed before the pull request.
+================================================
