@@ -215,9 +215,12 @@ function CabinSeatMap({
             type="button"
             disabled={locked}
             onClick={() => {
+              // Other cabins may have been saved since this one rendered: start after their rows.
+              const start = current.length ? Number(firstRow) || 1 : nextFreeRow(others);
+              setFirstRow(String(start));
               setEditing(true);
               setNotice("");
-              if (!current.length) setText(generateSeatLabels(Number(firstRow) || 1, letters, capacity).join(", "));
+              if (!current.length) setText(generateSeatLabels(start, letters, capacity).join(", "));
             }}
           >
             {current.length ? "Edit seat map" : "Create seat map"}
