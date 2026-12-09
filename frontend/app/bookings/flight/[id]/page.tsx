@@ -11,6 +11,9 @@ import {
   StatusBadge,
 } from "@/components/booking-status-badge";
 import { CancelBookingDialog } from "@/components/cancel-booking-dialog";
+import { ChangeFlightDialog } from "@/components/change-flight-dialog";
+import { BookingSeatsDialog } from "@/components/booking-seats-dialog";
+import { canChangeBooking } from "@/lib/flight-change";
 import {
   Breadcrumbs,
   Dialog,
@@ -48,6 +51,8 @@ function FlightBookingDetailContent() {
   const [toast, setToast] = useState("");
 
   const [showCancel, setShowCancel] = useState(false);
+  const [showChange, setShowChange] = useState(false);
+  const [showSeats, setShowSeats] = useState(false);
   const [ticket, setTicket] = useState<FlightETicket | null>(null);
   const [ticketBusy, setTicketBusy] = useState(false);
   const [ticketError, setTicketError] = useState("");
@@ -230,6 +235,16 @@ function FlightBookingDetailContent() {
             onClick={() => void openETicket()}
           >
             {ticketBusy ? "Loading e-ticket…" : "View e-ticket"}
+          </button>
+        )}
+        {canChangeBooking(booking) && (
+          <button type="button" onClick={() => setShowChange(true)}>
+            Change flight
+          </button>
+        )}
+        {canChangeBooking(booking) && (
+          <button type="button" onClick={() => setShowSeats(true)}>
+            Choose seats
           </button>
         )}
         {booking.status === "CONFIRMED" && cancelQuote.eligible && (
@@ -440,6 +455,34 @@ function FlightBookingDetailContent() {
           onCancelled={(message) => {
             setShowCancel(false);
             setToast(message);
+            reloadDetails();
+          }}
+        />
+      )}
+
+      {showChange && (
+        <ChangeFlightDialog
+          booking={booking}
+          onClose={() => setShowChange(false)}
+          onChanged={(updated) => {
+            setShowChange(false);
+            setBooking(updated);
+            setToast(
+              `Booking ${updated.reference} now uses ${updated.legs.map((l) => l.flightNumber).join(" and ")}. Choose seats for your new flights.`,
+            );
+            reloadDetails();
+            setShowSeats(true);
+          }}
+        />
+      )}
+
+      {showSeats && (
+        <BookingSeatsDialog
+          booking={booking}
+          onClose={() => setShowSeats(false)}
+          onSaved={() => {
+            setShowSeats(false);
+            setToast("Seats saved.");
             reloadDetails();
           }}
         />

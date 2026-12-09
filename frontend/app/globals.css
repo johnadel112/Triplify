@@ -4571,3 +4571,68 @@ body:has(.dusk-theme) {
 .resend-verification .field {
   width: 100%;
 }
+
+/* ---------- Bonus features: flight change and seats (FLT-27, FLT-28) ---------- */
+dialog.wide-dialog {
+  width: min(880px, calc(100% - 32px));
+}
+.change-leg {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.change-leg h3 {
+  margin: 0 0 6px;
+}
+.change-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin: 12px 0;
+}
+.change-search .field {
+  margin: 0;
+}
+.change-options {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.change-option {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.change-option:has(input:checked) {
+  border-color: var(--success);
+}
+.change-option.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+.confirm-strip {
+  margin-top: 22px;
+  padding: 16px;
+  border: 1px solid var(--warning);
+  border-radius: var(--radius);
+}
+.confirm-strip .actions {
+  margin-top: 12px;
+}
+@media (max-width: 640px) {
+  .change-option {
+    grid-template-columns: auto 1fr;
+  }
+  .change-option .badge {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
