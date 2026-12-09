@@ -1,5 +1,6 @@
 "use client";
 
+import { refreshPublicPage } from "@/lib/revalidate";
 import { BudgetSummary } from "@/components/budget-summary";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -204,6 +205,8 @@ export default function EditItineraryPage() {
     setPageError("");
     try {
       const updated = await action();
+      // Public itinerary pages use ISR; any change (or going private) refreshes it.
+      refreshPublicPage("itinerary", itineraryId);
       syncFormFromItinerary(updated);
       setToast(successMessage);
       void loadSummary(targetCurrency || undefined);

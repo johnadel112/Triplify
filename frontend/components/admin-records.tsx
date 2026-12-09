@@ -1,4 +1,5 @@
 "use client";
+import { refreshForReportTarget, refreshPublicPage } from "@/lib/revalidate";
 import { useState } from "react";
 import {
   adminApi,
@@ -205,6 +206,8 @@ export function ReportRecords() {
           pending.report.targetId,
         );
       else await adminApi.resolve(pending.report.id, pending.action, notes);
+      const refresh = refreshForReportTarget(pending.report.targetType, pending.report.targetId);
+      if (refresh) refreshPublicPage(refresh.kind, refresh.id);
       setPending(undefined);
       setNotice("Moderation action completed.");
       resource.reload();

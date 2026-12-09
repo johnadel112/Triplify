@@ -1,4 +1,5 @@
 /** Blog/community browser API adapter; contracts checked against the supplied repository. */
+import { thenRefresh } from "./revalidate";
 import { apiRequest, jsonBody } from "./api";
 export type PostStatus = "DRAFT" | "PUBLISHED";
 export type Page<T> = {
@@ -119,25 +120,38 @@ export const blog = {
       signal,
     ),
   create: (input: PostInput) => mutate<OwnedPost>("POST", "/blog/posts", input),
+  // Changes to a post refresh its ISR page (docs/RENDERING.md).
   update: (id: string, input: Partial<PostInput>) =>
-    mutate<OwnedPost>("PATCH", postPath(id), input),
+    thenRefresh(mutate<OwnedPost>("PATCH", postPath(id), input), "blog", id),
   remove: (id: string) =>
-    mutate<{
-      deleted: boolean;
-    }>("DELETE", postPath(id), { confirmation: true }),
+    thenRefresh(
+      mutate<{
+        deleted: boolean;
+      }>("DELETE", postPath(id), { confirmation: true }),
+      "blog",
+      id,
+    ),
   upload: (id: string, files: File[]) => {
     const form = new FormData();
     for (const file of files) form.append("images", file);
-    return apiRequest<OwnedPost>(`${postPath(id)}/images`, {
-      method: "POST",
-      body: form,
-    });
+    return thenRefresh(
+      apiRequest<OwnedPost>(`${postPath(id)}/images`, {
+        method: "POST",
+        body: form,
+      }),
+      "blog",
+      id,
+    );
   },
   removeImage: (id: string, imageId: string) =>
-    mutate<{
-      removed: boolean;
-      imageId: string;
-    }>("DELETE", `${postPath(id)}/images/${encodeURIComponent(imageId)}`),
+    thenRefresh(
+      mutate<{
+        removed: boolean;
+        imageId: string;
+      }>("DELETE", `${postPath(id)}/images/${encodeURIComponent(imageId)}`),
+      "blog",
+      id,
+    ),
   comments: (id: string, page = 1, signal?: AbortSignal) =>
     get<Page<Comment>>(withQuery(`${postPath(id)}/comments`, { page }), signal),
   addComment: (id: string, content: string) =>

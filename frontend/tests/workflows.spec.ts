@@ -133,6 +133,9 @@ test("real administration workflows and forced temporary-password change", async
     fullPage: true,
   });
   await page.goto("/admin/accounts");
+  // Other specs add accounts, so find this one instead of assuming page 1.
+  await page.getByLabel("Name or email").fill("traveler@example.test");
+  await page.getByRole("button", { name: "Apply filters" }).click();
   const traveler = page
     .getByRole("row")
     .filter({ hasText: "traveler@example.test" })
@@ -197,7 +200,12 @@ test("real administration workflows and forced temporary-password change", async
     path: "test-results/demo-reports.png",
     fullPage: true,
   });
-  await page.getByRole("button", { name: "hide", exact: true }).click();
+  // Other specs file reports too; act on the seeded one.
+  await page
+    .getByRole("row")
+    .filter({ hasText: "Demonstration report for administrator review" })
+    .getByRole("button", { name: "hide", exact: true })
+    .click();
   await page
     .getByLabel("Resolution notes")
     .fill("Reviewed in browser integration test");
@@ -295,6 +303,10 @@ test("admin errors, keyboard dialogs and mobile tables", async ({ page }) => {
   await page.unroute("**/api/admin/users?*");
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(page.getByRole("table")).toBeVisible();
+  // Other specs add accounts, so find the administrator instead of assuming page 1.
+  await page.getByLabel("Name or email").fill("admin@example.test");
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(page.getByRole("button", { name: "Demo Administrator", exact: true })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   expect(
     await page.evaluate(
