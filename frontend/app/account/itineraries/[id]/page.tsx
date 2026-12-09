@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { FormField } from "@/components/form-field";
+import { ItineraryBookings, ItineraryPdfButton } from "@/components/itinerary-bookings";
 import { ProtectedRoute } from "@/components/protected-route";
 import {
   Badge,
@@ -487,7 +488,10 @@ export default function EditItineraryPage() {
                     {itinerary.startDate}
                   </p>
                 </div>
-                <Badge>{itinerary.isPublic ? "Public" : "Private"}</Badge>
+                <div className="card-header-actions">
+                  <Badge>{itinerary.isPublic ? "Public" : "Private"}</Badge>
+                  <ItineraryPdfButton itineraryId={itinerary._id} />
+                </div>
               </div>
 
               {itinerary.isPublic && (
@@ -1077,6 +1081,8 @@ export default function EditItineraryPage() {
                 </Button>
               </form>
             </section>
+
+            <ItineraryBookings itineraryId={itinerary._id} />
 
             <section className="card">
               <h2>Budget summary & currency conversion</h2>
