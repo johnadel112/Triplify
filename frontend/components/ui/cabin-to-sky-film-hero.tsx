@@ -17,6 +17,7 @@
  */
 
 import { Fragment, useEffect, useRef, useState, type RefObject } from "react";
+import Image from "next/image";
 import { ArrowDown, Volume2, VolumeX, type LucideIcon } from "lucide-react";
 
 const BASE = "https://systra.tools/templates/private-charter";
@@ -280,7 +281,7 @@ function silhouetteAt(t: number, out: number[] = []): number[] {
 
 /* The film and how the scroll drives it.
 
-   1920 x 1080, H.264, 24 fps, 367 frames, 15.29 s. What is actually in it
+   1600 x 900 here (1920 x 1080 at the source), H.264, 24 fps, 367 frames, 15.29 s. What is actually in it
    (checked frame by frame):
 
      0.00 – 3.00   cabin, seat and round windows, very slow drift forward
@@ -1187,7 +1188,7 @@ function CharterFilm() {
           playsInline
           disablePictureInPicture
           disableRemotePlayback
-          preload="auto"
+          preload="none"
           tabIndex={-1}
           aria-hidden="true"
         />
@@ -1326,10 +1327,12 @@ function CharterStill() {
   return (
     <>
       <section className="air-still" ref={openRef}>
-        <img
+        <Image
           className="air-still-img air-still-img--cabin"
           src={FIRST_STILL}
           alt="An aircraft cabin in evening light, a round window full of cloud."
+          fill
+          sizes="100vw"
         />
         <div className="air-copy">
           <div className="air-beat air-cold">
@@ -1342,11 +1345,12 @@ function CharterStill() {
         </div>
       </section>
       <section className="air-still" ref={endRef}>
-        <img
+        <Image
           className="air-still-img air-still-img--wide"
           src={FINAL_STILL}
           alt="A small private jet above the clouds, under a wide sky."
-          loading="lazy"
+          fill
+          sizes="100vw"
         />
         <div className="air-copy">
           <div className="air-beat air-final">

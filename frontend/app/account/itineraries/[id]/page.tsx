@@ -760,6 +760,7 @@ export default function EditItineraryPage() {
                                       <div className="actions">
                                         {act.images.map((img) => (
                                           <div key={img._id}>
+                                            {/* eslint-disable-next-line @next/next/no-img-element -- owner-only media needs the session cookie, which the image optimizer does not send */}
                                             <img
                                               src={itinerariesApi.getActivityMediaUrl(
                                                 img.filename,

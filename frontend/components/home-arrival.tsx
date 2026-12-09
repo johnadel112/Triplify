@@ -419,7 +419,7 @@ export function HomeArrival({ children }: { children: ReactNode }) {
               muted
               loop
               playsInline
-              preload="metadata"
+              preload="none"
               aria-hidden="true"
             />
             {/* The warm grade: tint, vignette and a fade into the page. */}
