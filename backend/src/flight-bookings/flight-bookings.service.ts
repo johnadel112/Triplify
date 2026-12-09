@@ -1,3 +1,5 @@
+import { renderETicketPdf } from './e-ticket-pdf';
+import { countTypes, fareBreakdown, passengerProblem } from './passenger-rules';
 import {
   BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, Logger,
   NotFoundException, Optional,
@@ -107,8 +109,10 @@ export class FlightBookingsService {
 
   // ---------- FLT-19 / FLT-21: passengers, baggage, totals, summary (no inventory touched) ----------
   async createDraft(userId: string, dto: CreateFlightBookingDto) {
+    // FLT-12(b): infants sit on an adult's lap; only adults and children take seats.
     const seatCount = dto.passengers.filter((p) => p.type !== 'infant').length;
-    if (seatCount < 1) throw new BadRequestException('At least one adult or child passenger is required');
+    if (countTypes(dto.passengers).adult < 1)
+      throw new BadRequestException('Each booking needs at least one adult passenger (12 or older)');
     const bagKg = dto.passengers.reduce((sum, p) => sum + (p.extraBaggageKg ?? 0), 0);
     const extraBags = dto.passengers.reduce((sum, p) => sum + (p.extraBags ?? 0), 0);
 
@@ -129,6 +133,11 @@ export class FlightBookingsService {
         throw new BadRequestException(`At most ${bagRule.maxExtraBagsPerPassenger} extra bags per passenger`);
       }
       if (flight.departureTimeUtc <= new Date()) throw new BadRequestException('Flight already departed');
+      if (i === 0) {
+        // FLT-12(b): each passenger's type must match their age on the departure date.
+        const problem = passengerProblem(dto.passengers, flight.departureTimeUtc);
+        if (problem) throw new BadRequestException(problem);
+      }
       const cabin = flight.cabins?.[l.cabinClass];
       if (!cabin) throw new NotFoundException(`Cabin ${l.cabinClass} not found on flight`);
       if (cabin.seatCount < seatCount) throw new ConflictException('Not enough seats available in this cabin');
@@ -147,6 +156,7 @@ export class FlightBookingsService {
       const baggageCost = round2(
         extraBags * (bagRule?.extraBagPrice ?? 0) + bagKg * (flight.extraBaggagePricePerKg ?? 0),
       );
+      const fares = fareBreakdown(cabin.price, dto.passengers);
       legs.push({
         flightId: flight._id,
         flightNumber: flight.flightNumber,
@@ -157,7 +167,8 @@ export class FlightBookingsService {
         arrivalTime: flight.arrivalTimeUtc,
         farePerSeat: cabin.price, // price snapshot, taken server-side only
         baggageCost,
-        legTotal: round2(cabin.price * seatCount + baggageCost),
+        fareBreakdown: fares,
+        legTotal: round2(fares.fareTotal + baggageCost),
       });
     }
 
@@ -558,21 +569,34 @@ export class FlightBookingsService {
       passengers: b.passengers.map((p) => ({
         name: `${p.firstName} ${p.lastName}`, type: p.type, extraBaggageKg: p.extraBaggageKg, extraBags: p.extraBags ?? 0,
       })),
-      legs: b.legs.map((l) => ({
-        flightNumber: l.flightNumber,
-        cabinClass: l.cabinClass,
-        selectedSeats: l.selectedSeats ?? [],
-        from: l.departureAirport,
-        to: l.arrivalAirport,
-        departureUtc: l.departureTime,
-        arrivalUtc: l.arrivalTime,
-        departureLocal: localTime(l.departureTime, zone.get(l.departureAirport)), // airport IANA zone
-        arrivalLocal: localTime(l.arrivalTime, zone.get(l.arrivalAirport)),
-      })),
+      legs: b.legs.map((l, i) => {
+        const allowance = b.baggagePolicy?.legs?.[i];
+        return {
+          flightNumber: l.flightNumber,
+          cabinClass: l.cabinClass,
+          selectedSeats: l.selectedSeats ?? [],
+          from: l.departureAirport,
+          to: l.arrivalAirport,
+          departureUtc: l.departureTime,
+          arrivalUtc: l.arrivalTime,
+          departureLocal: localTime(l.departureTime, zone.get(l.departureAirport)), // airport IANA zone
+          arrivalLocal: localTime(l.arrivalTime, zone.get(l.arrivalAirport)),
+          departureTimeZone: zone.get(l.departureAirport) ?? null,
+          arrivalTimeZone: zone.get(l.arrivalAirport) ?? null,
+          freeBags: allowance?.freeBags ?? null,
+          maxBagWeightKg: allowance?.maxBagWeightKg ?? null,
+        };
+      }),
       totalPaid: b.totalPrice,
       currency: b.currency,
       issuedAt: b.confirmedAt,
     };
+  }
+
+  /** FLT-23: the same e-ticket as a PDF document. */
+  async eTicketPdf(userId: string, id: string) {
+    const ticket = await this.eTicket(userId, id);
+    return { reference: ticket.reference, pdf: await renderETicketPdf(ticket) };
   }
 
   // ---------- FLT-26 ----------

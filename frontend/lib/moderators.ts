@@ -1,3 +1,4 @@
+import { thenRefresh } from "./revalidate";
 import { apiRequest } from "./api";
 
 export interface AirlineCancellationTier {
@@ -314,24 +315,36 @@ export const hotelApi = {
       timeZone?: string;
     },
   ) =>
-    apiRequest<Hotel>(`/hotels/${hotelId}`, {
-      method: "PATCH",
-      body: JSON.stringify(data),
-    }),
+    thenRefresh(
+      apiRequest<Hotel>(`/hotels/${hotelId}`, {
+        method: "PATCH",
+        body: JSON.stringify(data),
+      }),
+      "hotel",
+      hotelId,
+    ),
 
   uploadPhotos: (hotelId: string, files: File[]) => {
     const formData = new FormData();
     files.forEach((file) => formData.append("images", file));
-    return apiRequest<{ images: string[] }>(`/hotels/${hotelId}/images`, {
-      method: "POST",
-      body: formData,
-    });
+    return thenRefresh(
+      apiRequest<{ images: string[] }>(`/hotels/${hotelId}/images`, {
+        method: "POST",
+        body: formData,
+      }),
+      "hotel",
+      hotelId,
+    );
   },
 
   removePhoto: (hotelId: string, imageId: string) =>
-    apiRequest<{ message: string }>(`/hotels/${hotelId}/images/${imageId}`, {
-      method: "DELETE",
-    }),
+    thenRefresh(
+      apiRequest<{ message: string }>(`/hotels/${hotelId}/images/${imageId}`, {
+        method: "DELETE",
+      }),
+      "hotel",
+      hotelId,
+    ),
 
   updatePolicies: (
     hotelId: string,

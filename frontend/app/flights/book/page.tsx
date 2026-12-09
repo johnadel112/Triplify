@@ -1,5 +1,6 @@
 "use client";
 
+import { FareLines } from "@/components/flights/fare-lines";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -10,7 +11,7 @@ import { SeatPicker } from "@/components/seats/seat-picker";
 import { StatusPanel } from "@/components/status-panel";
 import { Breadcrumbs, Notice, Select, Skeleton } from "@/components/ui";
 import { ApiError } from "@/lib/api";
-import { formatCabinLabel, formatMoney, getFlightBookingId, type FlightBooking } from "@/lib/bookings";
+import { formatCabinLabel, formatMoney, getFlightBookingId, legFareLines, type FlightBooking } from "@/lib/bookings";
 import {
   criteriaToQuery,
   describeRefundTiers,
@@ -316,6 +317,13 @@ function BookingWizard({ legs, criteria }: { legs: FlightDetails[]; criteria: Re
               </span>
             </div>
           ))}
+          {estimate.perLeg.map((leg, i) => (
+            <FareLines
+              key={i}
+              caption={`${i === 0 ? "Outbound" : "Return"} fares`}
+              lines={leg.lines}
+            />
+          ))}
           <dl className="aside-prices">
             <div>
               <dt>Fares ({estimate.seated} seat{estimate.seated === 1 ? "" : "s"} × {legs.length} flight{legs.length === 1 ? "" : "s"})</dt>
@@ -330,7 +338,9 @@ function BookingWizard({ legs, criteria }: { legs: FlightDetails[]; criteria: Re
               <dd>{formatMoney(booking?.totalPrice ?? estimate.total)}</dd>
             </div>
           </dl>
-          {criteria.infants > 0 && <p className="field-hint">Infants travel free on an adult&apos;s lap.</p>}
+          {criteria.infants > 0 && (
+            <p className="field-hint">Infants (under 2) sit on an adult&apos;s lap and pay 10% of the fare.</p>
+          )}
         </aside>
       </div>
     </>
@@ -352,9 +362,10 @@ function BookingSummary({ booking, legs }: { booking: FlightBooking; legs: Fligh
                 {leg.flightNumber} · {leg.departureAirport} → {leg.arrivalAirport}
               </strong>{" "}
               {formatLocalTime(leg.departureTime, tz(i, "departure"))} → {formatLocalTime(leg.arrivalTime, tz(i, "arrival"))} ·{" "}
-              {formatCabinLabel(leg.cabinClass)} · {formatMoney(leg.farePerSeat)} per seat
+              {formatCabinLabel(leg.cabinClass)}
               {allowance?.freeBags !== undefined && ` · ${allowance.freeBags} free bag${allowance.freeBags === 1 ? "" : "s"}${allowance.maxBagWeightKg ? ` up to ${allowance.maxBagWeightKg} kg` : ""}`}
               {leg.baggageCost > 0 && ` · extra bags ${formatMoney(leg.baggageCost)}`}
+              <FareLines lines={legFareLines(booking, leg)} currency={booking.currency} />
             </li>
           );
         })}

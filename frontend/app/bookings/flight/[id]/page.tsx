@@ -1,5 +1,6 @@
 "use client";
 
+import { FareLines } from "@/components/flights/fare-lines";
 import { AirportTime } from "@/components/flights/airport-time";
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -37,6 +38,7 @@ import {
   type RefundDetails,
 } from "@/lib/bookings";
 import { ApiError } from "@/lib/api";
+import { saveBlob } from "@/lib/itinerary-bookings";
 
 function FlightBookingDetailContent() {
   const params = useParams<{ id: string }>();
@@ -48,6 +50,7 @@ function FlightBookingDetailContent() {
   const [loading, setLoading] = useState(true);
   const [revision, setRevision] = useState(0);
   const [error, setError] = useState("");
+  const [pdfBusy, setPdfBusy] = useState(false);
   const [toast, setToast] = useState("");
 
   const [showCancel, setShowCancel] = useState(false);
@@ -102,6 +105,20 @@ function FlightBookingDetailContent() {
 
   function reloadDetails() {
     setRevision((v) => v + 1);
+  }
+
+  // FLT-23: the e-ticket PDF is fetched as a Blob so the session cookies and refresh apply.
+  async function downloadETicketPdf() {
+    if (!booking) return;
+    setPdfBusy(true);
+    setError("");
+    try {
+      saveBlob(await bookingsApi.getFlightETicketPdf(id), `e-ticket-${booking.reference}.pdf`);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "The e-ticket PDF could not be created.");
+    } finally {
+      setPdfBusy(false);
+    }
   }
 
   async function openETicket() {
@@ -237,6 +254,15 @@ function FlightBookingDetailContent() {
             {ticketBusy ? "Loading e-ticket…" : "View e-ticket"}
           </button>
         )}
+        {booking.status === "CONFIRMED" && (
+          <button
+            type="button"
+            disabled={pdfBusy}
+            onClick={() => void downloadETicketPdf()}
+          >
+            {pdfBusy ? "Preparing PDF…" : "Download e-ticket (PDF)"}
+          </button>
+        )}
         {canChangeBooking(booking) && (
           <button type="button" onClick={() => setShowChange(true)}>
             Change flight
@@ -301,6 +327,14 @@ function FlightBookingDetailContent() {
               <dt>Base flight fare ({booking.seatCount} seat(s))</dt>
               <dd>{formatMoney(breakdown.baseFareTotal, breakdown.currency)}</dd>
             </div>
+            {breakdown.legs.map((leg) => (
+              <FareLines
+                key={`${leg.flightNumber}-${leg.route}`}
+                caption={`${leg.flightNumber} · ${leg.route}`}
+                lines={leg.fareLines}
+                currency={breakdown.currency}
+              />
+            ))}
             <div className="price-row">
               <dt>Extra baggage fees</dt>
               <dd>

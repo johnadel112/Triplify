@@ -1,5 +1,6 @@
 "use client";
 
+import { refreshPublicPage } from "@/lib/revalidate";
 import { BudgetSummary } from "@/components/budget-summary";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -22,7 +23,9 @@ import {
 } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import {
+  daysRemaining,
   itinerariesApi,
+  MAX_ITINERARY_DAYS,
   type Activity,
   type BudgetCategory,
   type BudgetSummaryResponse,
@@ -202,6 +205,8 @@ export default function EditItineraryPage() {
     setPageError("");
     try {
       const updated = await action();
+      // Public itinerary pages use ISR; any change (or going private) refreshes it.
+      refreshPublicPage("itinerary", itineraryId);
       syncFormFromItinerary(updated);
       setToast(successMessage);
       void loadSummary(targetCurrency || undefined);
@@ -619,10 +624,15 @@ export default function EditItineraryPage() {
                   value={dayTheme}
                   onChange={(e) => setDayTheme(e.target.value)}
                 />
-                <Button type="submit" disabled={busy}>
+                <Button type="submit" disabled={busy || daysRemaining(itinerary.days.length) === 0}>
                   Add day
                 </Button>
               </form>
+              <p className="muted" role={daysRemaining(itinerary.days.length) === 0 ? "status" : undefined}>
+                {daysRemaining(itinerary.days.length) === 0
+                  ? `This itinerary has reached the ${MAX_ITINERARY_DAYS}-day limit. Remove a day to add another.`
+                  : `${itinerary.days.length} of ${MAX_ITINERARY_DAYS} days used.`}
+              </p>
 
               {itinerary.days.length === 0 ? (
                 <EmptyState>
@@ -753,6 +763,7 @@ export default function EditItineraryPage() {
                                       <div className="actions">
                                         {act.images.map((img) => (
                                           <div key={img._id}>
+                                            {/* eslint-disable-next-line @next/next/no-img-element -- owner-only media needs the session cookie, which the image optimizer does not send */}
                                             <img
                                               src={itinerariesApi.getActivityMediaUrl(
                                                 img.filename,

@@ -199,6 +199,14 @@ export interface ItineraryFlightsResponse {
   [key: string]: unknown;
 }
 
+/** ITN-05: the backend refuses a 61st day; the editor disables "Add day" at the cap. */
+export const MAX_ITINERARY_DAYS = 60;
+
+/** How many more days fit, never below zero. */
+export function daysRemaining(dayCount: number) {
+  return Math.max(0, MAX_ITINERARY_DAYS - dayCount);
+}
+
 export interface CreateItineraryInput {
   title: string;
   countries: string[];

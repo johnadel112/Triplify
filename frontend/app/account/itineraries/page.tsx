@@ -1,5 +1,6 @@
 "use client";
 
+import { refreshPublicPage } from "@/lib/revalidate";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ProtectedRoute } from "@/components/protected-route";
@@ -76,6 +77,7 @@ export default function MyItinerariesPage() {
     setDeleteError("");
     try {
       await itinerariesApi.delete(deletingId);
+      refreshPublicPage("itinerary", deletingId);
       setDeletingId(null);
       setToast("Itinerary deleted.");
       setRevision((value) => value + 1);

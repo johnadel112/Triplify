@@ -226,6 +226,22 @@ describe('Itineraries Module (ITN-01 .. ITN-26, GEN-08)', () => {
       expect(res).toBeDefined();
     });
 
+    it('ITN-05: refuses a 61st day with a clear message', async () => {
+      const itineraryDoc = {
+        _id: new Types.ObjectId('507f1f77bcf86cd799439001'),
+        userId: new Types.ObjectId(actorUser.id),
+        startDate: '2026-08-01',
+        days: Array.from({ length: 60 }, (_, i) => ({ dayNumber: i + 1, cityCode: 'paris' })),
+        save: jest.fn(),
+      };
+      mockItineraryModel.findById.mockResolvedValue(itineraryDoc);
+
+      await expect(
+        service.addDay(actorUser, '507f1f77bcf86cd799439001', { cityCode: 'paris' }),
+      ).rejects.toThrow('An itinerary can have at most 60 days');
+      expect(itineraryDoc.save).not.toHaveBeenCalled();
+    });
+
     it('reorders days and recalculates all day numbers and dates sequentially', async () => {
       const day1Id = new Types.ObjectId('507f1f77bcf86cd79943901a');
       const day2Id = new Types.ObjectId('507f1f77bcf86cd79943902b');
@@ -516,6 +532,26 @@ describe('Itineraries Module (ITN-01 .. ITN-26, GEN-08)', () => {
       expect(cloned.isPublic).toBe(false);
       expect(cloned.clonedFrom).toBeDefined();
       expect(cloned.clonedFrom?.originalAuthorName).toBe('Original Author Name');
+    });
+
+    it('ITN-05: refuses to clone an itinerary longer than 60 days', async () => {
+      const sourceId = new Types.ObjectId('507f1f77bcf86cd799439001');
+      mockItineraryModel.findById.mockReturnValue({
+        lean: jest.fn().mockResolvedValue({
+          _id: sourceId,
+          userId: new Types.ObjectId(otherUser.id),
+          title: 'Very long trip',
+          startDate: '2026-09-01',
+          isPublic: true,
+          days: Array.from({ length: 61 }, (_, i) => ({ dayNumber: i + 1, cityCode: 'cairo' })),
+          transportCosts: [],
+        }),
+      });
+      mockUserModel.findById.mockReturnValue({ lean: jest.fn().mockResolvedValue({ name: 'A' }) });
+
+      await expect(service.clone(actorUser, sourceId.toString(), {})).rejects.toThrow(
+        'more than 60 days',
+      );
     });
 
     it('rejects cloning a private itinerary', async () => {

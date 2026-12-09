@@ -5,6 +5,7 @@
  * mirror those rules so the UI can explain them before the request; the
  * server stays the authority and its errors are shown as returned.
  */
+import { fareLines } from "./flights";
 import { apiRequest, jsonBody } from "./api";
 import type { FlightBooking, FlightBookingLeg } from "./bookings";
 import type { CabinClass, FlightSearchCriteria, FlightSummary } from "./flights";
@@ -75,7 +76,12 @@ export function replacementLegTotal(
     kg && candidate.extraBaggagePricePerKg !== undefined && currentPerKg !== undefined
       ? kg * (candidate.extraBaggagePricePerKg - currentPerKg)
       : 0;
-  return (cents(cabin.price * booking.seatCount) + cents(leg.baggageCost + perKgDelta)) / 100;
+  // FLT-12(b): infants pay 10% of the fare; bookings without a stored
+  // breakdown predate that rule and are compared with infants at zero, as the server does.
+  const fares = leg.fareBreakdown
+    ? fareLines(cabin.price, booking.passengers).reduce((sum, l) => sum + l.total, 0)
+    : cabin.price * booking.seatCount;
+  return (cents(fares) + cents(leg.baggageCost + perKgDelta)) / 100;
 }
 
 /** Whether `candidate` can replace leg `legIndex`, and if not, why. */

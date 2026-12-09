@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { publicBlog, PublicBlogError } from "@/lib/blog-server";
@@ -6,16 +7,23 @@ import { PostInteractions } from "@/components/blog/interactions";
 import { ItineraryCard } from "@/components/blog/itinerary-link";
 import { FavouriteButton } from "@/components/favourite-button";
 import { PageContainer } from "@/components/ui";
-export const dynamic = "force-dynamic";
-async function getPost(id: string) {
+// ISR: published stories change rarely. Each post is rendered on its first
+// visit, served from cache, and regenerated in the background at most once a
+// minute. Comments and the viewer's like load in the browser, so only the
+// like count shown on first paint can be up to a minute old.
+export const revalidate = 60;
+export function generateStaticParams() {
+  return [];
+}
+const getPost = cache(async (id: string) => {
   if (!/^[0-9a-f]{24}$/i.test(id)) notFound();
   try {
-    return await publicBlog.post(id);
+    return await publicBlog.post(id, revalidate);
   } catch (e) {
     if (e instanceof PublicBlogError && e.status === 404) notFound();
     throw e;
   }
-}
+});
 export async function generateMetadata({
   params,
 }: {
@@ -24,7 +32,11 @@ export async function generateMetadata({
   }>;
 }) {
   const post = await getPost((await params).id);
-  return { title: post.title, description: post.excerpt };
+  return {
+    title: post.title,
+    description: post.excerpt,
+    openGraph: { title: post.title, description: post.excerpt, type: "article" },
+  };
 }
 export default async function PostPage({
   params,

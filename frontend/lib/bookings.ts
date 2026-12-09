@@ -1,4 +1,4 @@
-import { apiRequest, jsonBody } from "./api";
+import { apiBlob, apiRequest, jsonBody } from "./api";
 import type { Page } from "./admin";
 
 export type BookingType = "FLIGHT" | "HOTEL";
@@ -54,6 +54,16 @@ export interface FlightBookingLeg {
   baggageCost: number;
   legTotal: number;
   selectedSeats?: string[];
+  /** FLT-12(b): fares by passenger type; absent on bookings made before infant fares. */
+  fareBreakdown?: {
+    adults: number;
+    children: number;
+    infants: number;
+    adultFare: number;
+    childFare: number;
+    infantFare: number;
+    fareTotal: number;
+  };
 }
 
 export interface FlightPassenger {
@@ -424,9 +434,43 @@ export function formatCabinLabel(cabin: string): string {
   }
 }
 
+export interface PassengerFareLine {
+  type: "adult" | "child" | "infant";
+  count: number;
+  /** Per passenger on this leg. */
+  fare: number;
+  total: number;
+}
+
+/**
+ * FLT-12(b): one leg's fares by passenger type, as the server priced them. Older
+ * bookings without a stored breakdown charged seated passengers only.
+ */
+export function legFareLines(booking: FlightBooking, leg: FlightBookingLeg): PassengerFareLine[] {
+  const round = (n: number) => Math.round(n * 100) / 100;
+  const count = (type: PassengerFareLine["type"]) => booking.passengers.filter((p) => p.type === type).length;
+  const b = leg.fareBreakdown;
+  const rows: [PassengerFareLine["type"], number, number][] = b
+    ? [
+        ["adult", b.adults, b.adultFare],
+        ["child", b.children, b.childFare],
+        ["infant", b.infants, b.infantFare],
+      ]
+    : [
+        // Seeded or older bookings may list fewer passengers than seats.
+        ["adult", Math.max(count("adult"), booking.seatCount - count("child")), leg.farePerSeat],
+        ["child", count("child"), leg.farePerSeat],
+        ["infant", count("infant"), 0],
+      ];
+  return rows
+    .filter(([, n]) => n > 0)
+    .map(([type, n, fare]) => ({ type, count: n, fare, total: round(n * fare) }));
+}
+
 export function computeFlightPriceBreakdown(booking: FlightBooking) {
   const legs = booking.legs.map((leg) => {
-    const baseFare = Math.round(leg.farePerSeat * booking.seatCount * 100) / 100;
+    const fareLines = legFareLines(booking, leg);
+    const baseFare = Math.round(fareLines.reduce((sum, l) => sum + l.total, 0) * 100) / 100;
     const baggageFee = Math.round((leg.baggageCost ?? 0) * 100) / 100;
     return {
       flightNumber: leg.flightNumber,
@@ -434,6 +478,7 @@ export function computeFlightPriceBreakdown(booking: FlightBooking) {
       cabinClass: leg.cabinClass,
       farePerSeat: leg.farePerSeat,
       seatCount: booking.seatCount,
+      fareLines,
       baseFare,
       baggageFee,
       legTotal: leg.legTotal,
@@ -611,6 +656,9 @@ export const bookingsApi = {
 
   getFlightETicket: (id: string, signal?: AbortSignal) =>
     apiRequest<FlightETicket>(`/flight-bookings/${id}/e-ticket`, { signal }),
+
+  /** FLT-23: the e-ticket as a PDF; owner only, confirmed bookings only. */
+  getFlightETicketPdf: (id: string) => apiBlob(`/flight-bookings/${encodeURIComponent(id)}/e-ticket.pdf`),
 
   cancelFlight: (id: string) =>
     apiRequest<FlightCancelResponse>(`/flight-bookings/${id}/cancel`, {

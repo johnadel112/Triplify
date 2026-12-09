@@ -103,13 +103,18 @@ describe("passenger details (FLT-19)", () => {
 });
 
 describe("price estimate (FLT-21)", () => {
-  it("charges seated passengers per leg, infants free, bags per leg", () => {
+  it("charges seated passengers per leg, infants 10% (FLT-12b), bags per leg", () => {
     const estimate = estimateTotal(
       [{ price: 320 }, { price: 300 }],
       [{ type: "adult", extraBags: 1 }, { type: "child", extraBags: 0 }, { type: "infant", extraBags: 0 }],
       45,
     );
-    expect(estimate).toMatchObject({ seated: 2, bags: 1, total: 640 + 45 + 600 + 45 });
+    expect(estimate).toMatchObject({ seated: 2, bags: 1, total: 640 + 32 + 45 + 600 + 30 + 45 });
+    expect(estimate.perLeg[0].lines).toEqual([
+      { type: "adult", count: 1, fare: 320, total: 320 },
+      { type: "child", count: 1, fare: 320, total: 320 },
+      { type: "infant", count: 1, fare: 32, total: 32 },
+    ]);
   });
 });
 
