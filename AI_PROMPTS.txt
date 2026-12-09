@@ -590,3 +590,29 @@ moments earlier, and an emailed link opened in a tab already on the page
 was ignored. Lint, typecheck, unit tests, build and the browser tests
 were run and reviewed before the pull request.
 ================================================
+Date: 2026-12-10
+Student: John Adel
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: FLT-12, FLT-23, ITN-05, BLG-15, HTL-26, GEN (rendering, SEO, performance)
+Prompt:
+Final frontend improvements on feature/frontend-final-improvements. First
+fix three workbook gaps in backend and frontend: infants pay 10% of the
+fare, every booking needs an adult and passenger types must match ages on
+the departure date (FLT-12); a downloadable e-ticket PDF for confirmed
+bookings (FLT-23); and a 60-day limit per itinerary when adding days or
+cloning (ITN-05). Then add ISR and server data fetching for public pages,
+generateMetadata for detail and search pages, route-level loading and
+error states, report buttons for hotel reviews and public itineraries,
+fix the README, and, if time allows, compress the videos, lazy-load
+three.js and use next/image. Commit after each item, add tests and open a
+pull request.
+How the output was used:
+Each item was a separate commit with unit, e2e and Playwright tests.
+Three real backend gaps were explained and fixed: infants were charged a
+full fare, types were not checked against birth dates, and itineraries
+had no day limit. The e-ticket PDF is a new owner-only endpoint. Public
+blog, author, hotel and itinerary pages now use ISR, and docs/RENDERING.md
+records each page's rendering mode. The hero videos shrank from 14.8 MB to
+3.8 MB. All backend and frontend suites, the production build and the
+browser tests were run and reviewed before the pull request.
+================================================
