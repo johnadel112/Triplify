@@ -1,14 +1,18 @@
 /**
  * Demo flight schedule for "Demo Nile Air", so flight search has something to
- * show. 12 routes between the eight reference airports, both directions, every
- * day for the next DAYS days (two a day on CAI–DXB and CAI–LHR).
+ * show. Every pair of the eight reference airports (28 routes), both
+ * directions, three departures a day, every day for the next DAYS days.
  *
  * Times are local at each airport and converted with the airport's time zone,
- * exactly as FlightsService.createFlight does. Re-running is safe: each flight
- * is upserted on (airline, flight number, departure date) and an existing one
- * is never changed. Flight numbers DN200–DN299 are reserved for this script.
+ * exactly as FlightsService.createFlight does. Re-running is safe: a flight is
+ * keyed on (airline, flight number, departure date), only missing ones are
+ * inserted and an existing one is never changed, so re-run it to roll the
+ * schedule forward. Flight numbers DN200–DN399 are reserved for this script.
+ * Numbers follow the order of ROUTES then EXTRA_DEPARTURES, so only ever
+ * append to those lists, never reorder them.
  *
  *   npm run seed:demo-flights            add the schedule
+ *   npm run seed:demo-flights -- --dry-run count what would be added, write nothing
  *   npm run seed:demo-flights -- --remove  delete unbooked demo flights
  */
 import 'reflect-metadata';
@@ -20,8 +24,8 @@ import { AirlineProfile, AirlineProfileSchema, Flight, FlightSchema } from '../s
 import { Airport, AirportSchema } from '../src/reference-data/reference.schema';
 
 const AIRLINE_NAME = 'Demo Nile Air';
-const DAYS = 60;
-const DEMO_NUMBERS = /^DN2\d\d$/;
+const DAYS = 365;
+const DEMO_NUMBERS = /^DN[23]\d\d$/;
 
 /* [from, to, minutes in the air, economy fare in USD, long haul?, local departure times] */
 const ROUTES: [string, string, number, number, boolean, string[]][] = [
@@ -37,6 +41,39 @@ const ROUTES: [string, string, number, number, boolean, string[]][] = [
   ['CDG', 'JFK', 505, 560, true, ['13:35']],
   ['FRA', 'JFK', 535, 570, true, ['12:10']],
   ['LHR', 'CDG', 80, 110, false, ['18:25']],
+  // The other 16 pairs, so every reference airport connects to every other.
+  ['CAI', 'JFK', 665, 720, true, ['01:30', '10:15', '14:40']],
+  ['CAI', 'HND', 780, 850, true, ['00:45', '12:30', '22:05']],
+  ['DXB', 'CDG', 445, 480, true, ['03:05', '08:50', '14:25']],
+  ['DXB', 'FRA', 410, 460, false, ['02:55', '09:35', '15:10']],
+  ['DXB', 'JFK', 840, 820, true, ['02:15', '08:30', '10:05']],
+  ['LHR', 'RUH', 380, 450, false, ['09:00', '14:15', '21:50']],
+  ['LHR', 'FRA', 95, 120, false, ['06:50', '12:35', '19:15']],
+  ['LHR', 'HND', 840, 900, true, ['09:55', '11:40', '19:20']],
+  ['JFK', 'RUH', 750, 780, true, ['11:20', '16:30', '22:45']],
+  ['JFK', 'HND', 830, 880, true, ['11:00', '13:25', '17:50']],
+  ['CDG', 'RUH', 370, 430, false, ['10:35', '13:50', '20:40']],
+  ['CDG', 'FRA', 75, 105, false, ['07:10', '12:55', '18:45']],
+  ['CDG', 'HND', 830, 880, true, ['10:20', '13:05', '19:35']],
+  ['HND', 'RUH', 720, 760, true, ['00:20', '11:15', '22:55']],
+  ['HND', 'FRA', 820, 860, true, ['09:40', '12:20', '21:30']],
+  ['RUH', 'FRA', 355, 410, false, ['01:40', '08:05', '15:35']],
+];
+
+/* More daily departures on the first 12 routes, so each has three a day. */
+const EXTRA_DEPARTURES: [string, string, string[]][] = [
+  ['CAI', 'DXB', ['13:55']],
+  ['CAI', 'LHR', ['22:40']],
+  ['CAI', 'RUH', ['06:20', '18:35']],
+  ['CAI', 'CDG', ['12:15', '20:30']],
+  ['CAI', 'FRA', ['06:55', '18:10']],
+  ['DXB', 'LHR', ['07:45', '14:30']],
+  ['DXB', 'RUH', ['07:10', '21:25']],
+  ['DXB', 'HND', ['02:50', '10:40']],
+  ['LHR', 'JFK', ['08:25', '16:40']],
+  ['CDG', 'JFK', ['10:05', '18:20']],
+  ['FRA', 'JFK', ['09:15', '16:50']],
+  ['LHR', 'CDG', ['07:30', '13:10']],
 ];
 
 /* A small, repeatable day-to-day fare swing (−10 % … +15 %). */
@@ -109,11 +146,30 @@ async function run() {
     const zones = new Map<string, string>();
     for (const a of await Airports.find().select('iataCode timeZone').lean()) zones.set(a.iataCode, a.timeZone);
 
-    const ops = [];
+    // One numbering pass over ROUTES then EXTRA_DEPARTURES keeps old numbers stable.
+    const routes = new Map(ROUTES.map((r) => [`${r[0]}-${r[1]}`, r]));
+    const schedule: (typeof ROUTES)[number][] = [
+      ...ROUTES,
+      ...EXTRA_DEPARTURES.map(([a, b, times]): (typeof ROUTES)[number] => {
+        const r = routes.get(`${a}-${b}`);
+        if (!r) throw new Error(`Extra departures for unknown route ${a}-${b}`);
+        return [a, b, r[2], r[3], r[4], times];
+      }),
+    ];
+
+    // The flights already scheduled, read once: the collection has no index on
+    // (airline, number, date), so a query per flight would scan it each time.
+    const existing = await Flights.find({ airlineId, flightNumber: DEMO_NUMBERS })
+      .select('flightNumber departureDate departureAirport arrivalAirport')
+      .lean();
+    const have = new Set(existing.map((f) => `${f.flightNumber}|${f.departureDate}`));
+    const routeOf = new Map(existing.map((f) => [f.flightNumber, `${f.departureAirport}-${f.arrivalAirport}`]));
+
+    const docs = [];
     const backfill = [];
     let n = 200;
     const now = moment.utc();
-    for (const [a, b, minutes, fare, longHaul, times] of ROUTES) {
+    for (const [a, b, minutes, fare, longHaul, times] of schedule) {
       for (const [from, to] of [
         [a, b],
         [b, a],
@@ -123,6 +179,9 @@ async function run() {
         if (!depZone || !arrZone) throw new Error(`Airport ${from} or ${to} is missing; run seed:reference`);
         for (const time of times) {
           const flightNumber = `DN${n++}`;
+          const used = routeOf.get(flightNumber);
+          if (used && used !== `${from}-${to}`)
+            throw new Error(`${flightNumber} already flies ${used}, not ${from}-${to}; nothing was written`);
           // Demo flights seeded before seat maps existed get one now (only
           // those still without one, so a published map is never replaced).
           backfill.push({
@@ -140,42 +199,43 @@ async function run() {
             const dep = moment.tz(`${day}T${time}`, 'YYYY-MM-DDTHH:mm', depZone);
             if (dep.isBefore(now)) continue;
             const arr = dep.clone().add(minutes, 'minutes');
-            ops.push({
-              updateOne: {
-                filter: { airlineId, flightNumber, departureDate: day },
-                update: {
-                  $setOnInsert: {
-                    flightNumber,
-                    airlineId,
-                    departureAirport: from,
-                    arrivalAirport: to,
-                    departureTimeUtc: dep.utc().toDate(),
-                    arrivalTimeUtc: arr.utc().toDate(),
-                    departureDate: day,
-                    cabins: cabins(fare * fareFactor(flightNumber + day), longHaul),
-                    extraBaggagePricePerKg: 12,
-                    cancellationTiers: [
-                      { hoursBeforeDeparture: 168, refundPercentage: 90 },
-                      { hoursBeforeDeparture: 72, refundPercentage: 50 },
-                      { hoursBeforeDeparture: 24, refundPercentage: 0 },
-                    ],
-                    status: 'SCHEDULED',
-                    hasConfirmedBookings: false,
-                    seatMaps: seatMaps(longHaul),
-                  },
-                },
-                upsert: true,
-              },
+            if (have.has(`${flightNumber}|${day}`)) continue;
+            docs.push({
+              flightNumber,
+              airlineId,
+              departureAirport: from,
+              arrivalAirport: to,
+              departureTimeUtc: dep.utc().toDate(),
+              arrivalTimeUtc: arr.utc().toDate(),
+              departureDate: day,
+              cabins: cabins(fare * fareFactor(flightNumber + day), longHaul),
+              extraBaggagePricePerKg: 12,
+              cancellationTiers: [
+                { hoursBeforeDeparture: 168, refundPercentage: 90 },
+                { hoursBeforeDeparture: 72, refundPercentage: 50 },
+                { hoursBeforeDeparture: 24, refundPercentage: 0 },
+              ],
+              status: 'SCHEDULED',
+              hasConfirmedBookings: false,
+              seatMaps: seatMaps(longHaul),
             });
           }
         }
       }
     }
-    if (n > 300) throw new Error('Demo flight numbers overflowed DN200–DN299');
-    const result = await Flights.bulkWrite(ops, { ordered: false });
+    if (n > 400) throw new Error('Demo flight numbers overflowed DN200–DN399');
+    if (process.argv.includes('--dry-run')) {
+      console.log(`Dry run: would add ${docs.length} flights (${n - 200} flight numbers, ${existing.length} already present)`);
+      return;
+    }
+    let added = 0;
+    for (let i = 0; i < docs.length; i += 2000) {
+      added += (await Flights.insertMany(docs.slice(i, i + 2000), { ordered: false, lean: true })).length;
+      console.log(`  ${added} / ${docs.length} inserted`);
+    }
     const filled = await Flights.bulkWrite(backfill, { ordered: false });
     console.log(
-      `Demo flights: ${result.upsertedCount} added, ${ops.length - result.upsertedCount} already present ` +
+      `Demo flights: ${added} added, ${existing.length} already present ` +
         `(${n - 200} flight numbers, ${DAYS} days, ${AIRLINE_NAME}); seat maps added to ${filled.modifiedCount}`,
     );
   } finally {

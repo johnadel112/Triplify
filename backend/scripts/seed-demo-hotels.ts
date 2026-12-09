@@ -9,6 +9,16 @@
  * frontend/public/images/hotels (credited in frontend/public/images/LICENSE.txt).
  * Each has six bookable rooms, offered from today for DAYS days.
  *
+ * Every place also gets one of each STYLES property, so every search criterion
+ * has matches: a 1-star hostel with dorms for up to 12, a 2-star guesthouse and
+ * budget hotel, 3-star serviced apartments, a 4-star conference hotel whose
+ * ten group rooms take 100+ guests in 10 rooms, and a 5-star resort with
+ * villas and a penthouse for 10. Nightly prices run from about $15 to $5,000+.
+ *
+ * Every other city of 100,000+ people (scripts/data/world-cities.json, built
+ * from GeoNames cities15000, CC BY 4.0, https://www.geonames.org) gets three
+ * hotels and a budget hotel.
+ *
  * Re-running is safe: hotels are upserted on (name, city, country) and rooms on
  * (hotel, number); an existing hotel keeps its data and its rooms' offered
  * dates are extended. Demo hotels are the ones with no moderator whose photos
@@ -36,10 +46,12 @@ interface Place {
   country: string;
   code: string;
   timeZone: string;
-  kind: 'capital' | 'destination';
+  kind: 'capital' | 'destination' | 'city';
 }
 
-const PLACES: Place[] = JSON.parse(readFileSync(join(__dirname, 'data', 'world-destinations.json'), 'utf8'));
+const readPlaces = (file: string): Place[] => JSON.parse(readFileSync(join(__dirname, 'data', file), 'utf8'));
+/* Capitals and destinations, then every other city of 100,000+ people (GeoNames, CC BY 4.0). */
+const PLACES: Place[] = [...readPlaces('world-destinations.json'), ...readPlaces('world-cities.json')];
 
 const NAME_FIRST = ['Aurora', 'Harbour', 'Olive', 'Cedar', 'Saffron', 'Lumen', 'Juniper', 'Marigold', 'Solace', 'Wren', 'Azure', 'Ember', 'Linden', 'Velvet', 'Amber', 'Calla', 'Driftwood', 'Larkspur'];
 const NAME_KIND = ['House', 'Hotel', 'Residence', 'Suites', 'Lodge', 'Retreat', 'Inn', 'Court'];
@@ -56,6 +68,145 @@ const ROOMS: [string, string, number, number, number][] = [
   ['Deluxe King 201', 'Deluxe', 1, 2, 1.35],
   ['Family Room 202', 'Family', 2, 4, 1.6],
   ['Junior Suite 301', 'Suite', 1, 3, 2.1],
+];
+
+type RoomPlan = [string, string, number, number, number];
+
+/** One property of each style in every place; append only, names are their identity. */
+const STYLES: {
+  kind: string;
+  stars: number;
+  base: number;
+  blurb: string;
+  amenities: string[];
+  checkIn: string;
+  checkOut: string;
+  tiers: { daysBefore: number; refundPercentage: number }[];
+  rooms: RoomPlan[];
+}[] = [
+  {
+    kind: 'Hostel',
+    stars: 1,
+    base: 15,
+    blurb: 'A sociable 1-star hostel with shared dorms and a few private rooms',
+    amenities: ['Free Wi-Fi', 'Shared kitchen', 'Lockers', '24-hour front desk', 'Laundry service', 'Common lounge', 'Bar', 'Non-smoking rooms'],
+    checkIn: '14:00',
+    checkOut: '10:00',
+    tiers: [{ daysBefore: 2, refundPercentage: 100 }],
+    rooms: [
+      ['4-Bed Dorm D01', 'Dorm', 4, 4, 3.4],
+      ['6-Bed Dorm D02', 'Dorm', 6, 6, 4.8],
+      ['8-Bed Dorm D03', 'Dorm', 8, 8, 6],
+      ['10-Bed Dorm D04', 'Dorm', 10, 10, 7],
+      ['12-Bed Dorm D05', 'Dorm', 12, 12, 7.8],
+      ['12-Bed Dorm D06', 'Dorm', 12, 12, 7.8],
+      ['Private Single P01', 'Single', 1, 1, 2],
+      ['Private Double P02', 'Double', 1, 2, 2.8],
+      ['Private Twin P03', 'Twin', 2, 2, 2.9],
+      ['Private Family P04', 'Family', 3, 4, 4.2],
+    ],
+  },
+  {
+    kind: 'Guesthouse',
+    stars: 2,
+    base: 35,
+    blurb: 'A small, family-run 2-star guesthouse with home-cooked breakfast',
+    amenities: ['Free Wi-Fi', 'Breakfast included', 'Garden', 'Free parking', 'Pet friendly', 'Non-smoking rooms'],
+    checkIn: '14:00',
+    checkOut: '11:00',
+    tiers: [{ daysBefore: 3, refundPercentage: 100 }, { daysBefore: 1, refundPercentage: 50 }],
+    rooms: [
+      ['Single Room 1', 'Single', 1, 1, 0.8],
+      ['Double Room 2', 'Double', 1, 2, 1],
+      ['Double Room 3', 'Double', 1, 2, 1],
+      ['Twin Room 4', 'Twin', 2, 2, 1.05],
+      ['Garden Triple 5', 'Triple', 2, 3, 1.4],
+    ],
+  },
+  {
+    kind: 'Budget Hotel',
+    stars: 2,
+    base: 42,
+    blurb: 'A simple, good-value 2-star hotel close to transport',
+    amenities: ['Free Wi-Fi', 'Air conditioning', '24-hour front desk', 'Breakfast available', 'Luggage storage', 'Non-smoking rooms'],
+    checkIn: '14:00',
+    checkOut: '11:00',
+    tiers: [{ daysBefore: 1, refundPercentage: 100 }],
+    rooms: [
+      ['Economy Single 11', 'Single', 1, 1, 0.75],
+      ['Economy Single 12', 'Single', 1, 1, 0.75],
+      ['Standard Double 13', 'Double', 1, 2, 1],
+      ['Standard Double 14', 'Double', 1, 2, 1],
+      ['Standard Double 15', 'Double', 1, 2, 1],
+      ['Standard Twin 16', 'Twin', 2, 2, 1.05],
+      ['Standard Twin 17', 'Twin', 2, 2, 1.05],
+      ['Triple Room 18', 'Triple', 3, 3, 1.35],
+      ['Quad Room 19', 'Quad', 4, 4, 1.6],
+      ['Family Room 20', 'Family', 3, 5, 1.9],
+    ],
+  },
+  {
+    kind: 'Serviced Apartments',
+    stars: 3,
+    base: 85,
+    blurb: 'Self-catering 3-star apartments with full kitchens, made for longer and family stays',
+    amenities: ['Free Wi-Fi', 'Kitchen', 'Washing machine', 'Air conditioning', 'Family rooms', 'Free parking', 'Wheelchair accessible', 'Laundry service'],
+    checkIn: '16:00',
+    checkOut: '10:00',
+    tiers: [{ daysBefore: 14, refundPercentage: 100 }, { daysBefore: 5, refundPercentage: 50 }],
+    rooms: [
+      ['Studio A1', 'Studio', 1, 2, 1],
+      ['Studio A2', 'Studio', 1, 2, 1],
+      ['One-Bedroom Apartment B1', 'Apartment', 2, 3, 1.35],
+      ['One-Bedroom Apartment B2', 'Apartment', 2, 3, 1.35],
+      ['Two-Bedroom Apartment C1', 'Apartment', 3, 5, 1.9],
+      ['Two-Bedroom Apartment C2', 'Apartment', 3, 5, 1.9],
+      ['Three-Bedroom Apartment D1', 'Apartment', 4, 7, 2.6],
+      ['Penthouse Apartment PH', 'Penthouse', 5, 8, 3.4],
+    ],
+  },
+  {
+    kind: 'Conference Hotel',
+    stars: 4,
+    base: 140,
+    blurb: 'A 4-star business and conference hotel with group rooms for teams, tours and events',
+    amenities: ['Free Wi-Fi', 'Meeting rooms', 'Business centre', 'Restaurant', 'Bar', 'Fitness room', 'Airport transfer', 'Free parking', 'Electric vehicle charging', 'Wheelchair accessible', '24-hour front desk'],
+    checkIn: '15:00',
+    checkOut: '12:00',
+    tiers: [{ daysBefore: 7, refundPercentage: 100 }, { daysBefore: 2, refundPercentage: 50 }],
+    rooms: [
+      ['Business Double 401', 'Double', 1, 2, 1],
+      ['Business Double 402', 'Double', 1, 2, 1],
+      ['Business Double 403', 'Double', 1, 2, 1],
+      ['Business Twin 404', 'Twin', 2, 2, 1.05],
+      ['Business Twin 405', 'Twin', 2, 2, 1.05],
+      ['Executive King 501', 'Deluxe', 1, 2, 1.45],
+      ['Executive Suite 502', 'Suite', 2, 4, 2.3],
+      ...Array.from({ length: 10 }, (_, i): RoomPlan => [`Group Room G${String(i + 1).padStart(2, '0')}`, 'Group', 8, 12, 3.6]),
+    ],
+  },
+  {
+    kind: 'Resort & Spa',
+    stars: 5,
+    base: 400,
+    blurb: 'A 5-star luxury resort and spa with private villas and butler service',
+    amenities: ['Free Wi-Fi', 'Spa', 'Outdoor pool', 'Indoor pool', 'Hot tub', 'Beach access', 'Kids club', 'Fine dining', 'Bar', 'Fitness room', 'Butler service', 'Airport transfer', 'Rooftop terrace', 'Room service', 'Valet parking'],
+    checkIn: '15:00',
+    checkOut: '12:00',
+    tiers: [{ daysBefore: 30, refundPercentage: 100 }, { daysBefore: 14, refundPercentage: 50 }, { daysBefore: 7, refundPercentage: 25 }],
+    rooms: [
+      ['Deluxe King 1001', 'Deluxe', 1, 2, 1],
+      ['Deluxe King 1002', 'Deluxe', 1, 2, 1],
+      ['Deluxe Twin 1003', 'Twin', 2, 2, 1],
+      ['Premier View King 1101', 'Deluxe', 1, 2, 1.3],
+      ['Executive Suite 1201', 'Suite', 1, 3, 1.9],
+      ['Family Suite 1202', 'Family', 3, 5, 2.4],
+      ['Pool Villa V1', 'Villa', 1, 2, 3.2],
+      ['Two-Bedroom Villa V2', 'Villa', 3, 6, 4.2],
+      ['Presidential Suite 1501', 'Suite', 4, 8, 7.5],
+      ['Royal Penthouse 1601', 'Penthouse', 5, 10, 12],
+    ],
+  },
 ];
 
 /** A small repeatable hash, so the same place always gets the same hotels. */
@@ -102,6 +253,38 @@ function hotelsFor(place: Place) {
         ],
       },
       base,
+      rooms: ROOMS,
+    };
+  });
+}
+
+function stylesFor(place: Place, kinds?: string[]) {
+  return STYLES.filter((style) => !kinds || kinds.includes(style.kind)).map((style) => {
+    const seed = `${place.city}|${place.country}|${style.kind}`;
+    const base = style.base * (0.8 + (hash(seed + 'price') % 60) / 100);
+    const photo = hash(seed + 'photos');
+    const amenities = style.amenities.filter((a, k) => k < 3 || hash(`${seed}|a${k}`) % 100 < 75);
+    return {
+      hotel: {
+        name: `${pick(NAME_FIRST, seed)} ${style.kind} ${place.city}`,
+        description:
+          `${style.blurb} in ${place.city}, ${place.country}. ` +
+          'This is a demo property for trying out search and booking; it is not a real property.',
+        city: place.city,
+        country: place.country,
+        address: `${1 + (hash(seed + 'no') % 240)} ${pick(STREETS, seed + 'street')}, ${place.city}`,
+        starClass: style.stars,
+        amenities,
+        images: [AREA_PHOTOS[photo % AREA_PHOTOS.length], ROOM_PHOTOS[photo % ROOM_PHOTOS.length], ROOM_PHOTOS[(photo + 4) % ROOM_PHOTOS.length]],
+        active: true,
+        verified: true,
+        timeZone: place.timeZone,
+        checkInTime: style.checkIn,
+        checkOutTime: style.checkOut,
+        cancellationTiers: style.tiers,
+      },
+      base,
+      rooms: style.rooms,
     };
   });
 }
@@ -130,7 +313,11 @@ async function run() {
       return;
     }
 
-    const plans = PLACES.flatMap((place) => hotelsFor(place));
+    // Cities get three hotels and a budget hotel; capitals and destinations get every style.
+    const plans = PLACES.flatMap((place) => [
+      ...hotelsFor(place),
+      ...stylesFor(place, place.kind === 'city' ? ['Budget Hotel'] : undefined),
+    ]);
     const hotelOps = plans.map(({ hotel }) => ({
       updateOne: {
         filter: { name: hotel.name, city: hotel.city, country: hotel.country },
@@ -140,7 +327,7 @@ async function run() {
     }));
     for (let i = 0; i < hotelOps.length; i += 500) await Hotels.bulkWrite(hotelOps.slice(i, i + 500), { ordered: false });
 
-    const saved = await Hotels.find({ ...demo, $or: plans.map(({ hotel }) => ({ name: hotel.name, city: hotel.city })) })
+    const saved = await Hotels.find(demo)
       .select('_id name city country')
       .lean();
     const idOf = new Map(saved.map((h) => [`${h.name}|${h.city}|${h.country}`, h._id as Types.ObjectId]));
@@ -148,10 +335,10 @@ async function run() {
     // Offered from yesterday (UTC) so "today" is bookable in every time zone.
     const from = moment.utc().subtract(1, 'day').format('YYYY-MM-DD');
     const to = moment.utc().add(DAYS, 'days').format('YYYY-MM-DD');
-    const roomOps = plans.flatMap(({ hotel, base }) => {
+    const roomOps = plans.flatMap(({ hotel, base, rooms: roomPlans }) => {
       const hotelId = idOf.get(`${hotel.name}|${hotel.city}|${hotel.country}`);
       if (!hotelId) return [];
-      return ROOMS.map(([name, type, beds, maxOccupancy, factor]) => {
+      return roomPlans.map(([name, type, beds, maxOccupancy, factor]) => {
         const number = name.split(' ').pop()!;
         return {
           updateOne: {

@@ -110,3 +110,5 @@ AirlineProfileSchema.index(
   },
 );
 export const FlightSchema = SchemaFactory.createForClass(Flight);
+// Flight search (FLT-11) filters on route and date; without this a search scans every flight.
+FlightSchema.index({ departureAirport: 1, arrivalAirport: 1, departureDate: 1 });
