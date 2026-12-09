@@ -22,7 +22,7 @@ function LoginForm() {
   const [notice, setNotice] = useState(
     search.get("registered")
       ? "Account created. Sign in to continue."
-      : search.get("passwordChanged")
+      : search.get("passwordChanged") || search.get("passwordReset")
         ? "Password updated. Sign in with your new password."
         : search.get("deactivated")
           ? "Your account has been deactivated."
@@ -102,6 +102,11 @@ function LoginForm() {
           error={errors.password}
           required
         />
+        <p className="form-aside">
+          <Link className="text-link" href="/forgot-password">
+            Forgot password?
+          </Link>
+        </p>
         <button
           className="button button-wide"
           type="submit"

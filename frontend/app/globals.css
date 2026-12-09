@@ -4532,3 +4532,42 @@ body:has(.dusk-theme) {
   border-left: 2px solid var(--champagne);
   color: var(--ink-soft);
 }
+
+/* ---------- Bonus features: account email (ACC-02, ACC-07) ---------- */
+.form-aside {
+  margin: -6px 0 4px;
+  text-align: right;
+  font-size: 0.9rem;
+}
+.badge-success {
+  border-color: color-mix(in srgb, var(--success) 45%, transparent);
+  color: var(--success);
+}
+.badge-warning {
+  border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+  color: var(--warning);
+}
+.badge-danger {
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+  color: var(--danger);
+}
+.verify-callout,
+.settings-block {
+  margin: 22px 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ivory);
+}
+.verify-callout h3,
+.settings-block h3 {
+  margin-top: 0;
+}
+.resend-verification {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.resend-verification .field {
+  width: 100%;
+}

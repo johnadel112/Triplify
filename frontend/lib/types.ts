@@ -13,6 +13,10 @@ export interface User {
   providerId?: string;
   providerType?: "HOTEL" | "AIRLINE";
   mustChangePassword: boolean;
+  /** ACC-02: set once the emailed verification link is used. */
+  emailVerified?: boolean;
+  /** Optional notification emails (PATCH /auth/email-notifications). */
+  emailNotifications?: boolean;
   createdAt: string;
 }
 

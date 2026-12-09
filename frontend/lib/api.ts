@@ -47,7 +47,7 @@ async function readError(response: Response) {
 async function rawRequest(path: string, init: RequestInit = {}) {
   const method = (init.method ?? "GET").toUpperCase();
   const headers = new Headers(init.headers);
-  headers.set("Accept", "application/json");
+  if (!headers.has("Accept")) headers.set("Accept", "application/json");
   if (init.body && !(init.body instanceof FormData))
     headers.set("Content-Type", "application/json");
   if (MUTATIONS.has(method)) headers.set("X-Triplify-CSRF", "1");
@@ -93,6 +93,24 @@ export async function apiRequest<T>(
   init: RequestInit = {},
   retry = true,
 ): Promise<T> {
+  const response = await authorizedResponse(path, init, retry);
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}
+
+/** A binary download (such as a PDF) with the same session refresh and errors as apiRequest. */
+export async function apiBlob(path: string, init: RequestInit = {}): Promise<Blob> {
+  const headers = new Headers(init.headers);
+  headers.set("Accept", "*/*");
+  const response = await authorizedResponse(path, { ...init, headers });
+  return response.blob();
+}
+
+async function authorizedResponse(
+  path: string,
+  init: RequestInit,
+  retry = true,
+): Promise<Response> {
   let response = await rawRequest(path, init);
   const isAuthOperation =
     path === "/auth/login" ||
@@ -117,8 +135,7 @@ export async function apiRequest<T>(
     }
     throw error;
   }
-  if (response.status === 204) return undefined as T;
-  return (await response.json()) as T;
+  return response;
 }
 
 export function jsonBody(value: unknown): Pick<RequestInit, "body"> {

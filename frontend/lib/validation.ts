@@ -47,6 +47,19 @@ export const passwordSchema = z
     path: ["confirmPassword"],
   });
 
+/** ACC-07: request a recovery email. */
+export const emailOnlySchema = z.object({
+  email: z.string().trim().email("Enter a valid email address").max(254),
+});
+
+/** ACC-07: choose a new password from an emailed recovery link. */
+export const resetPasswordSchema = z
+  .object({ newPassword: password, confirmPassword: z.string() })
+  .refine((values) => values.newPassword === values.confirmPassword, {
+    message: "Passwords do not match",
+    path: ["confirmPassword"],
+  });
+
 export type FieldErrors = Record<string, string>;
 
 export function validationErrors(error: z.ZodError): FieldErrors {
