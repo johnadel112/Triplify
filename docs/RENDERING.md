@@ -43,6 +43,19 @@ Next.js reports the result in the `npm run build` route table: `○` is static,
 | `/bookings/**`, `/dashboard/**`, `/account/**`, `/notifications`, `/admin/**` | Dynamic `ƒ` | — | Personal or role-restricted data read with the session cookie. Never cached. |
 | `/login`, `/register`, password and email pages, `/flights/seats` | Static `○` shell | — | Static form shells; everything personal happens in the browser. |
 
+## Refreshing cached pages on demand
+
+ISR alone would leave a changed page stale for its whole window. That includes
+a cached 404 for a story opened before it was published, and a public copy of an
+itinerary its owner has just made private. So after the app changes public
+content it calls `POST /revalidate` (`app/revalidate/route.ts`, helper
+`lib/revalidate.ts`), which runs `revalidatePath` for the affected page and the
+author pages. It is called when a story is edited, published, unpublished or
+deleted, or its images change; on any itinerary edit or delete; when a hotel
+moderator edits the hotel or its photos; and when an administrator hides or
+deletes a reported post or itinerary. The handler only marks pages stale, so it
+needs no session, but it requires the app's CSRF header and a valid id.
+
 ## Loading and errors
 
 `flights`, `hotels`, `itineraries`, `bookings`, `account`, `dashboard` and `admin`
