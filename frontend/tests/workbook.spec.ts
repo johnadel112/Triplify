@@ -74,3 +74,38 @@ test("ITN-05: the editor disables Add day at 60 days", async ({ page }) => {
   await expect(page.getByText("This itinerary has reached the 60-day limit.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Add day", exact: true })).toBeDisabled();
 });
+
+test("Part A 4: travelers can report a hotel review and a public itinerary", async ({ page }) => {
+  await login(page, "traveler@example.test", "/hotels?city=Cairo&checkInDate=2027-03-10&checkOutDate=2027-03-13&guests=2&rooms=1");
+  const results = page.getByRole("region", { name: "Hotel search results" });
+  await results.getByRole("link", { name: "Demo Nile Hotel" }).first().click();
+  const review = page.locator("article.hotel-review", { hasText: "Lovely Nile view" });
+  await review.getByRole("button", { name: "Report review" }).click();
+  const dialog = page.getByRole("dialog", { name: "Report review" });
+  await dialog.getByLabel("Reason").fill("Contains a phone number for off-site booking.");
+  await dialog.getByRole("button", { name: "Submit report" }).click();
+  await expect(dialog.getByText(/Report submitted/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Done" }).click();
+
+  const found = await page.evaluate(async () => {
+    const res = await fetch("/api/itineraries/public/search?q=Frankfurt", { credentials: "include" });
+    return res.json();
+  });
+  const trip = (found.items ?? found.data ?? []).find(
+    (item: { title: string }) => item.title === "Bonus public Frankfurt weekend",
+  );
+  expect(trip).toBeTruthy();
+  await page.goto(`/itineraries/${trip._id ?? trip.id}`);
+  await page.getByRole("button", { name: "Report itinerary" }).click();
+  const tripDialog = page.getByRole("dialog", { name: "Report itinerary" });
+  await tripDialog.getByLabel("Reason").fill("Copied from another traveler without credit.");
+  await tripDialog.getByRole("button", { name: "Submit report" }).click();
+  await expect(tripDialog.getByText(/Report submitted/)).toBeVisible();
+
+  // A second report of the same itinerary is recognised.
+  await tripDialog.getByRole("button", { name: "Done" }).click();
+  await page.getByRole("button", { name: "Report itinerary" }).click();
+  await page.getByLabel("Reason").fill("Again.");
+  await page.getByRole("button", { name: "Submit report" }).click();
+  await expect(page.getByText("You have already reported this item.")).toBeVisible();
+});

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { CloneItinerary } from "@/components/itineraries/clone-itinerary";
 import { FavouriteButton } from "@/components/favourite-button";
+import { ReportButton } from "@/components/report-dialog";
 import { Badge, Breadcrumbs, EmptyState, PageContainer } from "@/components/ui";
 import { itinerariesApi } from "@/lib/itineraries";
 import { getPublicItinerary, OBJECT_ID, PublicApiError } from "@/lib/public-server";
@@ -61,6 +62,7 @@ export default async function PublicItineraryDetailPage({ params }: Props) {
             <div className="card-header-actions">
               <Badge>Public</Badge>
               <FavouriteButton type="ITINERARY" targetId={itinerary._id} title={itinerary.title} />
+              <ReportButton type="ITINERARY" id={itinerary._id} authorId={String(itinerary.userId)} />
             </div>
           </div>
 

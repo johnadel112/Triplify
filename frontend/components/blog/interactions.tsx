@@ -13,90 +13,14 @@ import { ApiError } from "@/lib/api";
 import { useAuth } from "@/components/auth-provider";
 import {
   ConfirmDialog,
-  Dialog,
   EmptyState,
   Notice,
   Pagination,
   Skeleton,
 } from "@/components/ui";
 import { countLabel, dateLabel } from "./public";
-function ReportForm({
-  type,
-  id,
-  onClose,
-}: {
-  type: "POST" | "COMMENT";
-  id: string;
-  onClose: () => void;
-}) {
-  const [reason, setReason] = useState("");
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [busy, setBusy] = useState(false);
-  const lock = useRef(false);
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (lock.current || notice) return;
-    const value = reason.trim();
-    if (value.length < 3 || value.length > 1000) {
-      setError("Provide a reason of 3–1,000 characters.");
-      return;
-    }
-    lock.current = true;
-    setBusy(true);
-    setError("");
-    try {
-      await blog.report(type, id, value);
-      setNotice(
-        "Report submitted. Thank you for helping keep our community safe.",
-      );
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 409)
-        setNotice("You have already reported this item.");
-      else
-        setError(
-          e instanceof ApiError
-            ? e.message
-            : "Could not submit your report. Try again.",
-        );
-    } finally {
-      setBusy(false);
-      lock.current = false;
-    }
-  }
-  return (
-    <Dialog
-      title={`Report ${type.toLowerCase()}`}
-      onClose={() => {
-        if (!busy) onClose();
-      }}
-    >
-      {notice ? (
-        <>
-          <Notice>{notice}</Notice>
-          <button onClick={onClose}>Done</button>
-        </>
-      ) : (
-        <form className="blog-stack" onSubmit={submit} noValidate>
-          <label className="field">
-            Reason
-            <textarea
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              maxLength={1000}
-              disabled={busy}
-              aria-invalid={!!error}
-            />
-          </label>
-          <Notice error>{error}</Notice>
-          <button className="button" disabled={busy}>
-            {busy ? "Submitting…" : "Submit report"}
-          </button>
-        </form>
-      )}
-    </Dialog>
-  );
-}
+import { ReportDialog } from "@/components/report-dialog";
+
 export function PostInteractions({ post }: { post: PublicPost }) {
   const { user, loading, sessionError } = useAuth();
   const router = useRouter();
@@ -479,7 +403,7 @@ export function PostInteractions({ post }: { post: PublicPost }) {
         </ConfirmDialog>
       )}
       {report && active && (
-        <ReportForm
+        <ReportDialog
           type={report.type}
           id={report.id}
           onClose={() => setReport(null)}

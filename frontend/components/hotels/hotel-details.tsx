@@ -1,5 +1,6 @@
 "use client";
 
+import { ReportButton } from "@/components/report-dialog";
 import { FavouriteButton } from "@/components/favourite-button";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
@@ -831,6 +832,12 @@ function HotelDetailsContent({
                               <p>{review.moderatorReply.text}</p>
                             </div>
                           )}
+                          <ReportButton
+                            type="REVIEW"
+                            id={review.id}
+                            authorId={review.author.id}
+                            className="link-button"
+                          />
                         </article>
                       ))}
                     </div>
