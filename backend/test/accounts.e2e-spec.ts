@@ -492,7 +492,7 @@ describe('Accounts API with real disposable MongoDB replica set; external adapte
         .filter(([method]) => ['get', 'post', 'put', 'patch', 'delete'].includes(method))
         .map(([method, operation]) => ({ path, method, operation })),
     );
-    expect(operations).toHaveLength(165);
+    expect(operations).toHaveLength(166);
     expect(document.paths).toEqual(
       expect.objectContaining({
         '/api/payments/webhook': expect.objectContaining({ post: expect.any(Object) }),
@@ -500,6 +500,7 @@ describe('Accounts API with real disposable MongoDB replica set; external adapte
         '/api/auth/reset-password': expect.objectContaining({ post: expect.any(Object) }),
         '/api/admin/analytics': expect.objectContaining({ get: expect.any(Object) }),
         '/api/favourites': expect.objectContaining({ get: expect.any(Object), post: expect.any(Object) }),
+        '/api/flight-bookings/{id}/e-ticket.pdf': expect.objectContaining({ get: expect.any(Object) }),
         '/api/flight-bookings/{id}/change': expect.objectContaining({ patch: expect.any(Object) }),
         '/api/flights/manage': expect.objectContaining({ get: expect.any(Object) }),
         '/api/itineraries/{id}/export.pdf': expect.objectContaining({ get: expect.objectContaining({
