@@ -27,6 +27,15 @@ export class ReviewsService {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
+  /** HTL-23: the owner's review of this reservation, if any (shown on the reservation page). */
+  async mineForBooking(actor: Principal, bookingId: string) {
+    const review = await this.reviews.findOne({
+      bookingId: new Types.ObjectId(bookingId),
+      userId: new Types.ObjectId(actor.id),
+    });
+    return review ? this.toView(review, actor.name) : null;
+  }
+
   /** HTL-23: exactly one review per COMPLETED reservation, by its owner. */
   async create(actor: Principal, bookingId: string, dto: CreateReviewDto) {
     const bookingObjectId = new Types.ObjectId(bookingId);
@@ -171,6 +180,7 @@ export class ReviewsService {
       author: { id: review.userId.toString(), name: authorName },
       rating: review.rating,
       text: review.text ?? null,
+      moderatorReply: review.moderatorReply ?? null,
       createdAt: review.createdAt,
       updatedAt: review.updatedAt,
     };

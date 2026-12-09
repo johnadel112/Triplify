@@ -183,7 +183,7 @@ Added hidden flags and public-read filters for posts and itineraries (and commen
 
 ================================================
 Date: 2026-11-19
-Contributor: Codex, at repository user's request (student attribution not supplied)
+Contributor: JOHN
 Tool: OpenAI Codex
 Related Requirement: PAY-01, PAY-03, PAY-04, Milestone 1 audit
 Prompt (excerpt from the supplied finalization request):
@@ -195,7 +195,7 @@ Reference documentation checked: https://docs.nestjs.com/faq/raw-body and https:
 
 ================================================
 Date: 2026-11-19
-Contributor: Codex, at repository user's request
+Contributor: JOHN
 Tool: OpenAI Codex
 Related Requirement: FLT-23, FLT-26, PAY-01, PAY-03, ACC-12, GEN-01
 Prompt (excerpt from the supplied finalization request):
@@ -207,7 +207,7 @@ Validation at this point: lint/build pass; 107 unit tests and 85 e2e tests pass.
 
 ================================================
 Date: 2026-11-19
-Contributor: Codex, at repository user's request
+Contributor: JOHN
 Tool: OpenAI Codex
 Related Requirement: ACC-15, PAY-02, BLG-05, FLT-01, FLT-03
 Prompt (excerpt from the supplied finalization request):
@@ -218,11 +218,375 @@ Replaced the fail-closed provider placeholder with a transactional hotel/airline
 
 ================================================
 Date: 2026-11-19
-Contributor: Codex, at repository user's request
+Contributor: JOHN
 Tool: OpenAI Codex
 Related Requirement: Milestone 1, PAY-01, PAY-03, FLT-23, FLT-26, ACC-12, REST/Swagger
 Prompt (excerpt):
 "STOP frontend development immediately... Focus exclusively on completing Milestone 1"; verify backend requirements, tests, Stripe confirmation/refunds/booking consistency, Atlas configuration, Swagger, branching, README and AI prompt log.
 How the output was used:
 Stopped the interrupted frontend dependency process and isolated the unverified Milestone 2 source on `feature/frontend-foundation` so it is absent from the backend branch. Reran backend lint, build, 111 unit tests and 90 end-to-end tests. Audited Stripe signature/payment/refund and MongoDB transaction coverage. Confirmed no Atlas credentials were available, so no live Atlas claim was made. Found and fixed the OpenAPI response/CSRF enhancer omitting PUT operations, then added an e2e assertion that all 125 controller operations are documented. Updated backend/root setup documentation and finalization evidence. No production data, main merge, force push or destructive operation was performed.
+================================================
+
+================================================
+Date: 2026-11-19
+Contributor: JOHN
+Tool: OpenAI Codex
+Related Requirement: Milestone 1, MongoDB Atlas, REST/Swagger, reference data
+Prompt (excerpt):
+"Diagnose and fix DNS resolution"; initialize MongoDB safely; start NestJS; seed and verify reference datasets; verify health, Swagger, database selection and the backend quality gate without destructive shared-database tests.
+How the output was used:
+Confirmed Windows Wi-Fi already uses Google DNS and resolves the Atlas SRV record; isolated the failure to the execution environment's injected localhost Node resolver, so no system-wide network setting was changed. Authenticated to Atlas with TLS intact, verified ping, sessions and an aborted read-only transaction, then started Nest against a process-only `triplify` override with booking sweep disabled. Initialized 25 schema collections/indexes and ran the official reference seed twice. Added the user-supplied FRA/Germany/Frankfurt row and regression coverage; verified API totals of 8 countries, 8 cities, 8 airports and 2 currencies. No attractions dataset exists in the repository, so none was fabricated. Lint/build, 111 unit tests and 90 e2e tests passed; e2e used disposable local replica sets, not Atlas. The user must still add `/triplify` to the ignored saved URI.
+================================================
+
+================================================
+Date: 2026-11-19
+Contributor: JOHN
+Tool: OpenAI Codex
+Related Requirement: Milestone 1, MongoDB Atlas, PAY-01, PAY-03, Stripe test-mode integration
+Prompt (excerpt):
+"Let's add the Stripe implementation"; verify the configured Stripe test credentials without exposing them; diagnose and correct Node.js Atlas SRV/TXT resolution; connect to Atlas; verify NestJS, Swagger and the signed payment webhook.
+How the output was used:
+Added Stripe CLI login/listen/test-event commands and documented the test-mode workflow. Startup validation now rejects live or publishable Stripe keys and malformed webhook secrets. Verified the configured test key using a read-only Stripe API request (`livemode=false`) and accepted a locally signed, unknown PaymentIntent webhook without creating a payment or changing a booking. Diagnosed Windows SharedAccess forcing Node through a refusing localhost DNS proxy and the active network blocking Atlas TXT queries. Added validated optional DNS and TLS-protected standard multi-host Atlas fallbacks used by the application, seed context and migration script; credentials remain in the ignored URI and are never logged. Changed only the active Wi-Fi DNS servers to Cloudflare/Google with user approval. After the user allowlisted the current IP, Atlas ping succeeded against `triplify`, NestJS started, health and Swagger passed, and reference counts were verified read-only. Final validation: lint/build pass, 115 unit tests and 90 isolated e2e tests pass. No live charge/refund, destructive database test, frontend development or credential commit was performed.
+================================================
+Date: 2026-11-19
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: GEN-12, project section 5.1 (official reference datasets) (PR #21)
+Prompt:
+John's Milestone 1 list: "Check the official CSV files against the eight-row starter dataset, especially attractions and currencies." Tell me what this requires from outside, walk me through it and complete it.
+How the output was used:
+Downloaded the official reference sheet and compared it with seed-data.ts. Airports and cities matched; the supported currencies were 2 instead of the official 7, countries lacked the currency column and Attractions.csv was missing. Added the currency column, all 7 currencies (ISO 4217 minor units), an Attraction schema with the 8 official ids, GET /api/reference/attractions and seed consistency checks; corrected a lost character in att-8 (Roemerberg). Seeded the shared Atlas database (upsert only) and updated REFERENCE_DATA.md and tests.
+================================================
+Date: 2026-11-19
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: ITN-18, FXRatesAPI (PR #21)
+Prompt:
+John's Milestone 1 list: "Verify real exchange-rate retrieval and appropriate behavior when the service is unavailable."
+How the output was used:
+Verified live rates through the service (100 USD = 5381.83 EGP). Found that an outage silently switched to a hardcoded table of invented rates. Rewrote FxRatesService: daily fetch as ITN-18 requires, last real rates reused and marked stale on failure with a retry delay, 503 EXCHANGE_RATES_UNAVAILABLE when no rates were ever fetched, malformed responses rejected; the budget summary reports provider, date and staleness. Added fx-rates.service.spec.ts with a simulated API and removed network access from the existing FX test.
+================================================
+Date: 2026-11-19
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: Milestone 1 Swagger demonstration, GEN-13 (PR #21)
+Prompt:
+John's Milestone 1 list: "Open Swagger and demonstrate the mandatory endpoints using actual test data." Explain what I should do in Swagger.
+How the output was used:
+Found that every POST/PATCH/PUT/DELETE from Swagger UI was rejected by the CSRF guard (missing X-Triplify-CSRF header and untrusted origin). Added a Swagger request interceptor that sends the header and session cookie and documented adding the backend origin to FRONTEND_URL; verified on a running server that Swagger requests pass and requests without the header are still rejected. Used the explanation to prepare the Swagger demo order (login, hotel search and booking, payment, cancellation, flights, itinerary budget, admin views).
+================================================
+Date: 2026-11-19
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: FLT-01 (PR #21)
+Prompt:
+Create the demo data needed for the Swagger demonstration through the real API, and fix anything that blocks it.
+How the output was used:
+Found that no endpoint could create an airline and that airline/moderator creation was circular. Added POST /api/airlines (admin) and GET /api/airlines/:id, linked the moderator on the first profile edit, and covered the admin -> moderator -> flight flow in e2e tests. Running against Atlas then showed an IndexKeySpecsConflict at startup, so the unique moderator index was replaced by a separately named partial index with a dry-run/apply migration, applied to Atlas after a dry run.
+================================================
+Date: 2026-11-19
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: Milestone 1 Atlas verification, PAY-01, PAY-02, HTL-17 (Stripe test mode)
+Prompt:
+John's Milestone 1 list: "Verify that backend/.env selects triplify, and that NestJS starts normally." Then: "install the stripe cli and continue" after John shared the Stripe test configuration.
+How the output was used:
+Used the guidance to configure backend/.env without committing secrets (credentials typed by the student), verify that the URI selects triplify, check Atlas network access, ping, replica set and transactions, and start NestJS normally against Atlas. Installed a checksum-verified Stripe CLI release, forwarded payment webhooks to localhost and ran a test-mode payment: demo hotel booking -> policies accepted -> PaymentIntent -> Stripe test card -> signed webhook accepted -> booking CONFIRMED and payment SUCCEEDED. Created clearly labelled demo data and an admin in Atlas, and re-ran build, lint, 121 unit and 91 e2e tests on top of the latest main. No live charges or real cards were used.
+================================================
+Date: 2026-11-19
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: Milestone 1 audit (project section 8, all modules)
+Prompt:
+Perform a complete Milestone 1 backend audit: requirements checklist, API inventory against section 8, database, authentication and authorization for all roles, booking concurrency, payments and refunds, itineraries, blog, admin, validation, Swagger, tests and security. Use an isolated test database, do not touch the frontend and fix confirmed issues.
+How the output was used:
+Compared the 119 section 8 endpoints with the running API and classified each as exact, equivalent, missing or optional. Called every route anonymously and as each of the 4 roles on a disposable in-memory MongoDB: unauthenticated calls return 401, mutations without the CSRF header return 403 and admin/moderator routes reject other roles. Checked that the existing tests cover seat and room-night races, webhook signatures and duplicate refunds, scanned git history for secrets and ran npm audit. Fixed the confirmed gaps in the entries below; all work was committed on audit/milestone1-final (PR #23).
+================================================
+Date: 2026-11-19
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: FLT-06, FLT-29, FLT-30, PAY-03 (PR #23)
+Prompt:
+The audit found that airline moderators cannot cancel a flight or see its bookings, and that search returns cancelled and departed flights. Implement them without changing the existing booking flow.
+How the output was used:
+Added POST /api/flights/:id/cancel (in one transaction: confirmed bookings cancelled with a 100% provider refund, unpaid holds released, seats of other legs returned, every traveler notified; refunds requested after commit), GET /api/flights/:id/bookings and a CSV passenger export for the airline's own moderator. Search now returns only Scheduled flights that have not departed, and only Scheduled flights can be edited. Covered by 3 new e2e tests, including the refund amount and reason.
+================================================
+Date: 2026-11-19
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: FLT-04, FLT-08, FLT-09, FLT-19, PAY-02 (PR #23)
+Prompt:
+The baggage and cancellation model differs from the requirements (price per kg, tiers in hours per flight, no free bag allowance). Make it match FLT-04/08/09 while keeping existing flights and bookings working.
+How the output was used:
+Cabins now carry a free bag allowance and maximum bag weight (required for new flights). Added PUT /api/airlines/:id/baggage-policy and /cancellation-policy for the airline's own moderator, with unique day thresholds. Passengers choose extra bags, priced per bag within the per-passenger maximum; bookings snapshot the terms and the PAY-02 policy view shows them. Older flights fall back to the previous rules. Also made cabin updates merge per cabin instead of replacing the map. Covered by 3 new e2e tests.
+================================================
+Date: 2026-11-19
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: BLG-05, BLG-06, BLG-07, ITN-14, GEN-13, Swagger (PR #23)
+Prompt:
+Sweep every endpoint with empty bodies and malformed ids as each role and fix anything that returns a server error or breaks a rule.
+How the output was used:
+Found and fixed: liking a non-existent or unpublished post succeeded; a malformed id in the itinerary budget summary returned 500; a non-string comment body returned 500 (comments now use a validated DTO). Added Swagger summaries to the 10 operations that had none and checked the requirement ids against the PDF. Re-ran the sweep until no route returned a server error; added e2e tests for each fix.
+================================================
+Date: 2026-11-20
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: FLT-01, FLT-05, FLT-15, FLT-30, GEN-01, GEN-06, GEN-08, HTL-01, HTL-06, HTL-12, ITN-25, ITN-26 (PR #23)
+Prompt:
+"From the project description, if you read it correctly, is anything missing from the requirements, functions or endpoints, and are there any errors in the project?" Then: "Yes, fix them all" on the branch that is still in the PR.
+How the output was used:
+Checked each mandatory requirement in the official sheet against the code and confirmed the suspected bugs with a temporary probe test. Fixed flight edits (creation rules, local airport times, recalculated search date), the Departed status, schedule-change notifications, the flight minimum price filter and duration sort. Added the airline code and logo upload, hotel photo upload (up to 5), room deletion, the hotel minimum price filter, and real hotel and flight results for itinerary city groups. Added 10 e2e tests; build, lint, 121 unit and 110 e2e tests pass, npm audit reports 0 vulnerabilities and the route sweep finds no server errors.
+================================================
+Date: 2026-11-20
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: GEN-05, FLT-11, FLT-17, ACC-12, HTL-12, ITN-03 (PR #23)
+Prompt:
+"Check the unverified requirements" (pagination of every list, passenger types, flight details, deactivated-user content, hotel sorting, review rules) and fix what is missing.
+How the output was used:
+Confirmed HTL-23 review rules were already correct. Paginated flight search, my itineraries, hotel room lists and a flight's booking list at 10 per page and documented the flight-booking list parameters in Swagger. Added adult/child/infant counts to flight search (infants need no seat), a flight details response with airline, local times, duration and per-cabin seats and baggage (no internal ids), hotel sorting by price or rating, and the ITN-03 order by most recently updated. Posts and public itineraries of deactivated accounts are now hidden from public pages, likes, comments and cloning. Added 7 e2e tests; 121 unit and 117 e2e tests pass.
+================================================
+Date: 2026-11-20
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: GEN-01, ACC-15, ACC-16, ITN-01, ITN-05, ITN-12, GEN-08 (PR #23)
+Prompt:
+"Is there anything missing again?"
+How the output was used:
+Checked the remaining mandatory requirements line by line. Found that admin actions wrote notification entries to the outbox but nothing ever sent them, so suspended users, moderators and travelers with bookings at a deactivated hotel or airline were never notified; added a sender that runs every minute, claims each entry once and notifies the affected people. Itinerary countries and day cities are now checked against the reference lists. Activity images now accept only real JPG/PNG content under server-generated names (WebP and disguised files are rejected) and are served by URL: publicly for public itineraries, and to the owner or an admin otherwise. Added 4 e2e tests; 121 unit and 120 e2e tests pass.
+================================================
+Date: 2026-11-20
+Tool: OpenAI Codex
+Related Requirement: Optional bonus features (all eight supplied groups)
+Prompt:
+"lets start implementing the bonus questions before the cloud deployment. When you finish implemntation, commit and merge to main"
+Clarification: "use the 8 listed feature groups"
+How the output was used:
+Implemented backend email verification/recovery, encrypted retryable SMTP delivery, same-fare flight changes and seat selection, hotel moderator replies, private booking attachments, itinerary PDF export, public itinerary links on blog posts, admin analytics and favourites. Added disposable-database integration tests for authorization, privacy, token replay/expiry, email delivery failures, concurrent seat selection and booking changes, and preserved upstream baggage/provider-cancellation behavior while integrating the latest main. Documented API contracts and SMTP setup in backend/docs/BONUS.md. No cloud deployment or real email delivery was performed.
+================================================
+================================================
+Date: 2026-11-20
+Tool: OpenAI Codex
+Related Requirement: Free cloud deployment preparation
+Prompt:
+"i want a completely free cloud deployment method"
+"change them"
+How the output was used:
+Added authenticated Cloudinary storage for hotel, airline, blog and activity images while preserving existing API URLs and database access checks. Image responses proxy signed content with no-store caching; batch/database failures roll back uploads. Added Resend HTTPS email delivery using the existing encrypted queue, retry logic and stable idempotency keys. Kept local storage and SMTP/disabled mail for development. Added configuration validation, mocked provider tests, cloud blog privacy integration coverage and Render Free setup instructions. No real provider credentials were read or changed, no cloud deployment was performed and no live provider requests were made by tests.
+================================================
+
+## 2026-11-24 — Milestone 2 frontend implementation (John Adel)
+
+User request: audit main, develop and feature/frontend-foundation, reuse the existing Next.js foundation, implement John's shared premium travel UI, cookie authentication, profile/security, role guards and administration against the actual NestJS contracts, test thoroughly, preserve teammate scope, and document gaps. User later explicitly requested: "dont forget to commit and merge right after you finish"; interpreted as local develop integration, without remote push.
+
+Material AI assistance: Codex inspected and refreshed the requested branches, preserved frontend foundation commit authorship on feature/frontend-auth-admin based on main, audited controllers/DTOs/services, implemented and refined frontend source, shared primitives, validation/session handling, administrator workflows and design tokens, wrote unit and Playwright integration tests using the real NestJS application and disposable MongoDB, diagnosed redirect races and contract differences, prepared local screenshots and integration documentation. No sub-agents were used. Sites skill was used for local development/preview guidance only; no hosted Site was created or published.
+
+Security/integration decisions: browser requests carry HttpOnly cookies through the existing Next rewrite, mutation CSRF header, no-store and timeouts; no authentication tokens in browser storage. Password-change and deactivation routes follow the actual backend, not the suggested aliases. All administrative authorization remains backend-enforced. Provider inventory/status and richer report previews are documented API gaps; teammate features were not implemented or mocked. No backend source, secrets, environment credentials, or existing user files were changed. Unsplash destination photography and self-hosted Geist were used with license documentation.
+
+Verification: frontend lint/type checking/unit tests/production build, backend production build and existing integration suites, plus browser registration/profile/security/deactivation/admin/forced-reset workflows. Browser tests use disposable demonstration data only; no Atlas production data or payment/email services. Final counts and limitations are recorded in docs/FRONTEND_MILESTONE_2.md. Earlier failed tests were corrected and rerun; failures are not claimed as passes.
+
+## 2026-11-24 — Premium frontend design refinement
+
+User request: refine the existing frontend's premium travel identity, typography, photography, navigation, search presentation, editorial destinations, footer and authentication pages; preserve existing behavior and backend contracts; verify seven responsive widths and existing workflows.
+
+Material AI assistance: Codex inspected the existing implementation and installed Next.js guides, refined shared CSS and public/auth page composition, added reusable destination, authentication narrative, footer and fragment-link components, verified Unsplash image locations/licenses, and added responsive/keyboard/image browser checks. Sites guidance was used for local implementation only. No hosted deployment, new dependencies, backend changes or sub-agents were involved.
+
+Scope decisions: the checkout has only a flight/hotel search integration shell, so no fake booking forms, inventory, ratings or prices were added. Destinations are explicit inspiration with accessible editorial dialogs. Auth/account/admin integrations remain unchanged. Validation and exact modified areas are documented in docs/FRONTEND_DESIGN_REFINEMENT.md.
+
+================================================
+Date: 2026-12-05
+Student: Magdy Mostafa
+Tool: ChatGPT (GPT-6.2)
+Related Requirement: BLG-01 through BLG-10, BLG-12, ACC-10, GEN-02–05, GEN-08–10, GEN-13–17
+Prompt (material excerpt):
+Implement Magdy Mostafa’s Blog & Community frontend for Triplify using the official project PDF, requirements workbook, repository contracts and shared frontend components. Build public listing/search, details and author pages; guarded drafts, editing, publication, deletion and images; comments, like toggle and reporting. Preserve HttpOnly cookie sessions, CSRF, ownership and visibility. Prefer fresh reads where moderation cannot invalidate caches. Verify and document gaps, and do not push or open a PR without explicit authorization.
+How the output was used:
+ChatGPT reviewed the supplied workbook and repository snapshot, implemented public and private blog route source, typed API adapters, client interactions, validation, responsive styling, navigation and tests, and documented limitations in docs/BLOG_COMMUNITY_MILESTONE_2.md. Isolated adapter checks passed; full application verification is pending because package installation was blocked. Student must review, test and understand all changes before integration.
+================================================
+
+================================================
+Date: 2026-12-05
+Student: Magdy Mostafa
+Tool: ChatGPT / Codex
+Related requirements: BLG-01–10, BLG-12, ACC-10, GEN-02–05, GEN-08–10, GEN-14–17
+Prompt (material excerpts):
+“Continue my existing Triplify Milestone 2 implementation. Do not restart the development.”
+“Integrate the existing implementation without overwriting my teammates' work.”
+“Complete all lint, typecheck, build and end-to-end tests.” “Visually inspect all my frontend pages.”
+“Explain my implementation so I can answer questions during the university evaluation.”
+How the output was used:
+Matched the archive to the GitHub main commit, integrated the existing patch locally, and reviewed the frontend against the official workbook and Nest API. Implemented oldest-first comment pagination and image-upload reconciliation, corrected an HTTP-response fixture, and added six responsive screenshot checkpoints. Diagnosed missing native packages in the inherited frontend lockfile and added optional local port/browser settings for the disposable integration tests. Verification results and the evaluation walkthrough are in docs/BLOG_COMMUNITY_MILESTONE_2.md.
+================================================
+
+------------------------------------------------------------
+Magdy Blog Milestone 2 finalization — December 2026
+------------------------------------------------------------
+
+AI-assisted development activities and summarized instructions:
+
+1. Continue the existing Blog & Community implementation without
+   restarting or overwriting teammates' work.
+
+2. Review the official requirements and existing frontend/backend
+   contracts. Implement the assigned public and private blog views.
+
+3. Verify search ranking across pagination using likes and visible
+   comments, including deterministic publication-date tie-breaking.
+
+4. Implement authenticated viewer like status and verify that the
+   Like/Unlike button remains correct after browser refresh.
+
+5. Add private owner-only saved image previews without exposing
+   draft images to guests or other accounts.
+
+6. Investigate npm installation errors and missing native bindings
+   using isolated temporary installations.
+
+7. Run lint, TypeScript, production builds, unit tests, integration
+   tests and browser tests. Record actual results and limitations.
+
+8. Consolidate final verification into one guarded Terminal script.
+   Do not push, open a pull request, or merge without permission.
+
+These entries summarize actual AI-assisted work rather than
+reproducing the full conversation verbatim.
+
+Final visual quality verification:
+Correct stale form validation, replace the white image fixture
+with a colored PNG, resolve lint warnings, and verify expected
+image loading using retryable browser assertions. Preserve
+existing features, security restrictions and teammate modules.
+================================================
+Date: 2026-12-07
+Student: John Adel
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-03, ITN-20, ITN-21
+Prompt:
+Compare the Milestone 2 frontend against the project description, run the
+merged itinerary pages, and fix anything that is broken.
+How the output was used:
+The run showed the public itinerary search page crashed because it read
+_id and days from search results that only contain id and totalDays, the
+My itineraries list never paginated because the backend omitted pageCount,
+and frontend lint failed with set-state-in-effect errors. The fixes were
+reviewed, then verified with lint, typecheck, unit tests, builds and a
+headless browser run of the public search, detail and clone flow.
+================================================
+Date: 2026-12-08
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: FLT-11, FLT-12, FLT-15, FLT-17, FLT-19, FLT-21, FLT-22, FLT-23, GEN-05, GEN-06, ACC-10
+Prompt:
+My Milestone 2 part (Flights & Flight Booking): build one-way and round-trip search with airports, dates, cabin classes and passenger types; results with filtering, sorting and pricing; flight details with schedules, baggage rules and cancellation policies; passenger forms, baggage selection and booking summary; holds, booking creation and the hand-off to Divan's checkout, all through the real backend APIs.
+How the output was used:
+Built /flights (search form and results in local airport times, price range, sorting, 10 per page), /flights/[id] (schedule, cabins with seats and free baggage, extra-bag rules, refund tiers) and /flights/book (passenger forms with age and passport checks, extra bags within the airline maximum, the server-priced summary, the 10-minute hold, then /checkout?type=FLIGHT). Guests are sent to sign in and return to the same selection. The home search now links to /flights. Verified in the browser against the demo flights up to the checkout page, without paying; added unit tests for the search URL, validation and pricing.
+================================================
+Date: 2026-12-08
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: FLT-28 (optional bonus), GEN-06
+Prompt:
+Build a seat picker with a 3D "view from your seat" preview: mock A320 data for two flights, a window advisor that samples the great-circle route every 5 minutes with suncalc and says which side gets the sunset, an accessible keyboard seat map, a lazy-loaded React Three Fiber cabin with a camera that flies to the seat, a sky, sun and cloud view driven by a flight-progress slider, and a 2D-only fallback.
+How the output was used:
+Added a typed seat-map layer (mock provider for the demo, adapter for the backend's seat-map bonus API), the advisor (e.g. "Sit on the left (A): sunset over the Cyclades about 15 min before landing"), the accessible grid, and the 3D preview loaded only on demand, as a bottom sheet on phones, and replaced by 2D when WebGL is missing, the device is low-end or reduced motion is requested. The demo is at /flights/seats; after a hold, the booking flow uses the same picker with the airline's real seats. Airport coordinates were added because the reference dataset has none. Verified keyboard use, the no-window seat and the mobile layout in the browser; added unit tests for the route maths, advisor and seat maps.
+================================================
+Date: 2026-12-08
+Student: John Adel
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: PAY-01
+Prompt:
+Card payments in the checkout stay "pending". Find out why and fix the
+Stripe test-mode setup.
+How the output was used:
+The investigation found the publishable key was missing from the frontend
+environment, and the webhook signing secret did not match the listener:
+the Stripe CLI was logged in to a different account than the backend's
+secret key, so webhook events never reached the backend. The listener was
+run with the backend's own key and the matching secret was configured.
+The remaining "pending" payment was an unsubmitted card
+(requires_payment_method), not a fault.
+================================================
+Date: 2026-12-08
+Student: John Adel
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ITN-18, ITN-19
+Prompt:
+The itinerary budget summary prints the raw JSON response. Replace it with
+a readable summary: the grand total in the chosen currency, a subtotal per
+category, a per-day breakdown, the journeys between cities with original
+and converted amounts, and the rate date with a note when rates are stale.
+How the output was used:
+Typed the budget summary response and built a summary view: the trip total,
+one bar per category with its share, a per-day table, a table of journeys
+between cities, and the FXRatesAPI rate date with a warning when the rates
+could not be refreshed. Formatting helpers have unit tests. Checked in the
+browser at desktop and phone widths, including an empty itinerary, then
+verified with typecheck, lint and the unit tests.
+================================================
+Date: 2026-12-09
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: GEN-06, FLT-05, FLT-06, FLT-25, HTL-08, HTL-23, ITN-01 to ITN-19, ACC (admin), testing
+Prompt:
+The project is supposed to be done. Run all end-to-end tests and test the
+rest of the website to make sure every feature and its logic is correct,
+create test users where needed, and fix any errors found so the project is
+fully ready to submit.
+How the output was used:
+Ran the backend unit and e2e suites, frontend type-check, lint, unit tests,
+build and the Playwright browser tests, then tested every role by hand on an
+isolated in-memory database with fake test accounts (no shared data touched).
+Fixes made from what was found: the Playwright server started twice; stale
+browser tests after the home and hotel page changes; dependency security
+updates; hotel room calendar read the wrong fields and only the first page;
+custom amenities were invisible; the airline profile save was silently
+blocked by an uploaded logo path; hotel stay reviews were added to the
+booking page; flight times in bookings, checkout and the airline dashboard
+used the viewer's time zone instead of each airport's local time (GEN-06),
+and the airline edit form now opens with the current local times; flight
+holds waiting for payment were missing from My bookings (now listed under
+Upcoming like hotel holds, expired holds under Cancelled & expired) with a
+new e2e test. All suites pass after the fixes.
+================================================
+Date: 2026-12-09
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: BLG (community blog), GEN-09, GEN-10, HTL-05, HTL-06, testing
+Prompt:
+Make sure the project is submit ready before the pull request: check there
+are no conflicts with main and test the blog, hotels and flights fully.
+How the output was used:
+Confirmed the branch has all of main's work. Tested by hand on an isolated
+test database: writing, publishing, liking, commenting, reporting, hiding
+and deleting blog posts; hotel search, room booking, availability blocking,
+the moderator's reservations list and room price changes. Fixed: hidden
+posts were still shown to their author as Published with a dead public link
+(now "Hidden by a moderator", with a backend test); "1 likes"/"1 comments"
+wording; the room edit form silently replaced a room's existing type with
+the first listed type when saving any change. All suites pass.
+================================================
+Date: 2026-12-09
+Student: John Adel
+Tool: Claude Code (Claude Opus 5.5)
+Related Requirement: ACC-02, ACC-07, FLT-27, FLT-28, HTL-26, ITN-27, ITN-28, BLG-13, favourites, admin analytics
+Prompt:
+The backend already implements every optional bonus feature. Build the
+missing Next.js frontend so each one works end-to-end, following the
+existing conventions, without changing backend behavior unless a real bug
+is found: email verification and password recovery pages, the email
+notification toggle, changing a confirmed flight, the airline seat-map
+editor, hotel moderator review replies, attaching bookings to itineraries,
+itinerary PDF export, linking a public itinerary to a blog post,
+favourites, and an admin analytics page. Add vitest and Playwright tests,
+update the docs and open a pull request.
+How the output was used:
+All ten features were built as separate commits, each with helper tests.
+A new Playwright spec, with extra disposable seed data, covers every flow
+as guest, traveler, airline moderator, hotel moderator and admin. No
+backend bugs were found, and the backend was not changed. Testing found
+two frontend bugs, both fixed: seat-map rows clashed with a cabin saved
+moments earlier, and an emailed link opened in a tab already on the page
+was ignored. Lint, typecheck, unit tests, build and the browser tests
+were run and reviewed before the pull request.
 ================================================

@@ -8,3 +8,16 @@ coverage/
 .DS_Store
 .cache/
 uploads/
+.next/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Cabin render tool: downloaded CC0 assets, the built .blend and raw renders
+tools/cabin/assets/
+tools/cabin/*.blend
+tools/cabin/*.blend1
+tools/cabin/out/
+
+# Vercel CLI project link
+.vercel

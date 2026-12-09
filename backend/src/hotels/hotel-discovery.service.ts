@@ -32,8 +32,9 @@ interface PublicRoom {
   pricePerNight: number;
 }
 
-const escapedExactRegex = (value: string): RegExp =>
-  new RegExp(`^${value.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+/** Strength 1 compares base letters only, so case and accents are ignored. */
+const PLACE_COLLATION = { locale: 'en', strength: 1 } as const;
+const placeName = (value: string): string => value.trim().replace(/\s+/g, ' ');
 
 const decimal = (cents: number): number => cents / 100;
 
@@ -124,14 +125,19 @@ export class HotelDiscoveryService {
     if (!query.city?.trim() && !query.country?.trim()) {
       throw new BadRequestException('Specify a city or country');
     }
+    if (query.minPrice !== undefined && query.maxPrice !== undefined && query.minPrice > query.maxPrice) {
+      throw new BadRequestException('minPrice cannot be greater than maxPrice');
+    }
     if (query.guests < query.rooms) {
       throw new BadRequestException('Guest count must be at least the number of requested rooms');
     }
     const hotelFilter: Record<string, unknown> = { active: true, verified: true };
-    if (query.city?.trim()) hotelFilter.city = escapedExactRegex(query.city);
-    if (query.country?.trim()) hotelFilter.country = escapedExactRegex(query.country);
+    if (query.city?.trim()) hotelFilter.city = placeName(query.city);
+    if (query.country?.trim()) hotelFilter.country = placeName(query.country);
 
+    // Exact place names, ignoring case and accents ("bogota" finds "Bogotá").
     const hotels = await this.hotels.find(hotelFilter)
+      .collation(PLACE_COLLATION)
       .select('name description city country address starClass images amenities timeZone checkInTime checkOutTime cancellationTiers')
       .lean();
     const eligibleHotels = hotels.filter((hotel) =>
@@ -150,6 +156,7 @@ export class HotelDiscoveryService {
       if (!chosen) return [];
       const priceOfCheapestQualifyingRoom = Math.min(...chosen.map((r) => r.pricePerNight));
       if (query.maxPrice !== undefined && priceOfCheapestQualifyingRoom > query.maxPrice) return [];
+      if (query.minPrice !== undefined && priceOfCheapestQualifyingRoom < query.minPrice) return [];
       const rating = ratings.get(id);
       if (query.minRating !== undefined && (rating?.averageRating ?? 0) < query.minRating) return [];
       const nightlyCents = chosen.reduce((sum, room) => sum + Math.round(room.pricePerNight * 100), 0);
@@ -177,7 +184,10 @@ export class HotelDiscoveryService {
         currency: PLATFORM_CURRENCY,
       }];
     });
-    matches.sort((a, b) => a.stayTotal - b.stayTotal || a.name.localeCompare(b.name));
+    matches.sort((a, b) =>
+      query.sortBy === 'rating'
+        ? (b.averageRating ?? 0) - (a.averageRating ?? 0) || a.stayTotal - b.stayTotal || a.name.localeCompare(b.name)
+        : a.stayTotal - b.stayTotal || a.name.localeCompare(b.name));
     const start = (query.page - 1) * PAGE_SIZE;
     return {
       items: matches.slice(start, start + PAGE_SIZE),
