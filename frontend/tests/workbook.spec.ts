@@ -45,3 +45,32 @@ test("FLT-12(b): an infant pays 10% of the fare and types must match ages", asyn
   await expect(summary).toContainText("1 × Infant at $28.00");
   await expect(summary).toContainText("$308.00");
 });
+
+test("ITN-05: the editor disables Add day at 60 days", async ({ page }) => {
+  test.setTimeout(120_000);
+  await login(page, "traveler@example.test", "/account/itineraries");
+  // Build the trip through the API with the signed-in session, then check the editor.
+  const id = await page.evaluate(async () => {
+    const headers = { "Content-Type": "application/json", "X-Triplify-CSRF": "1" };
+    const created = await fetch("/api/itineraries", {
+      method: "POST",
+      headers,
+      credentials: "include",
+      body: JSON.stringify({ title: "Sixty days", countries: ["EG"], startDate: "2027-03-01" }),
+    }).then((r) => r.json());
+    const tripId = String(created._id ?? created.id);
+    for (let i = 0; i < 60; i++) {
+      await fetch(`/api/itineraries/${tripId}/days`, {
+        method: "POST",
+        headers,
+        credentials: "include",
+        body: JSON.stringify({ cityCode: "cairo" }),
+      });
+    }
+    return tripId;
+  });
+
+  await page.goto(`/account/itineraries/${id}`);
+  await expect(page.getByText("This itinerary has reached the 60-day limit.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add day", exact: true })).toBeDisabled();
+});

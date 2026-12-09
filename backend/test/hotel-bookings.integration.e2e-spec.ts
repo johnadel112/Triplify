@@ -453,6 +453,19 @@ describe('Hotel bookings with the real hotels module (HTL-03..22 x HTL-16..21)',
       expect(JSON.stringify(added.body)).toContain('"cityName":"Cairo"');
     });
 
+    it('ITN-05: an itinerary holds at most 60 days', async () => {
+      const traveler = await account();
+      const itn = await post('/itineraries', traveler.cookies).send({ title: 'Long trip', countries: ['EG'], startDate: day(10) }).expect(201);
+      const id = String(itn.body._id ?? itn.body.id);
+      for (let i = 0; i < 60; i++) {
+        await post(`/itineraries/${id}/days`, traveler.cookies).send({ cityCode: 'cairo' }).expect(201);
+      }
+      const refused = await post(`/itineraries/${id}/days`, traveler.cookies).send({ cityCode: 'cairo' }).expect(400);
+      expect(JSON.stringify(refused.body)).toContain('at most 60 days');
+      const trip = await get(`/itineraries/${id}`, traveler.cookies).expect(200);
+      expect(trip.body.days).toHaveLength(60);
+    }, 60_000);
+
     it('ITN-12, GEN-08: activity images are real JPG/PNG files, served for public itineraries and to their owner', async () => {
       const owner = await account();
       const stranger = await account();

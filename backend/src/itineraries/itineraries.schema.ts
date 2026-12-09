@@ -216,6 +216,9 @@ ItinerarySchema.index({ isPublic: 1, createdAt: -1 });
 ItinerarySchema.index({ userId: 1, createdAt: -1 });
 ItinerarySchema.index({ title: 'text', description: 'text' });
 
+/** ITN-05: an itinerary holds at most 60 days. */
+export const MAX_ITINERARY_DAYS = 60;
+
 export function addDaysToDate(dateStr: string, days: number): string {
   const [year, month, day] = dateStr.split('-').map(Number);
   const d = new Date(Date.UTC(year, month - 1, day));

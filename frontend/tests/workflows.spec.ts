@@ -336,6 +336,12 @@ test("traveler bookings, e-ticket, and notification center work against NestJS",
   await expect(page.getByRole("dialog")).toContainText("E-Ticket: DEMO-FLT-02");
   await page.getByRole("button", { name: "Close e-ticket" }).click();
 
+  // FLT-23: the e-ticket also downloads as a PDF.
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download e-ticket (PDF)" }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("e-ticket-DEMO-FLT-02.pdf");
+
   await page.setViewportSize({ width: 390, height: 844 });
   expect(
     await page.evaluate(

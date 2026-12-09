@@ -22,7 +22,9 @@ import {
 } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import {
+  daysRemaining,
   itinerariesApi,
+  MAX_ITINERARY_DAYS,
   type Activity,
   type BudgetCategory,
   type BudgetSummaryResponse,
@@ -619,10 +621,15 @@ export default function EditItineraryPage() {
                   value={dayTheme}
                   onChange={(e) => setDayTheme(e.target.value)}
                 />
-                <Button type="submit" disabled={busy}>
+                <Button type="submit" disabled={busy || daysRemaining(itinerary.days.length) === 0}>
                   Add day
                 </Button>
               </form>
+              <p className="muted" role={daysRemaining(itinerary.days.length) === 0 ? "status" : undefined}>
+                {daysRemaining(itinerary.days.length) === 0
+                  ? `This itinerary has reached the ${MAX_ITINERARY_DAYS}-day limit. Remove a day to add another.`
+                  : `${itinerary.days.length} of ${MAX_ITINERARY_DAYS} days used.`}
+              </p>
 
               {itinerary.days.length === 0 ? (
                 <EmptyState>

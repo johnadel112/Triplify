@@ -34,6 +34,7 @@ import {
   Itinerary,
   ItineraryDay,
   ItineraryDocument,
+  MAX_ITINERARY_DAYS,
   groupConsecutiveDays,
   renumberAndRecalculateDays,
 } from './itineraries.schema';
@@ -193,6 +194,13 @@ export class ItinerariesService {
     }
 
     this.assertOwnership(actor, itinerary);
+
+    // ITN-05: an itinerary is capped at 60 days.
+    if (itinerary.days.length >= MAX_ITINERARY_DAYS) {
+      throw new BadRequestException(
+        `An itinerary can have at most ${MAX_ITINERARY_DAYS} days. Remove a day before adding another.`,
+      );
+    }
 
     const cityCode = dto.cityCode.trim().toLowerCase();
     // ITN-05: the city comes from the predefined list shared with hotels and airports.
@@ -945,6 +953,13 @@ export class ItinerariesService {
 
     if (!source.isPublic || source.hidden || (await this.ownerDeactivated(source.userId))) {
       throw new ForbiddenException('Only public itineraries can be cloned');
+    }
+
+    // ITN-05: the copy must respect the same 60-day cap as any other itinerary.
+    if ((source.days?.length ?? 0) > MAX_ITINERARY_DAYS) {
+      throw new BadRequestException(
+        `This itinerary has more than ${MAX_ITINERARY_DAYS} days, so it cannot be cloned.`,
+      );
     }
 
     // Resolve author name for attribution
