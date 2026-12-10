@@ -3005,7 +3005,7 @@ body:has(:is(.auth-scene, .dusk-theme)) .site-footer {
 /* ——— Dusk theme: My account, My bookings, Notifications ———
    The palette used below the home page hero, for the signed-in pages.
    Their wrapper is .dusk-theme (app/account/layout.tsx, app/bookings,
-   app/notifications). Most of the site's rules colour through the tokens
+   app/notifications, app/blog). Most of the site's rules colour through the tokens
    in :root, so redefining those here does most of the work; the rules
    below cover what is coloured directly (white panels, navy buttons and
    the light status colours). */
