@@ -68,9 +68,10 @@ are kept.
   Single use until the next full seed.
 - **BON-AN:** the admin analytics read live data. U2 has four favourites (H1, F1, I2, P2) so every
   favourite type is counted.
-- **BON-MAIL:** not seeded; it needs `MAIL_MODE` and a test inbox. The `--check` row is MANUAL.
+- **BON-MAIL:** not claimed. The live backend shares this database and its mail worker, so a local
+  test inbox would compete for the same mail queue.
 
-A full seed now ends with `78/83 rows ready, 5 manual, 0 not yet`.
+A full seed now ends with `78/82 rows ready, 4 manual, 0 not yet`.
 
 ## Known gaps and conflicts
 

@@ -1247,7 +1247,7 @@ async function writeCard(empty: { from: string; to: string; date: string }) {
     '## Bonus',
     `- BON-CHG: log in as U2, open FB8 ${fb.find((b: any) => oid('FB8').equals(b._id))?.reference ?? ''} (F12 Q1108 CAI → FRA ${day(15)} 10:00, seat 10A) and change it to F13 Q1109 (${day(16)} 10:00, same fare). The old seat is cleared; pick a new seat on F13. Single use: restore to repeat.`,
     '- BON-AN: log in as A1 and open the admin analytics (counts, bookings by status, favourites by type, payments minus refunds per currency). U2 has 4 favourites (H1, F1, I2, P2).',
-    '- BON-MAIL: notification e-mails go to the inbox configured by MAIL_MODE; see the report for the chosen inbox.',
+    '- BON-MAIL is not claimed.',
     '',
     '## Content ids',
     ...['I1', 'I2', 'I3', 'I3c', 'I4', 'I5', 'I6', 'I7', 'P1', 'P2', 'P3', 'P5', 'P6', 'P13', 'P14', 'P15', 'P16', 'C1', 'C2', 'C3', 'AL1', 'AL2', 'AL4', 'H1', 'H2', 'H4', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']
@@ -1461,10 +1461,6 @@ async function check(withStripe: boolean) {
     const n = await M.Favourite.countDocuments({ _id: { $in: FAVOURITES.map(([k]) => oid(k)) } });
     must(n === FAVOURITES.length, `${n} of ${FAVOURITES.length} favourites`);
     return `admin analytics; ${n} favourites (U2)`;
-  });
-  await row('BON-MAIL', () => {
-    const mode = process.env.MAIL_MODE ?? 'disabled';
-    throw new Error(`MANUAL: MAIL_MODE=${mode}; open the test inbox before the demo`);
   });
   await row('REN / BUILD', () => { throw new Error('MANUAL: run `npm run build` in frontend/ and save the output'); });
   await row('stripe listen', () => { throw new Error('MANUAL: keep `npm run stripe:listen` running and the Stripe dashboard open'); });
