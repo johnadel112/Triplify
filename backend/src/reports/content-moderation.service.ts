@@ -9,6 +9,22 @@ import { Itinerary } from '../itineraries/itineraries.schema';
 import { ReportTargetType } from './reports.schema';
 
 export type ModerationAction = 'HIDE' | 'DELETE';
+
+/** GEN-10: what an administrator needs to judge a report without leaving the reports page. */
+export interface ReportTargetPreview {
+  exists: boolean;
+  hidden: boolean;
+  title?: string;
+  text?: string;
+  /** Frontend page where the content is shown, when it has one. */
+  link?: string;
+}
+
+const excerpt = (value: unknown, max = 280): string | undefined => {
+  if (typeof value !== 'string' || !value.trim()) return undefined;
+  const clean = value.replace(/\s+/g, ' ').trim();
+  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+};
 type Hideable = Model<{ hidden: boolean }>;
 
 /**
@@ -32,6 +48,40 @@ export class ContentModerationService {
       [ReportTargetType.REVIEW]: reviews as unknown as Hideable,
       [ReportTargetType.ITINERARY]: itineraries as unknown as Hideable,
     };
+  }
+
+  /** GEN-10: a short, read-only look at the reported content (hidden content included). */
+  async preview(type: ReportTargetType, targetId: string): Promise<ReportTargetPreview> {
+    if (!Types.ObjectId.isValid(targetId)) return { exists: false, hidden: false };
+    const doc = await (this.models[type] as unknown as Model<Record<string, unknown>>)
+      .findById(targetId)
+      .lean<Record<string, unknown>>();
+    if (!doc) return { exists: false, hidden: false };
+    const hidden = doc.hidden === true;
+    switch (type) {
+      case ReportTargetType.POST:
+        return { exists: true, hidden, title: excerpt(doc.title, 120), text: excerpt(doc.body), link: `/blog/${targetId}` };
+      case ReportTargetType.COMMENT:
+        return { exists: true, hidden, text: excerpt(doc.content), link: `/blog/${String(doc.postId)}` };
+      case ReportTargetType.REVIEW:
+        return {
+          exists: true,
+          hidden,
+          title: typeof doc.rating === 'number' ? `${doc.rating} / 5` : undefined,
+          text: excerpt(doc.text),
+          link: `/hotels/${String(doc.hotelId)}`,
+        };
+      case ReportTargetType.ITINERARY:
+        return {
+          exists: true,
+          hidden,
+          title: excerpt(doc.title, 120),
+          text: excerpt(doc.description),
+          link: doc.isPublic === true ? `/itineraries/${targetId}` : undefined,
+        };
+      default:
+        return { exists: true, hidden };
+    }
   }
 
   /** Throws 404 CONTENT_NOT_FOUND (and changes nothing) when the content does not exist. */

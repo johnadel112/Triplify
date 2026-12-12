@@ -63,12 +63,14 @@ export class ReportsService {
       this.reportModel.countDocuments(filter),
     ]);
 
+    const previews = await Promise.all(items.map((r) => this.moderation.preview(r.targetType, r.targetId)));
     return {
-      items: items.map((r) => ({
+      items: items.map((r, i) => ({
         id: r.id,
         reporter: r.reporterId,
         targetType: r.targetType,
         targetId: r.targetId,
+        target: previews[i],
         reason: r.reason,
         status: r.status,
         resolutionNotes: r.resolutionNotes,
