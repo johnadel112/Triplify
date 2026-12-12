@@ -24,13 +24,13 @@ describe('Payment provider failures and server pricing', () => {
       paymentModel as unknown as Model<Payment>,
       { findOne: jest.fn().mockResolvedValue({ acceptedAt: new Date() }) } as unknown as Model<PolicyAcceptance>,
       config, { createNotification: notify } as unknown as NotificationsService,
-      { payable: jest.fn().mockResolvedValue({ amountCents: 12345, currency: 'USD' }) } as unknown as BookingPaymentSource,
+      { payable: jest.fn().mockResolvedValue({ amountCents: 12345, currency: 'EGP' }) } as unknown as BookingPaymentSource,
       {} as FlightBookingsService,
     );
     Object.assign(service, { stripe: { paymentIntents: { create } } });
     const dto = { bookingId, bookingType: BookingType.FLIGHT, amount: 0.01 };
     await expect(service.createPayment(userId, dto)).rejects.toThrow('Payment provider could not create a payment');
-    expect(create).toHaveBeenCalledWith(expect.objectContaining({ amount: 12345, currency: 'usd' }), { idempotencyKey: `booking:FLIGHT:${bookingId}` });
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ amount: 12345, currency: 'egp' }), { idempotencyKey: `booking:FLIGHT:${bookingId}` });
     expect(paymentModel).not.toHaveBeenCalled();
     expect(save).not.toHaveBeenCalled();
 
@@ -44,7 +44,7 @@ describe('Payment provider failures and server pricing', () => {
       const _id = new Types.ObjectId();
       const payment = {
         _id, id: _id.toHexString(), bookingId, bookingType: BookingType.FLIGHT, userId: new Types.ObjectId(userId),
-        amount: 123.45, currency: 'USD', status: PaymentStatus.PENDING, stripePaymentIntentId: 'pi_poll', retryCount: 0,
+        amount: 123.45, currency: 'EGP', status: PaymentStatus.PENDING, stripePaymentIntentId: 'pi_poll', retryCount: 0,
       };
       const stored = { ...payment };
       const updateOne = jest.fn().mockImplementation(async (_f, update: { $set: object }) => { Object.assign(stored, update.$set); return { modifiedCount: 1 }; });
@@ -60,7 +60,7 @@ describe('Payment provider failures and server pricing', () => {
         { createNotification: notify } as unknown as NotificationsService, {} as BookingPaymentSource,
         { confirmPayment } as unknown as FlightBookingsService,
       );
-      const retrieve = jest.fn().mockResolvedValue({ id: 'pi_poll', amount_received: 12345, currency: 'usd', latest_charge: 'ch_1', metadata: { bookingId, bookingType: 'FLIGHT', userId }, ...intent });
+      const retrieve = jest.fn().mockResolvedValue({ id: 'pi_poll', amount_received: 12345, currency: 'egp', latest_charge: 'ch_1', metadata: { bookingId, bookingType: 'FLIGHT', userId }, ...intent });
       Object.assign(service, { stripe: { paymentIntents: { retrieve } } });
       return { service, paymentModel, confirmPayment, retrieve };
     }
@@ -81,7 +81,7 @@ describe('Payment provider failures and server pricing', () => {
   });
 
   it.each(['error', 'pending', 'failed', 'stale'])('does not claim refund success for provider result/job %s', async (status) => {
-    const payment = { id: 'payment', amount: 100, currency: 'USD', userId: new Types.ObjectId(userId), stripePaymentIntentId: 'pi_test', status: PaymentStatus.SUCCEEDED, save: jest.fn() };
+    const payment = { id: 'payment', amount: 100, currency: 'EGP', userId: new Types.ObjectId(userId), stripePaymentIntentId: 'pi_test', status: PaymentStatus.SUCCEEDED, save: jest.fn() };
     const findOne = jest.fn().mockResolvedValue(payment);
     const refund = { _id: new Types.ObjectId(), id: new Types.ObjectId().toString(), amount: 100, status: 'PENDING', createdAt: status === 'stale' ? new Date(0) : new Date() };
     const updateOne = jest.fn().mockImplementation(async (_filter, update: { $set: object }) => { Object.assign(refund, update.$set); });
@@ -89,7 +89,7 @@ describe('Payment provider failures and server pricing', () => {
     const service = new RefundsService(
       { findOne } as unknown as Model<Payment>, refundModel as unknown as Model<Refund>,
       config, { createNotification: notify } as unknown as NotificationsService,
-      { quote: jest.fn().mockResolvedValue({ totalCents: 10000, amountCents: 10000, currency: 'USD', reason: 'USER_CANCELLATION' }), recordStatus: jest.fn() } as unknown as RefundBookingSource,
+      { quote: jest.fn().mockResolvedValue({ totalCents: 10000, amountCents: 10000, currency: 'EGP', reason: 'USER_CANCELLATION' }), recordStatus: jest.fn() } as unknown as RefundBookingSource,
     );
     const create = status === 'error' ? jest.fn().mockRejectedValue(new Error('offline')) : jest.fn().mockResolvedValue({ id: 're_provider', status });
     Object.assign(service, { stripe: { refunds: { create } } });

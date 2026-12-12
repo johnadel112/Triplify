@@ -28,8 +28,8 @@ describe('Payments & Refunds Module (PAY-01, PAY-02, PAY-03, PAY-04)', () => {
   });
 
   describe('PAY-04: Single Platform Currency', () => {
-    it('enforces USD as the platform currency for all transactions', () => {
-      expect(PLATFORM_CURRENCY).toBe('USD');
+    it('enforces EGP as the platform currency for all transactions', () => {
+      expect(PLATFORM_CURRENCY).toBe('EGP');
     });
   });
 

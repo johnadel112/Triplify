@@ -308,7 +308,7 @@ describe('Flights API validation (FLT-01, FLT-03, FLT-04, FLT-05, FLT-11)', () =
           },
         ],
         seatCount: 1,
-        currency: 'USD',
+        currency: 'EGP',
         totalPrice: 320,
         firstDeparture: departure,
         lastDeparture: departure,
@@ -628,7 +628,7 @@ describe('Flights API validation (FLT-01, FLT-03, FLT-04, FLT-05, FLT-11)', () =
           farePerSeat: 320, baggageCost: 0, legTotal: 320,
         }],
         passengers: [{ firstName: 'A', lastName: 'B', dateOfBirth: new Date('1990-01-01'), passportNumber: 'P1', type: 'adult' }],
-        seatCount: 1, currency: 'USD', totalPrice: 320, firstDeparture: departure, lastDeparture: departure,
+        seatCount: 1, currency: 'EGP', totalPrice: 320, firstDeparture: departure, lastDeparture: departure,
       });
 
       await patch(`/flights/${created.body._id as string}`, mod.cookies)
@@ -810,7 +810,7 @@ describe('Flights API validation (FLT-01, FLT-03, FLT-04, FLT-05, FLT-11)', () =
           legs: [],
           passengers: [],
           seatCount: 1,
-          currency: 'USD',
+          currency: 'EGP',
           totalPrice: 320,
           firstDeparture: departure,
           lastDeparture: departure,

@@ -15,6 +15,7 @@
     "stripe:trigger:success": "stripe trigger payment_intent.succeeded",
     "stripe:trigger:failure": "stripe trigger payment_intent.payment_failed",
     "seed:admin": "ts-node scripts/seed-admin.ts",
+    "seed:eval": "ts-node scripts/seed-evaluation.ts",
     "seed:reference": "ts-node scripts/seed-reference.ts",
     "seed:demo-flights": "ts-node scripts/seed-demo-flights.ts",
     "seed:demo-hotels": "ts-node scripts/seed-demo-hotels.ts",

@@ -2,7 +2,7 @@
  * PAY-04: Single platform currency enforcement.
  * All flight and hotel prices, payments and refunds shall use this currency.
  */
-export const PLATFORM_CURRENCY = 'USD';
+export const PLATFORM_CURRENCY = 'EGP';
 
 export enum PaymentStatus {
   PENDING = 'PENDING',
