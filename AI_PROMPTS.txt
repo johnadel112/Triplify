@@ -616,3 +616,25 @@ records each page's rendering mode. The hero videos shrank from 14.8 MB to
 3.8 MB. All backend and frontend suites, the production build and the
 browser tests were run and reviewed before the pull request.
 ================================================
+Date: 2026-12-13
+Student: Youssef Ayman
+Tool: Claude (Claude Code)
+Related Requirement: Evaluation seed list (FX1, FXF, R7, H1/H2), HTL-06, HTL-11, GEN-10, PAY-04, FLT access control
+Prompt:
+Check what John's evaluation seed covers against the evaluation email and
+seed list, then fix any problems and test the whole website for bugs,
+irregularities or errors.
+How the output was used:
+The seed check showed FX1 and FXF could not be prepared, so exchange rates
+are now saved in the database (so they survive restarts), the seed stores
+the day's rates, and an FXRATES_SIMULATE_FAILURE switch shows the
+fallback. A full browser test on a private seeded copy found five more
+problems, each fixed with a test: hotel search returned nothing when the
+country was given as a code (EG) but stored as a name (Egypt); a room with
+a completed stay (R7) could be deleted; flight and hotel dashboard prices
+showed $ and USD although the platform currency is EGP; an airline
+moderator could open another airline's flight edit form (the server
+already refused the changes); and admins could not see reported content.
+All backend, frontend and browser test suites were run and passed before
+committing.
+================================================
