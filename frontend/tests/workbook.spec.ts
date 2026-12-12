@@ -35,15 +35,15 @@ test("FLT-12(b): an infant pays 10% of the fare and types must match ages", asyn
   await expect(infant.getByText("Infants are under 2 on the travel date.")).toBeVisible();
 
   await infant.getByLabel("Date of birth").fill("2026-08-01");
-  // $280 for the adult and 10% ($28) for the infant.
+  // 280 EGP for the adult and 10% (28 EGP) for the infant.
   const price = page.getByLabel("Price");
-  await expect(price).toContainText("1 × Infant at $28.00");
-  await expect(price).toContainText("$308.00");
+  await expect(price).toContainText("1 × Infant at 28.00 EGP");
+  await expect(price).toContainText("308.00 EGP");
 
   await page.getByRole("button", { name: "Review booking" }).click();
   const summary = page.getByRole("region", { name: "Booking summary" });
-  await expect(summary).toContainText("1 × Infant at $28.00");
-  await expect(summary).toContainText("$308.00");
+  await expect(summary).toContainText("1 × Infant at 28.00 EGP");
+  await expect(summary).toContainText("308.00 EGP");
 });
 
 test("ITN-05: the editor disables Add day at 60 days", async ({ page }) => {

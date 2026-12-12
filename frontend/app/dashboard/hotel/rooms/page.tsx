@@ -6,6 +6,7 @@ import { useAuth } from "@/components/auth-provider";
 import { hotelApi, HotelRoom } from "@/lib/moderators";
 import { ApiError } from "@/lib/api";
 import { FormField } from "@/components/form-field";
+import { formatMoney } from "@/lib/bookings";
 import {
   Badge,
   ConfirmDialog,
@@ -231,7 +232,7 @@ export default function HotelRoomsPage() {
                     {room.beds} bed(s) / max {room.maxOccupancy}
                   </td>
                   <td>
-                    <strong>${room.pricePerNight.toFixed(2)}</strong>
+                    <strong>{formatMoney(room.pricePerNight)}</strong>
                   </td>
                   <td>
                     <button

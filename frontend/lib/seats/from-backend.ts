@@ -1,5 +1,6 @@
 import type { BookingSeatMap } from "../flights";
 import type { CabinLayout, SeatMap } from "./types";
+import { PLATFORM_CURRENCY } from "../bookings";
 
 const LABEL = /^([1-9]\d{0,2})([A-Z])$/;
 
@@ -31,7 +32,7 @@ export function seatMapFromBackend(map: BookingSeatMap, flightRef: string, aircr
       // A seat this booking already holds stays selectable for it.
       available: s.available || s.selected,
       price: null,
-      currency: "USD",
+      currency: PLATFORM_CURRENCY,
       flags: {},
     })),
   };

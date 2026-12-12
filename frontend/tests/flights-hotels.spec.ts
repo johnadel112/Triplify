@@ -34,14 +34,14 @@ test("flights: round-trip search, guest sign-in, passengers and baggage, summary
   await page.getByLabel("Date of birth").fill("1994-02-03");
   await page.getByLabel("Passport or ID number").fill("E2E12345");
   await page.getByLabel(/Extra bags/).selectOption("1");
-  // 2 flights x $280 + 1 bag x $30 on each flight.
-  await expect(page.getByLabel("Price")).toContainText("$620.00");
+  // 2 flights x 280 EGP + 1 bag x 30 EGP on each flight.
+  await expect(page.getByLabel("Price")).toContainText("620.00 EGP");
 
   // FLT-21: the server-priced summary matches the estimate.
   await page.getByRole("button", { name: "Review booking" }).click();
   const summary = page.getByRole("region", { name: "Booking summary" });
   await expect(summary).toContainText("Laila Tester · Adult · 1 extra bag");
-  await expect(summary).toContainText("$620.00");
+  await expect(summary).toContainText("620.00 EGP");
 
   // FLT-22: seats are held for 10 minutes, then the shared checkout takes over.
   await page.getByRole("button", { name: "Hold seats for 10 minutes" }).click();

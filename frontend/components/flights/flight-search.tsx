@@ -8,7 +8,7 @@ import { FlightSearchForm } from "@/components/flights/flight-search-form";
 import { FormField } from "@/components/form-field";
 import { Breadcrumbs, EmptyState, Notice, Pagination, Select, Skeleton } from "@/components/ui";
 import { ApiError } from "@/lib/api";
-import { formatCabinLabel, formatMoney } from "@/lib/bookings";
+import { PLATFORM_CURRENCY, formatCabinLabel, formatMoney } from "@/lib/bookings";
 import {
   criteriaToQuery,
   flightsApi,
@@ -279,8 +279,8 @@ function ResultFilters({
   }
   return (
     <form className="flight-filters" onSubmit={apply} aria-label="Filter and sort results">
-      <FormField label="Min price (USD)" type="number" min={0} inputMode="decimal" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} />
-      <FormField label="Max price (USD)" type="number" min={0} inputMode="decimal" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} />
+      <FormField label={`Min price (${PLATFORM_CURRENCY})`} type="number" min={0} inputMode="decimal" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} />
+      <FormField label={`Max price (${PLATFORM_CURRENCY})`} type="number" min={0} inputMode="decimal" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} />
       <button type="submit" className="button button-light">
         Apply
       </button>
