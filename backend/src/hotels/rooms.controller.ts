@@ -79,7 +79,7 @@ export class RoomsController {
 
   @Delete(':roomId')
   @Roles(UserRole.HOTEL_MODERATOR)
-  @ApiOperation({ summary: 'HTL-06: Delete a room (rejected while it has pending or confirmed reservations)' })
+  @ApiOperation({ summary: 'HTL-06: Delete a room (rejected while it has pending, confirmed or completed reservations)' })
   remove(
     @CurrentUser() actor: Principal,
     @Param('hotelId', ObjectIdPipe) hotelId: string,

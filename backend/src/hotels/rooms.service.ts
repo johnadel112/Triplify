@@ -19,6 +19,8 @@ import { fullyCovered, hotelToday, rangesOverlap, validateNightRanges } from './
 const normalize = (value: string) => value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('en');
 const PUBLIC_ROOM_FIELDS = '-nameKey -numberKey -__v';
 const PROTECTED_BOOKING_STATUSES = [HotelBookingStatus.PENDING_PAYMENT, HotelBookingStatus.CONFIRMED];
+/** HTL-06 / HTL-S02: a room with any real stay on record (upcoming or past) cannot be deleted. */
+const UNDELETABLE_BOOKING_STATUSES = [...PROTECTED_BOOKING_STATUSES, HotelBookingStatus.COMPLETED];
 
 @Injectable()
 export class RoomsService {
@@ -166,7 +168,7 @@ export class RoomsService {
     return updated;
   }
 
-  /** HTL-06: delete a room unless a Pending or Confirmed reservation uses it. Past reservations keep their room snapshot. */
+  /** HTL-06: delete a room only if no Pending, Confirmed or Completed reservation uses it (cancelled or expired ones do not count). */
   async remove(hotelId: string, roomId: string, actor: Principal) {
     this.assertModerator(actor, hotelId);
     await this.requireHotel(hotelId, false);
@@ -174,10 +176,10 @@ export class RoomsService {
     const reserved = await this.bookings.exists({
       providerId: new Types.ObjectId(hotelId),
       'rooms.roomId': room._id,
-      status: { $in: PROTECTED_BOOKING_STATUSES },
+      status: { $in: UNDELETABLE_BOOKING_STATUSES },
     });
     if (reserved) {
-      throw new ConflictException('Cannot delete a room with pending or confirmed reservations');
+      throw new ConflictException('Cannot delete a room that has pending, confirmed or completed reservations');
     }
     await this.rooms.deleteOne({ _id: room._id, hotelId });
     return { deleted: true, roomId };

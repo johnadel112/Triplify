@@ -3,8 +3,10 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
+import { Country } from '../reference-data/reference.schema';
 import { Model, Types } from 'mongoose';
 import { Principal, UserRole } from '../common/domain';
 import { HotelBooking } from '../hotel-bookings/hotel-booking.schema';
@@ -46,7 +48,23 @@ export class HotelDiscoveryService {
     @InjectModel(RoomNightLock.name) private readonly locks: Model<RoomNightLock>,
     @InjectModel(HotelBooking.name) private readonly bookings: Model<HotelBooking>,
     @InjectModel(Review.name) private readonly reviews: Model<Review>,
+    @Optional() @InjectModel(Country.name) private readonly countries?: Model<Country>,
   ) {}
+
+  /**
+   * HTL-11: hotels store the country as free text, so "EG" and "Egypt" must find the same hotels.
+   * Uses the official country list to match either the ISO code or the country name.
+   */
+  private async countryNames(value: string): Promise<string[]> {
+    const name = placeName(value);
+    if (!this.countries) return [name];
+    const country = await this.countries
+      .findOne({ $or: [{ code: name }, { name }] })
+      .collation(PLACE_COLLATION)
+      .select('code name')
+      .lean();
+    return country ? [...new Set([name, country.code, country.name])] : [name];
+  }
 
   private validateDates(from: string, to: string): string[] {
     if (!isCalendarDate(from) || !isCalendarDate(to) || from >= to) {
@@ -133,7 +151,7 @@ export class HotelDiscoveryService {
     }
     const hotelFilter: Record<string, unknown> = { active: true, verified: true };
     if (query.city?.trim()) hotelFilter.city = placeName(query.city);
-    if (query.country?.trim()) hotelFilter.country = placeName(query.country);
+    if (query.country?.trim()) hotelFilter.country = { $in: await this.countryNames(query.country) };
 
     // Exact place names, ignoring case and accents ("bogota" finds "Bogotá").
     const hotels = await this.hotels.find(hotelFilter)

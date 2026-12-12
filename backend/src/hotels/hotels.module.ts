@@ -5,6 +5,7 @@ import {
 } from '../hotel-bookings/hotel-booking.schema';
 import { Review, ReviewSchema } from '../hotel-bookings/review.schema';
 import { User, UserSchema } from '../users/user.schema';
+import { Country, CountrySchema } from '../reference-data/reference.schema';
 import { Hotel, HotelSchema } from './hotel.schema';
 import { HotelsController } from './hotels.controller';
 import { HotelsService } from './hotels.service';
@@ -26,6 +27,7 @@ import { HotelInventoryAdapter } from './hotel-inventory.adapter';
       { name: RoomNightLock.name, schema: RoomNightLockSchema },
       { name: Review.name, schema: ReviewSchema },
       { name: User.name, schema: UserSchema },
+      { name: Country.name, schema: CountrySchema },
     ]),
   ],
   // Discovery first so /hotels/search is not parsed as /hotels/:id.
