@@ -560,8 +560,14 @@ describe('Accounts API with real disposable MongoDB replica set; external adapte
     };
     await seedReference(models);
     await seedReference(models);
-    expect(await models.airports.countDocuments()).toBe(8);
-    expect(await models.cities.countDocuments()).toBe(8);
+    // Includes the official sheet's Luxor city and LXR airport.
+    expect(await models.airports.countDocuments()).toBe(9);
+    expect(await models.cities.countDocuments()).toBe(9);
+    expect(await models.airports.findOne({ iataCode: 'LXR' }).lean()).toMatchObject({
+      city: 'luxor',
+      country: 'EG',
+      timeZone: 'Africa/Cairo',
+    });
     expect(await models.countries.countDocuments()).toBe(8);
     // Official course datasets: supported currencies are the codes in Countries.csv.
     expect(await models.currencies.countDocuments()).toBe(7);
