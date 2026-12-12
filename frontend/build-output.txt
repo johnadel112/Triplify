@@ -1,0 +1,85 @@
+
+> triplify-frontend@0.1.0 build
+> next build
+
+▲ Next.js 16.4.6 (Turbopack)
+- Environments: .env.local
+✓ Running next.config.ts took 186ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.3s
+  Running TypeScript ...
+  Finished TypeScript in 12.7s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/12) ...
+  Generating static pages using 11 workers (3/12) 
+  Generating static pages using 11 workers (6/12) 
+  Generating static pages using 11 workers (9/12) 
+✓ Generating static pages using 11 workers (12/12) in 735ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /account
+├ ƒ /account/blog
+├ ƒ /account/blog/[id]/edit
+├ ƒ /account/blog/new
+├ ƒ /account/favourites
+├ ƒ /account/itineraries
+├ ƒ /account/itineraries/[id]
+├ ƒ /account/itineraries/new
+├ ƒ /account/profile
+├ ƒ /account/security
+├ ƒ /account/settings
+├ ƒ /admin
+├ ƒ /admin/accounts
+├ ƒ /admin/analytics
+├ ƒ /admin/audit-logs
+├ ƒ /admin/bookings
+├ ƒ /admin/moderators
+├ ƒ /admin/providers
+├ ƒ /admin/reports
+├ ○ /apple-icon.png
+├ ƒ /blog
+├ ● /blog/[id]
+├ ● /blog/authors/[id]
+├ ● /blog/authors/[id]/page/[page]
+├ ƒ /bookings
+├ ƒ /bookings/flight/[id]
+├ ƒ /bookings/hotel/[id]
+├ ƒ /checkout
+├ ƒ /dashboard
+├ ƒ /dashboard/airline
+├ ƒ /dashboard/airline/flights
+├ ƒ /dashboard/airline/flights/[id]
+├ ƒ /dashboard/airline/flights/create
+├ ƒ /dashboard/airline/policies
+├ ƒ /dashboard/hotel
+├ ƒ /dashboard/hotel/policies
+├ ƒ /dashboard/hotel/reservations
+├ ƒ /dashboard/hotel/reviews
+├ ƒ /dashboard/hotel/rooms
+├ ƒ /dashboard/hotel/rooms/[roomId]
+├ ƒ /flights
+├ ƒ /flights/[id]
+├ ƒ /flights/book
+├ ○ /flights/seats
+├ ○ /forgot-password
+├ ƒ /hotels
+├ ● /hotels/[id]
+├ ○ /icon.svg
+├ ƒ /itineraries
+├ ● /itineraries/[id]
+├ ○ /login
+├ ƒ /notifications
+├ ○ /register
+├ ○ /reset-password
+├ ƒ /revalidate
+└ ○ /verify-email
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+

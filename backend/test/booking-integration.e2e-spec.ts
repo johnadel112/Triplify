@@ -148,7 +148,7 @@ describe('Booking integration: account deactivation and admin bookings (ACC-12, 
         },
       ],
       seatCount: 1,
-      currency: 'USD',
+      currency: 'EGP',
       totalPrice: 300,
       firstDeparture: departure,
       lastDeparture: departure,
@@ -237,9 +237,9 @@ describe('Booking integration: account deactivation and admin bookings (ACC-12, 
     await service.hold(traveler.user.id as string, String(draft._id));
     const payment = await app.get<Model<Payment>>(getModelToken(Payment.name)).create({
       bookingId: String(draft._id), bookingType: 'FLIGHT', userId: traveler.user._id,
-      amount: 300, currency: 'USD', status: 'PENDING', stripePaymentIntentId: `pi_${draft._id}`, stripeClientSecret: 'test-only',
+      amount: 300, currency: 'EGP', status: 'PENDING', stripePaymentIntentId: `pi_${draft._id}`, stripeClientSecret: 'test-only',
     });
-    const intent = { id: payment.stripePaymentIntentId, status: 'succeeded', amount_received: 30000, currency: 'usd',
+    const intent = { id: payment.stripePaymentIntentId, status: 'succeeded', amount_received: 30000, currency: 'egp',
       metadata: { bookingId: payment.bookingId, bookingType: 'FLIGHT', userId: traveler.user.id as string } };
     return { traveler, draft, payment, intent, service };
   }
@@ -323,7 +323,7 @@ describe('Booking integration: account deactivation and admin bookings (ACC-12, 
       expect(responses.every(r => r.body.amount === 300)).toBe(true);
       expect(await model.countDocuments({ bookingId: String(draft._id) })).toBe(1);
       for (const call of create.mock.calls) expect(call).toEqual([
-        expect.objectContaining({ amount: 30000, currency: 'usd' }),
+        expect.objectContaining({ amount: 30000, currency: 'egp' }),
         { idempotencyKey: `booking:FLIGHT:${draft._id}` },
       ]);
     } finally { Object.assign(service, { stripe: originalStripe, configService: originalConfig }); }
@@ -380,7 +380,7 @@ describe('Booking integration: account deactivation and admin bookings (ACC-12, 
     const policies = await get(`/bookings/FLIGHT/${draft._id}/policies`, traveler.cookies).expect(200);
     expect(policies.body.policies).toMatchObject({
       cancellationPolicy: { tiers: [{ hoursBeforeDeparture: 48, refundPercentage: 50 }] },
-      baggagePolicy: { legs: [{ extraBaggagePricePerKg: 0, currency: 'USD' }] },
+      baggagePolicy: { legs: [{ extraBaggagePricePerKg: 0, currency: 'EGP' }] },
     });
     const accepted = await post(`/bookings/FLIGHT/${draft._id}/accept-policies`, traveler.cookies)
       .send({ accepted: true }).expect(201);
@@ -562,7 +562,7 @@ describe('Booking integration: account deactivation and admin bookings (ACC-12, 
     expect(flightRow).toMatchObject({
       user: { id: traveler.user.id as string, name: traveler.user.name },
       provider: { id: airline.id as string, name: 'Nile Air' },
-      amount: { value: '300.00', currency: 'USD' },
+      amount: { value: '300.00', currency: 'EGP' },
       status: 'CONFIRMED',
     });
   });

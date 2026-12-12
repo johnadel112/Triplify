@@ -400,7 +400,7 @@ describe('Bonus APIs on disposable MongoDB; SMTP delivery captured locally', () 
       nights: 1,
       rooms: [],
       totalAmountCents: 10000,
-      currency: 'USD',
+      currency: 'EGP',
       status: 'PENDING_PAYMENT',
       policy: { checkInTime: '14:00', checkOutTime: '11:00' },
     });

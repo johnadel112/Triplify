@@ -8,6 +8,7 @@ coverage/
 .DS_Store
 .cache/
 uploads/
+seed-output/
 .next/
 *.tsbuildinfo
 playwright-report/

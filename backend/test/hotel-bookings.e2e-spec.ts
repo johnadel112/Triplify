@@ -119,7 +119,7 @@ describe('Hotel bookings & reviews (HTL-16..24, GEN-11) on a real MongoDB replic
       policyAcceptedAt: now,
     });
     const signed = signedEvent({ type: 'payment_intent.succeeded', data: { object: {
-      id: intentId, status: 'succeeded', amount_received: Math.round(amount * 100), currency: 'usd',
+      id: intentId, status: 'succeeded', amount_received: Math.round(amount * 100), currency: 'egp',
       metadata: { bookingId, bookingType: 'HOTEL', userId: actor.user._id.toString() },
     } } });
     await request(server())
@@ -257,7 +257,7 @@ describe('Hotel bookings & reviews (HTL-16..24, GEN-11) on a real MongoDB replic
       nights: 3,
       hotel: { id: hotelId, name: 'Nile View' },
       guests: { adults: 4, children: 2 },
-      total: { amount: '751.50', currency: 'USD' },
+      total: { amount: '751.50', currency: 'EGP' },
       policy: { checkInTime: '15:00', checkOutTime: '11:00' },
     });
     expect(response.body.rooms[1]).toMatchObject({ childrenAges: [0, 17], subtotal: '451.50' });
@@ -792,7 +792,7 @@ describe('Hotel bookings & reviews (HTL-16..24, GEN-11) on a real MongoDB replic
       reference: booking.reference,
       type: 'HOTEL',
       provider: { id: hotelId, name: 'Nile View' },
-      amount: { value: '200.00', currency: 'USD' },
+      amount: { value: '200.00', currency: 'EGP' },
       status: 'CONFIRMED',
     });
     expect(await service.hasActiveReservationsForRoom(roomA, day(11), day(12))).toBe(true);

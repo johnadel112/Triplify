@@ -19,6 +19,7 @@ export const cities = [
   { code: 'tokyo', name: 'Tokyo', country: 'JP', timeZone: 'Asia/Tokyo' },
   { code: 'riyadh', name: 'Riyadh', country: 'SA', timeZone: 'Asia/Riyadh' },
   { code: 'frankfurt', name: 'Frankfurt', country: 'DE', timeZone: 'Europe/Berlin' },
+  { code: 'luxor', name: 'Luxor', country: 'EG', timeZone: 'Africa/Cairo' },
 ];
 export const airports = [
   {
@@ -70,6 +71,13 @@ export const airports = [
     city: 'frankfurt',
     country: 'DE',
     timeZone: 'Europe/Berlin',
+  },
+  {
+    iataCode: 'LXR',
+    name: 'Luxor Airport',
+    city: 'luxor',
+    country: 'EG',
+    timeZone: 'Africa/Cairo',
   },
 ];
 // Supported currencies are exactly the currency codes in the official Countries.csv.

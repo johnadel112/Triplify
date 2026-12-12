@@ -84,7 +84,7 @@ describe('flight booking concurrency', () => {
     const draft = await service.createDraft(String(user._id), dtoFor(flight._id));
     await service.hold(String(user._id), String(draft._id));
     const payment = await payments.create({ bookingId: String(draft._id), bookingType: 'FLIGHT', userId: user._id,
-      amount: 100, currency: 'USD', status: 'SUCCEEDED', stripePaymentIntentId: `pi_${draft._id}`, stripeClientSecret: 'test-only' });
+      amount: 100, currency: 'EGP', status: 'SUCCEEDED', stripePaymentIntentId: `pi_${draft._id}`, stripeClientSecret: 'test-only' });
     return { flight, user, draft, payment };
   }
 
