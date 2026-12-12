@@ -53,6 +53,8 @@ export default function FlightDetailsPage({
   const [bookingsData, setBookingsData] = useState<FlightBookingsResult | null>(null);
   const [loadingBookings, setLoadingBookings] = useState(true);
   const [bookingsError, setBookingsError] = useState("");
+  // FLT-07: another airline's flight is read-only here; the server refuses every change.
+  const [notOwner, setNotOwner] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -94,6 +96,7 @@ export default function FlightDetailsPage({
       })
       .catch((err) => {
         if (!active) return;
+        if (err instanceof ApiError && err.status === 403) setNotOwner(err.message);
         setBookingsError(
           err instanceof ApiError ? err.message : "Failed to load flight bookings.",
         );
@@ -150,6 +153,7 @@ export default function FlightDetailsPage({
 
   if (loadingFlight) return <Skeleton />;
   if (flightError) return <Notice error>{flightError}</Notice>;
+  if (notOwner) return <Notice error>{notOwner}</Notice>;
   if (!flight) return <Notice error>Flight not found.</Notice>;
 
   return (
