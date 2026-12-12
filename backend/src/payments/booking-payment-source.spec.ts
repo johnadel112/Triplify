@@ -7,7 +7,7 @@ import { BookingType } from './payments.constants';
 describe('Authoritative booking prices (PAY-01, PAY-04)', () => {
   const userId = new Types.ObjectId().toString();
   const bookingId = new Types.ObjectId().toString();
-  const pending = { status: 'PENDING', totalPrice: 19.99, currency: 'USD', holdExpiresAt: new Date(Date.now() + 600000) };
+  const pending = { status: 'PENDING', totalPrice: 19.99, currency: 'EGP', holdExpiresAt: new Date(Date.now() + 600000) };
   let flight: jest.Mock;
   let hotel: jest.Mock;
   let source: BookingPaymentSource;
@@ -17,11 +17,11 @@ describe('Authoritative booking prices (PAY-01, PAY-04)', () => {
     source = new BookingPaymentSource({ findOne: flight } as unknown as Model<FlightBooking>, { findOne: hotel } as unknown as Model<HotelBooking>);
   });
   it('uses flight snapshots and scopes the database query to the owner', async () => {
-    await expect(source.payable(userId, BookingType.FLIGHT, bookingId)).resolves.toEqual({ amountCents: 1999, currency: 'USD' });
+    await expect(source.payable(userId, BookingType.FLIGHT, bookingId)).resolves.toEqual({ amountCents: 1999, currency: 'EGP' });
     expect(flight).toHaveBeenCalledWith({ _id: new Types.ObjectId(bookingId), userId: new Types.ObjectId(userId) });
   });
   it('uses integer hotel cents', async () => {
-    await expect(source.payable(userId, BookingType.HOTEL, bookingId)).resolves.toEqual({ amountCents: 12345, currency: 'USD' });
+    await expect(source.payable(userId, BookingType.HOTEL, bookingId)).resolves.toEqual({ amountCents: 12345, currency: 'EGP' });
   });
   it('does not disclose a missing or unowned booking', async () => {
     flight.mockReturnValue({ lean: async () => null });

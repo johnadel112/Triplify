@@ -15,12 +15,12 @@ import { CreateFlightBookingDto, ListBookingsQuery } from './flight-bookings.dto
 import { User } from '../users/user.schema';
 import { AccountStatus } from '../common/domain';
 import { Payment } from '../payments/payments.schema';
-import { BookingType, PaymentStatus } from '../payments/payments.constants';
+import { BookingType, PaymentStatus, PLATFORM_CURRENCY } from '../payments/payments.constants';
 import { Notification, NotificationType } from '../notifications/notifications.schema';
 
 export const HOLD_MS = 10 * 60 * 1000; // exactly 10 minutes
 export const REFUNDS_PORT = 'REFUNDS_PORT';
-const CURRENCY = 'USD'; // Yassin's flight schema has no currency field
+const CURRENCY = PLATFORM_CURRENCY; // PAY-04: flights have no currency field; the platform currency applies
 
 // ADAPT (Divan): implement this with his RefundsService, then provide it under REFUNDS_PORT.
 export interface RefundsPort {

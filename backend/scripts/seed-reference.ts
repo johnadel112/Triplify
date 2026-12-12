@@ -8,6 +8,13 @@ import {
   Currency,
 } from '../src/reference-data/reference.schema';
 import { seedReference } from '../src/database/seeding';
+import {
+  airports,
+  attractions,
+  cities,
+  countries,
+  currencies,
+} from '../src/reference-data/seed-data';
 async function run() {
   const app = await seedContext();
   try {
@@ -19,7 +26,7 @@ async function run() {
       attractions: app.get(getModelToken(Attraction.name)),
     });
     console.log(
-      'Reference dataset v3 seeded (8 countries, 8 cities, 8 airports, 7 currencies, 8 attractions)',
+      `Reference dataset v3 seeded (${countries.length} countries, ${cities.length} cities, ${airports.length} airports, ${currencies.length} currencies, ${attractions.length} attractions)`,
     );
   } finally {
     await app.close();
