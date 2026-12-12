@@ -25,6 +25,8 @@ export interface Report {
   reporter?: { name?: string; email?: string };
   targetType: string;
   targetId: string;
+  /** GEN-10: read-only preview of the reported content. */
+  target?: { exists: boolean; hidden: boolean; title?: string; text?: string; link?: string };
   reason: string;
   status: string;
   resolutionNotes?: string;

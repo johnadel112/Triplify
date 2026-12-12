@@ -1,5 +1,6 @@
 "use client";
 import { refreshForReportTarget, refreshPublicPage } from "@/lib/revalidate";
+import Link from "next/link";
 import { useState } from "react";
 import {
   adminApi,
@@ -343,10 +344,23 @@ export function ReportRecords() {
             <dt>Resolution</dt>
             <dd>{detail.resolutionNotes || detail.status}</dd>
           </dl>
-          <p>
-            Review the referenced content in its owning module. A content
-            preview is not returned by this API.
-          </p>
+          <h3>Reported content</h3>
+          {!detail.target?.exists ? (
+            <p>This content no longer exists.</p>
+          ) : (
+            <>
+              {detail.target.hidden && <p><strong>Currently hidden from the public.</strong></p>}
+              {detail.target.title && <p><strong>{detail.target.title}</strong></p>}
+              <blockquote>{detail.target.text || "No text."}</blockquote>
+              {detail.target.link && !detail.target.hidden && (
+                <p>
+                  <Link href={detail.target.link} target="_blank" rel="noopener">
+                    Open where it appears
+                  </Link>
+                </p>
+              )}
+            </>
+          )}
         </Dialog>
       )}
       {pending && (

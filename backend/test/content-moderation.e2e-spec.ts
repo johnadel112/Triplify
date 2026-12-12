@@ -130,9 +130,19 @@ describe('Content moderation through reports (GEN-09, GEN-10)', () => {
     await post('/reports', reporterB.cookies).send(target).expect(201);
     await post('/reports', reporterA.cookies).send(target).expect(409);
 
+    // GEN-10: the admin sees what was reported, with a link to it.
+    const listed = await get('/admin/reports?targetType=POST', admin.cookies).expect(200);
+    expect(listed.body.items[0].target).toMatchObject({
+      exists: true,
+      hidden: false,
+      title: spam.title,
+      link: `/blog/${spam.id as string}`,
+    });
+
     await patch(`/admin/reports/${first.body._id ?? first.body.id}`, admin.cookies)
       .send({ action: 'HIDE' })
       .expect(200);
+    expect((await get('/admin/reports?targetType=POST', admin.cookies).expect(200)).body.items[0].target.hidden).toBe(true);
 
     await get(`/blog/posts/${spam.id as string}`).expect(404);
     expect((await get('/blog/posts').expect(200)).body.total).toBe(0);

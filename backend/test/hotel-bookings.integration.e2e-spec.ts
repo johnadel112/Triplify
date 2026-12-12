@@ -14,8 +14,9 @@ import { BOOKING_ACCESS, BOOKING_READER, PROVIDER_MANAGEMENT } from '../src/inte
 import { configureApp } from '../src/bootstrap';
 import { Payment } from '../src/payments/payments.schema';
 import { RefundsService } from '../src/payments/refunds.service';
-import { RoomNightLock } from '../src/hotel-bookings/hotel-booking.schema';
+import { HotelBooking, RoomNightLock } from '../src/hotel-bookings/hotel-booking.schema';
 import { City, Country } from '../src/reference-data/reference.schema';
+import { HotelBookingStatus } from '../src/hotel-bookings/hotel-bookings.constants';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -316,7 +317,7 @@ describe('Hotel bookings with the real hotels module (HTL-03..22 x HTL-16..21)',
     const del = (path: string, cookies: string[] = []) =>
       csrf(request(server()).delete(`/api${path}`)).set('Cookie', cookies);
 
-    it('HTL-06: deletes a free room but not one with a pending or confirmed reservation', async () => {
+    it('HTL-06: deletes a free room but not one with a pending, confirmed or completed reservation', async () => {
       const { hotelId, roomIds, moderator } = await setUpHotel();
       const traveler = await account();
       await post('/hotel-bookings', traveler.cookies)
@@ -330,6 +331,13 @@ describe('Hotel bookings with the real hotels module (HTL-03..22 x HTL-16..21)',
       await del(`/hotels/${hotelId}/rooms/${roomIds[1]}`, moderator.cookies).expect(404);
       const rooms = await get(`/hotels/${hotelId}/rooms/manage`, moderator.cookies).expect(200);
       expect(JSON.stringify(rooms.body)).not.toContain(roomIds[1]);
+
+      // HTL-S02 (R7): a past, completed stay still blocks deletion; a cancelled one does not.
+      const bookings = app.get<Model<HotelBooking>>(getModelToken(HotelBooking.name));
+      await bookings.updateMany({ 'rooms.roomId': new Types.ObjectId(roomIds[0]) }, { status: HotelBookingStatus.COMPLETED });
+      await del(`/hotels/${hotelId}/rooms/${roomIds[0]}`, moderator.cookies).expect(409);
+      await bookings.updateMany({ 'rooms.roomId': new Types.ObjectId(roomIds[0]) }, { status: HotelBookingStatus.CANCELLED });
+      await del(`/hotels/${hotelId}/rooms/${roomIds[0]}`, moderator.cookies).expect(200);
     });
 
     it('HTL-01, GEN-08: up to 5 uploaded JPG/PNG photos per hotel, served by URL and removable', async () => {
@@ -370,6 +378,13 @@ describe('Hotel bookings with the real hotels module (HTL-03..22 x HTL-16..21)',
         (body.hotels ?? body.results ?? body.items ?? []).length;
       expect(count(found.body)).toBe(1);
       expect(count(none.body)).toBe(0);
+
+      // HTL-11: the country matches by ISO code or official name, whichever way the hotel stored it.
+      const dates = `checkInDate=${day(10)}&checkOutDate=${day(12)}&guests=1`;
+      for (const country of ['EG', 'eg', 'Egypt']) {
+        expect(count((await get(`/hotels/search?city=Cairo&country=${country}&${dates}`).expect(200)).body)).toBe(1);
+      }
+      expect(count((await get(`/hotels/search?city=Cairo&country=Atlantis&${dates}`).expect(200)).body)).toBe(0);
       await get(`/hotels/search?${stay}&minPrice=200&maxPrice=100`).expect(400);
     });
 

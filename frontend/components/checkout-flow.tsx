@@ -25,6 +25,7 @@ import {
   type HotelBooking,
   type PaymentDetails,
   type PaymentIntentResponse,
+  PLATFORM_CURRENCY,
 } from "@/lib/bookings";
 import { ApiError } from "@/lib/api";
 import { HoldCountdown, StatusBadge } from "./booking-status-badge";
@@ -532,7 +533,7 @@ export function CheckoutFlow({
               : `Complete your stay at ${hotel?.hotel.name ?? "Hotel"}`}
           </h1>
           <p className="lede">
-            Review your itinerary, final USD total, fees, and provider policies
+            Review your itinerary, final {PLATFORM_CURRENCY} total, fees, and provider policies
             before authorizing your Stripe test-mode payment.
           </p>
         </div>
@@ -737,7 +738,7 @@ export function CheckoutFlow({
             {!isConfirmed && !isAlreadyCancelled && !isCompleted && !expired && (
               <div className="policy-acceptance-box">
                 <Checkbox
-                  label="I have reviewed the final USD price, fees, and provider policies above, and I accept these terms."
+                  label={`I have reviewed the final ${PLATFORM_CURRENCY} price, fees, and provider policies above, and I accept these terms.`}
                   checked={policyAccepted}
                   disabled={
                     busyAction !== "none" ||
@@ -1105,7 +1106,7 @@ export function CheckoutFlow({
 
             <p className="field-hint">
               PAY-04: All Triplify bookings, payments, and refunds are charged
-              in USD. Final amounts are locked on the server from your booking
+              in {PLATFORM_CURRENCY}. Final amounts are locked on the server from your booking
               snapshot.
             </p>
           </div>

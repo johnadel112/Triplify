@@ -7,6 +7,7 @@ import { hotelApi, HotelRoom, DateRange, RoomNightStatus } from "@/lib/moderator
 import { ApiError } from "@/lib/api";
 import { FormField } from "@/components/form-field";
 import { Notice, Skeleton } from "@/components/ui";
+import { formatMoney } from "@/lib/bookings";
 
 export default function RoomCalendarPage({
   params,
@@ -163,7 +164,7 @@ export default function RoomCalendarPage({
           <span className="section-kicker">ROOM CALENDAR</span>
           <h1>Room {room.number} Availability</h1>
           <p className="lede">
-            <strong>{room.name}</strong> &bull; {room.type} &bull; ${room.pricePerNight.toFixed(2)} / night
+            <strong>{room.name}</strong> &bull; {room.type} &bull; {formatMoney(room.pricePerNight)} / night
           </p>
         </div>
         <div>

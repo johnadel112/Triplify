@@ -1156,7 +1156,36 @@ async function reapplyHoldF5() {
   log(`HOLD-F5: U7 Pending Payment hold ${b.reference} on F5, expires ${fmtLocal(holdExpiresAt, TZ)}`);
 }
 
-const REAPPLY: Record<string, () => Promise<unknown>> = { u4: reapplyU4, s1: reapplyS1, 'hold-f5': reapplyHoldF5 };
+/**
+ * FX1: fetch today's real rates from FXRatesAPI (key from FXRATES_API_KEY, never printed) and store
+ * them in `fx_rates`, the collection FxRatesService reads, so ITN-S05 starts with cached rates.
+ */
+async function seedFx() {
+  const url = new URL(process.env.FXRATES_API_URL?.startsWith('http') ? process.env.FXRATES_API_URL : 'https://api.fxratesapi.com/latest');
+  url.searchParams.set('base', 'USD');
+  if (process.env.FXRATES_API_KEY) url.searchParams.set('api_key', process.env.FXRATES_API_KEY);
+  try {
+    const res = await fetch(url.toString(), { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(10000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = (await res.json()) as { date?: string; rates?: Record<string, unknown> };
+    const rates: Record<string, number> = {};
+    for (const [code, value] of Object.entries(data.rates ?? {}))
+      if (/^[A-Z]{3}$/.test(code) && typeof value === 'number' && value > 0) rates[code] = value;
+    rates.USD = 1;
+    if (!rates.EGP) throw new Error('response has no EGP rate');
+    const fetchedAt = new Date();
+    await mongoose.connection.collection<{ _id: string } & Record<string, any>>('fx_rates').updateOne(
+      { _id: 'USD' },
+      { $set: { rates, providerDate: data.date ?? fetchedAt.toISOString(), fetchedAt, updatedAt: fetchedAt }, $setOnInsert: { createdAt: fetchedAt } },
+      { upsert: true },
+    );
+    log(`FX1: stored ${Object.keys(rates).length} rates (1 USD = ${rates.EGP} EGP, rate date ${data.date ?? 'today'})`);
+  } catch (error) {
+    log(`FX1: could not fetch rates (${(error as Error).message}); run --reapply fx later`);
+  }
+}
+
+const REAPPLY: Record<string, () => Promise<unknown>> = { u4: reapplyU4, s1: reapplyS1, 'hold-f5': reapplyHoldF5, fx: seedFx };
 
 // ------------------------------------------------------------------ EMPTY search, test files, card
 
@@ -1253,9 +1282,11 @@ async function writeCard(empty: { from: string; to: string; date: string }) {
     ...['I1', 'I2', 'I3', 'I3c', 'I4', 'I5', 'I6', 'I7', 'P1', 'P2', 'P3', 'P5', 'P6', 'P13', 'P14', 'P15', 'P16', 'C1', 'C2', 'C3', 'AL1', 'AL2', 'AL4', 'H1', 'H2', 'H4', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']
       .map((k) => `- ${k}: ${oid(k).toHexString()}`),
     '',
-    '## Not seedable in the current code',
-    '- FX1: exchange rates are cached in memory by FxRatesService, not in the database. Call a budget endpoint once before ITN-S05 to warm the cache.',
-    '- FXF: the FXRatesAPI URL is a constant; there is no env toggle to force a failure without a code change.',
+    '## Exchange rates',
+    '- FX1: today\'s FXRatesAPI rates are stored in the `fx_rates` collection (base USD, with the rate date). Refresh with `--reapply fx`.',
+    '- FXF: set FXRATES_SIMULATE_FAILURE=true (or FXRATES_API_URL to an unreachable URL) in backend/.env and restart the backend: cached rates are then shown as stale, and with no cached rates conversion returns 503. Set it back to false afterwards.',
+    '',
+    '## Manual',
     '- REN1-REN3 / BUILD: run `npm run build` in frontend/ and save the output.',
     '',
   ].join('\n');
@@ -1424,8 +1455,13 @@ async function check(withStripe: boolean) {
   });
   await row('I5', async () => must(await M.Itinerary.exists({ _id: oid('I5'), 'days.activities.currency': 'USD' }), 'missing'));
   await row('I6 / I7', async () => must(await M.Itinerary.exists({ _id: oid('I6'), isPublic: true, hidden: false }) && await M.Itinerary.exists({ _id: oid('I7'), isPublic: true, hidden: false }), 'not public / hidden'));
-  await row('FX1', () => { throw new Error('MANUAL: not seedable, FX rates are cached in memory only (warm them with one budget call before ITN-S05)'); });
-  await row('FXF', () => { throw new Error('MANUAL: not seedable, there is no env toggle to make the FXRatesAPI call fail'); });
+  await row('FX1', async () => {
+    const fx = await mongoose.connection.collection<{ _id: string } & Record<string, any>>('fx_rates').findOne({ _id: 'USD' });
+    must(fx?.rates?.EGP && fx?.rates?.USD, 'no stored rates: run --reapply fx');
+    must(moment(fx!.fetchedAt).tz(TZ).format('YYYY-MM-DD') === moment.tz(TZ).format('YYYY-MM-DD'), 'stored rates are not from today: run --reapply fx');
+    return `1 USD = ${fx!.rates.EGP} EGP, rate date ${fx!.providerDate}`;
+  });
+  await row('FXF', () => 'set FXRATES_SIMULATE_FAILURE=true in backend/.env and restart to demonstrate');
   await row('P1', async () => must(await M.Post.exists({ _id: oid('P1'), status: 'DRAFT' }), 'missing'));
   await row('P2', async () => must(await M.Post.exists({ _id: oid('P2'), status: 'PUBLISHED', hidden: false, tags: { $all: ['egypt', 'nile'] } }), 'missing'));
   await row('P4-P14', async () => {
@@ -1501,6 +1537,7 @@ async function seedAll() {
   await reapplyU4();
   await reapplyS1();
   await reapplyHoldF5();
+  await seedFx();
   writeTestFiles();
   await writeCard(empty);
 }

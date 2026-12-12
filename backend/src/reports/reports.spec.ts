@@ -17,7 +17,7 @@ describe('Reports & Moderation Module (GEN-09, GEN-10, GEN-07)', () => {
   };
   let mockAuditService: { record: jest.Mock };
   let mockNotificationsService: { createNotification: jest.Mock };
-  let mockModeration: { apply: jest.Mock };
+  let mockModeration: { apply: jest.Mock; preview: jest.Mock };
 
   beforeEach(() => {
     mockReportModel = Object.assign(jest.fn(), {
@@ -36,7 +36,7 @@ describe('Reports & Moderation Module (GEN-09, GEN-10, GEN-07)', () => {
       createNotification: jest.fn().mockResolvedValue({}),
     };
 
-    mockModeration = { apply: jest.fn().mockResolvedValue(undefined) };
+    mockModeration = { apply: jest.fn().mockResolvedValue(undefined), preview: jest.fn().mockResolvedValue({ exists: true, hidden: false }) };
 
     service = new ReportsService(
       mockReportModel as unknown as Model<Report>,

@@ -391,9 +391,12 @@ export function hotelGroupForTab(
   }
 }
 
+/** PAY-04: the single platform currency, matching the backend's PLATFORM_CURRENCY. */
+export const PLATFORM_CURRENCY = "EGP";
+
 export function formatMoney(
   amount: number | string | undefined | null,
-  currency = "USD",
+  currency = PLATFORM_CURRENCY,
 ): string {
   const num = typeof amount === "string" ? Number.parseFloat(amount) : amount;
   if (num === undefined || num === null || !Number.isFinite(num)) {
@@ -494,7 +497,7 @@ export function computeFlightPriceBreakdown(booking: FlightBooking) {
     baggageFeesTotal,
     platformFee: 0,
     grandTotal: booking.totalPrice,
-    currency: booking.currency || "USD",
+    currency: booking.currency || PLATFORM_CURRENCY,
   };
 }
 
@@ -517,7 +520,7 @@ export function estimateFlightCancellationQuote(
   nowMs = Date.now(),
 ): FlightCancellationQuoteEstimate {
   const total = booking.totalPrice;
-  const currency = booking.currency || "USD";
+  const currency = booking.currency || PLATFORM_CURRENCY;
   if (booking.status !== "CONFIRMED") {
     return { eligible: false, reason: "BOOKING_NOT_CONFIRMED", total, currency };
   }

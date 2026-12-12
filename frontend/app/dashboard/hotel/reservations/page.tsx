@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth-provider";
 import { hotelApi, HotelReservation } from "@/lib/moderators";
 import { ApiError } from "@/lib/api";
+import { formatMoney } from "@/lib/bookings";
 import {
   Badge,
   Dialog,
@@ -164,7 +165,7 @@ export default function HotelReservationsPage() {
                     </td>
                     <td>
                       <strong>
-                        ${res.total.toFixed(2)} {res.currency}
+                        {formatMoney(res.total, res.currency)}
                       </strong>
                     </td>
                     <td>
@@ -255,11 +256,11 @@ export default function HotelReservationsPage() {
                     <div>
                       <strong>{room.name}</strong> (<code>{room.type}</code>)
                       <div style={{ fontSize: "0.85rem", color: "var(--muted)" }}>
-                        {room.adults} adult(s), {room.childrenCount} child(ren) &bull; ${room.pricePerNight.toFixed(2)} / night
+                        {room.adults} adult(s), {room.childrenCount} child(ren) &bull; {formatMoney(room.pricePerNight, selectedBooking.currency)} / night
                       </div>
                     </div>
                     <div>
-                      <strong>${room.subtotal.toFixed(2)}</strong>
+                      <strong>{formatMoney(room.subtotal, selectedBooking.currency)}</strong>
                     </div>
                   </div>
                 ))}
@@ -278,7 +279,7 @@ export default function HotelReservationsPage() {
             >
               <span style={{ fontSize: "1.1rem", fontWeight: "bold" }}>Total Amount:</span>
               <span style={{ fontSize: "1.3rem", fontWeight: "bold", color: "var(--navy)" }}>
-                ${selectedBooking.total.toFixed(2)} {selectedBooking.currency}
+                {formatMoney(selectedBooking.total, selectedBooking.currency)}
               </span>
             </div>
 
