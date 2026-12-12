@@ -24,7 +24,7 @@ across restores. Every Confirmed booking is paid with a real, confirmed Stripe *
 | When | Command |
 |---|---|
 | Day before or morning of D: full seed (also the **restore** after each evaluation) | `npm run seed:eval -- --date 2026-12-14` |
-| Right before ACC-S03 / ACC-S06 / FLT-S08 | `npm run seed:eval -- --reapply u4` · `--reapply s1` · `--reapply hold-f5` (or `--reapply` for all three) |
+| Right before ACC-S03 / ACC-S06 / FLT-S08 / ITN-S05 | `npm run seed:eval -- --reapply u4` · `--reapply s1` · `--reapply hold-f5` · `--reapply fx` (or `--reapply` for all four) |
 | Any time: fill the "Ready?" column | `npm run seed:eval -- --check` (add `--stripe` to verify every PaymentIntent with Stripe) |
 | Remove all seed data | `npm run seed:eval -- --wipe` |
 
@@ -71,13 +71,15 @@ are kept.
 - **BON-MAIL:** not claimed. The live backend shares this database and its mail worker, so a local
   test inbox would compete for the same mail queue.
 
-A full seed now ends with `78/82 rows ready, 4 manual, 0 not yet`.
+A full seed now ends with `80/82 rows ready, 2 manual, 0 not yet`.
 
 ## Known gaps and conflicts
 
-- **FX1 and FXF can't be seeded.** `FxRatesService` caches rates in memory, not in the database, and
-  the FXRatesAPI URL is a constant. Warm the cache with one budget request before ITN-S05. To make
-  the API fail on demand, the URL would need an environment override in code.
+- **FX1 and FXF.** A full seed stores today's FXRatesAPI rates in `fx_rates` (base USD, with the rate
+  date); `FxRatesService` reads them after a restart instead of calling the API again. Refresh them on
+  the day with `npm run seed:eval -- --reapply fx`. For FXF set `FXRATES_SIMULATE_FAILURE=true` (or
+  `FXRATES_API_URL` to an unreachable URL) in `backend/.env` and restart the backend: cached rates are
+  shown as stale, and with no cached rates conversion returns 503. Set it back to `false` afterwards.
 - **I1 and F11 conflict.** The seed list ends I1 in Luxor on D+8 and puts H4 checkout on D+9, but
   F11 leaves from CAI on D+8. It is seeded exactly as listed.
 - **Moderation shrinks the Luxor search set.** REP1 (P5) and MOD1 (P6) are inside the P4–P14 search

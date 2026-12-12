@@ -14,6 +14,7 @@ import { User, UserSchema } from '../users/user.schema';
 import { ActivitiesController } from './activities.controller';
 import { BudgetsController } from './budgets.controller';
 import { FxRatesService } from './fx-rates.service';
+import { FxRate, FxRateSchema } from './fx-rate.schema';
 import { ItinerariesController } from './itineraries.controller';
 import { Itinerary, ItinerarySchema } from './itineraries.schema';
 import { ItinerariesService } from './itineraries.service';
@@ -32,6 +33,7 @@ import { FlightsModule } from '../flights/flights.module';
       { name: Country.name, schema: CountrySchema },
       { name: Airport.name, schema: AirportSchema },
       { name: Currency.name, schema: CurrencySchema },
+      { name: FxRate.name, schema: FxRateSchema },
     ]),
   ],
   controllers: [

@@ -2,11 +2,17 @@ import {
   BadRequestException,
   Injectable,
   Logger,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import { FxRate } from './fx-rate.schema';
 
 const FXRATES_URL = 'https://api.fxratesapi.com/latest';
+/** Fixed id of the stored snapshot: rates are always requested with base=USD. */
+const STORED_BASE = 'USD';
 /** ITN-18: rates are fetched once per day. */
 export const FX_REFRESH_MS = 24 * 60 * 60 * 1000;
 /** After a failed refresh, wait before calling the provider again instead of on every request. */
@@ -36,6 +42,10 @@ export interface ExchangeRateInfo {
  * FXRATES_API_KEY, never reaches the frontend). Rates are cached for a day. If the provider is
  * unavailable, the last real rates are reused and marked stale; if no rates were ever fetched,
  * conversion fails with 503 instead of inventing numbers.
+ *
+ * The latest rates are also stored in the `fx_rates` collection with their rate date, so a restart
+ * reuses today's rates. For a failure demonstration, FXRATES_API_URL points the call elsewhere and
+ * FXRATES_SIMULATE_FAILURE=true makes every refresh fail, without touching the API key.
  */
 @Injectable()
 export class FxRatesService {
@@ -43,8 +53,53 @@ export class FxRatesService {
   private snapshot: RatesSnapshot | null = null;
   private stale = false;
   private nextAttemptAt = 0;
+  private storeLoaded = false;
 
-  constructor(private readonly config: ConfigService) {}
+  constructor(
+    private readonly config: ConfigService,
+    @Optional() @InjectModel(FxRate.name) private readonly store?: Model<FxRate>,
+  ) {}
+
+  /** FXF: when true, every refresh fails as if the provider were down (cached rates turn stale). */
+  private simulateFailure(): boolean {
+    return String(this.config.get('FXRATES_SIMULATE_FAILURE') ?? '').toLowerCase() === 'true';
+  }
+
+  private providerUrl(): string {
+    const override = this.config.get<string>('FXRATES_API_URL');
+    return typeof override === 'string' && /^https?:\/\//.test(override) ? override : FXRATES_URL;
+  }
+
+  /** FX1: reuse rates saved by an earlier run (once per process). */
+  private async loadStored(): Promise<void> {
+    if (this.storeLoaded || !this.store) return;
+    this.storeLoaded = true;
+    try {
+      const doc = await this.store.findById(STORED_BASE).lean();
+      if (doc && !this.snapshot) {
+        const rates =
+          doc.rates instanceof Map
+            ? Object.fromEntries(doc.rates)
+            : (doc.rates as unknown as Record<string, number>);
+        this.snapshot = { rates, providerDate: doc.providerDate, fetchedAt: new Date(doc.fetchedAt) };
+      }
+    } catch (error) {
+      this.logger.warn(`Could not read stored exchange rates: ${(error as Error).message}`);
+    }
+  }
+
+  private async saveStored(snapshot: RatesSnapshot): Promise<void> {
+    if (!this.store) return;
+    try {
+      await this.store.updateOne(
+        { _id: STORED_BASE },
+        { $set: { rates: snapshot.rates, providerDate: snapshot.providerDate, fetchedAt: snapshot.fetchedAt } },
+        { upsert: true },
+      );
+    } catch (error) {
+      this.logger.warn(`Could not store exchange rates: ${(error as Error).message}`);
+    }
+  }
 
   async getRates(): Promise<Record<string, number>> {
     return (await this.currentSnapshot()).rates;
@@ -91,14 +146,19 @@ export class FxRatesService {
   }
 
   private async currentSnapshot(): Promise<RatesSnapshot> {
+    await this.loadStored();
     const now = Date.now();
-    const fresh = this.snapshot && now - this.snapshot.fetchedAt.getTime() < FX_REFRESH_MS;
-    if (fresh || (this.snapshot && now < this.nextAttemptAt)) return this.snapshot!;
-    if (!this.snapshot && now < this.nextAttemptAt) throw this.unavailable();
+    const simulate = this.simulateFailure();
+    const fresh =
+      !simulate && this.snapshot && now - this.snapshot.fetchedAt.getTime() < FX_REFRESH_MS;
+    if (fresh || (!simulate && this.snapshot && now < this.nextAttemptAt)) return this.snapshot!;
+    if (!simulate && !this.snapshot && now < this.nextAttemptAt) throw this.unavailable();
 
     try {
+      if (simulate) throw new Error('simulated provider failure (FXRATES_SIMULATE_FAILURE=true)');
       this.snapshot = await this.fetchSnapshot();
       this.stale = false;
+      await this.saveStored(this.snapshot);
       return this.snapshot;
     } catch (error) {
       this.nextAttemptAt = now + FX_RETRY_MS;
@@ -116,7 +176,7 @@ export class FxRatesService {
   }
 
   private async fetchSnapshot(): Promise<RatesSnapshot> {
-    const url = new URL(FXRATES_URL);
+    const url = new URL(this.providerUrl());
     url.searchParams.set('base', 'USD');
     const apiKey = this.config.get<string>('FXRATES_API_KEY');
     if (apiKey) url.searchParams.set('api_key', apiKey);

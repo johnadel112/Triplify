@@ -101,4 +101,53 @@ describe('FxRatesService (ITN-18, FXRatesAPI)', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     await expect(service.convert(1, 'USD', 'XYZ')).rejects.toThrow(BadRequestException);
   });
+
+  describe('FX1 / FXF: stored rates and failure switches', () => {
+    const storeWith = (doc: unknown) => ({
+      findById: jest.fn().mockReturnValue({ lean: () => Promise.resolve(doc) }),
+      updateOne: jest.fn().mockResolvedValue({}),
+    });
+    const withStore = (store: ReturnType<typeof storeWith>) =>
+      new FxRatesService(config as unknown as ConfigService, store as never);
+
+    it('saves fetched rates with their date and reuses them after a restart without calling the provider', async () => {
+      const store = storeWith(null);
+      fetchMock.mockReturnValue(live({ USD: 1, EGP: 50 }));
+      await withStore(store).convert(1, 'USD', 'EGP');
+      expect(store.updateOne).toHaveBeenCalledWith(
+        { _id: 'USD' },
+        { $set: expect.objectContaining({ rates: { USD: 1, EGP: 50 }, providerDate: '2026-11-19T00:00:00.000Z' }) },
+        { upsert: true },
+      );
+
+      fetchMock.mockClear();
+      const restarted = withStore(
+        storeWith({ _id: 'USD', rates: { USD: 1, EGP: 50 }, providerDate: '2026-11-19', fetchedAt: new Date(now - 1000) }),
+      );
+      expect(await restarted.convert(2, 'USD', 'EGP')).toBe(100);
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(restarted.describe()).toMatchObject({ date: '2026-11-19', stale: false });
+    });
+
+    it('FXRATES_SIMULATE_FAILURE=true turns cached rates stale and fails with 503 when none exist', async () => {
+      config.get.mockImplementation((key: string) => (key === 'FXRATES_SIMULATE_FAILURE' ? 'true' : undefined));
+      await expect(service.convert(1, 'USD', 'EGP')).rejects.toBeInstanceOf(ServiceUnavailableException);
+
+      const cached = withStore(
+        storeWith({ _id: 'USD', rates: { USD: 1, EGP: 50 }, providerDate: '2026-11-19', fetchedAt: new Date(now - 1000) }),
+      );
+      expect(await cached.convert(1, 'USD', 'EGP')).toBe(50);
+      expect(cached.describe()).toMatchObject({ stale: true });
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('FXRATES_API_URL points the provider call elsewhere', async () => {
+      config.get.mockImplementation((key: string) =>
+        key === 'FXRATES_API_URL' ? 'http://127.0.0.1:9/latest' : undefined,
+      );
+      fetchMock.mockReturnValue(live({ USD: 1, EGP: 50 }));
+      await service.convert(1, 'USD', 'EGP');
+      expect(String(fetchMock.mock.calls[0][0])).toMatch(/^http:\/\/127\.0\.0\.1:9\/latest\?/);
+    });
+  });
 });
